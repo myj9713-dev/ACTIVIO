@@ -34,7 +34,7 @@ export default function BookmarkButton({
       type="button"
       onClick={handleClick}
       aria-pressed={isBookmarked}
-      aria-label={isBookmarked ? '북마크 해제' : '북마크 저장'}
+      aria-label={isBookmarked ? '저장 취소' : '저장'}
       className="inline-flex items-center gap-1.5 text-xs font-medium rounded-lg px-2 py-1 transition-colors cursor-pointer"
       style={{
         color: isBookmarked ? activeColor : 'var(--color-text-secondary)',
@@ -51,6 +51,7 @@ export default function BookmarkButton({
       <Bookmark
         size={16}
         strokeWidth={2}
+        aria-hidden="true"
         fill={isBookmarked ? activeColor : 'none'}
         color={isBookmarked ? activeColor : 'currentColor'}
       />

@@ -63,6 +63,18 @@ export default function PostDetailClient({
     setComment('');
   }, [id]);
 
+  useEffect(() => {
+    if (window.location.hash !== '#comment-input') return;
+    const timer = window.setTimeout(() => {
+      const el = document.getElementById(
+        'comment-input',
+      ) as HTMLTextAreaElement | null;
+      el?.focus();
+      el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 100);
+    return () => window.clearTimeout(timer);
+  }, [id]);
+
   const canManagePost = canManageContent({
     currentUserId: userId,
     authorUserId: initialPost.user_id,
