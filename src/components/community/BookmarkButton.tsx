@@ -7,9 +7,14 @@ import { showErrorToast } from '@/lib/toast';
 interface BookmarkButtonProps {
   postId: string;
   userId: string | null;
+  showLabel?: boolean;
 }
 
-export default function BookmarkButton({ postId, userId }: BookmarkButtonProps) {
+export default function BookmarkButton({
+  postId,
+  userId,
+  showLabel = true,
+}: BookmarkButtonProps) {
   const { isBookmarked, toggle } = useBookmark(postId, userId ?? '');
 
   const handleClick = (e: React.MouseEvent) => {
@@ -22,33 +27,34 @@ export default function BookmarkButton({ postId, userId }: BookmarkButtonProps) 
     toggle();
   };
 
+  const activeColor = '#f59e0b';
+
   return (
     <button
       type="button"
       onClick={handleClick}
       aria-pressed={isBookmarked}
-      aria-label={isBookmarked ? '북마크 해제' : '북마크'}
+      aria-label={isBookmarked ? '북마크 해제' : '북마크 저장'}
+      className="inline-flex items-center gap-1.5 text-xs font-medium rounded-lg px-2 py-1 transition-colors cursor-pointer"
       style={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '5px 9px',
+        color: isBookmarked ? activeColor : 'var(--color-text-secondary)',
         background: 'transparent',
-        border: 'none',
-        borderRadius: '999px',
-        cursor: 'pointer',
-        marginLeft: 'auto',
-        transition: 'background 0.15s',
       }}
-      onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.background = 'rgba(255,255,255,0.06)')}
-      onMouseLeave={(e) => ((e.currentTarget as HTMLElement).style.background = 'transparent')}
+      onMouseEnter={(e) => {
+        (e.currentTarget as HTMLElement).style.background =
+          'var(--color-bg-tint)';
+      }}
+      onMouseLeave={(e) => {
+        (e.currentTarget as HTMLElement).style.background = 'transparent';
+      }}
     >
       <Bookmark
-        size={13}
+        size={16}
         strokeWidth={2}
-        fill={isBookmarked ? '#f59e0b' : 'none'}
-        color={isBookmarked ? '#f59e0b' : 'rgba(255,255,255,0.38)'}
+        fill={isBookmarked ? activeColor : 'none'}
+        color={isBookmarked ? activeColor : 'currentColor'}
       />
+      {showLabel && <span>{isBookmarked ? '저장됨' : '저장'}</span>}
     </button>
   );
 }
