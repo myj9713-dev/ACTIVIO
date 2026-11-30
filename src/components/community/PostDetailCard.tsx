@@ -18,12 +18,14 @@ interface PostDetailCardProps {
   post: PostDetailCardData;
   headerActions?: React.ReactNode;
   likeAction?: React.ReactNode;
+  bookmarkAction?: React.ReactNode;
 }
 
 export default function PostDetailCard({
   post,
   headerActions,
   likeAction,
+  bookmarkAction,
 }: PostDetailCardProps) {
   const badge = categoryMap[post.category ?? ''] ?? categoryMap.personal;
 
@@ -95,11 +97,7 @@ export default function PostDetailCard({
       {post.video_url && (
         <div className="px-5 pb-4">
           <div className="rounded-xl overflow-hidden bg-black">
-            <video
-              src={post.video_url}
-              controls
-              className="w-full max-h-96"
-            />
+            <video src={post.video_url} controls className="w-full max-h-96" />
           </div>
         </div>
       )}
@@ -123,6 +121,12 @@ export default function PostDetailCard({
           />
           <span>댓글 {post.commentCount}</span>
         </div>
+
+        {bookmarkAction && (
+          <div className="flex items-center gap-1.5 text-xs text-text-secondary">
+            {bookmarkAction}
+          </div>
+        )}
       </div>
     </div>
   );

@@ -11,6 +11,7 @@ import { buildPostUrl } from '@/lib/slug';
 import PostLikeButton from '@/components/community/PostLikeButton';
 import BookmarkButton from '@/components/community/BookmarkButton';
 import LoadingSpinner from '../common/LoadingSpinner';
+import { showErrorToast, showSuccessToast } from '@/lib/toast';
 
 interface PostCardProps {
   post: {
@@ -36,19 +37,33 @@ export default function PostCard({ post, userId }: PostCardProps) {
   const hasMedia = !!post.image_url || !!post.video_url;
 
   const handleNavigate = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button === 1) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button === 1)
+      return;
     e.preventDefault();
     startTransition(() => {
       router.push(buildPostUrl(post.title, post.id));
     });
   };
 
-  const handleShare = (e: React.MouseEvent) => {
+  const handleShare = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    navigator.clipboard?.writeText(
-      window.location.origin + buildPostUrl(post.title, post.id),
-    );
+    const url = window.location.origin + buildPostUrl(post.title, post.id);
+
+    try {
+      await navigator.clipboard?.writeText(url);
+      showSuccessToast('링크가 복사되었습니다!', '🔗');
+    } catch {
+      showErrorToast('복사에 실패했습니다.');
+    }
+  };
+
+  const handleCommentClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    startTransition(() => {
+      router.push(`${buildPostUrl(post.title, post.id)}#comment-input`);
+    });
   };
 
   return (
@@ -59,8 +74,14 @@ export default function PostCard({ post, userId }: PostCardProps) {
         position: 'relative',
         transition: 'background 0.15s',
       }}
-      onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.background = 'var(--color-bg-surface)')}
-      onMouseLeave={(e) => ((e.currentTarget as HTMLElement).style.background = 'var(--color-bg-surface-alt)')}
+      onMouseEnter={(e) =>
+        ((e.currentTarget as HTMLElement).style.background =
+          'var(--color-bg-surface)')
+      }
+      onMouseLeave={(e) =>
+        ((e.currentTarget as HTMLElement).style.background =
+          'var(--color-bg-surface-alt)')
+      }
       aria-busy={isPending}
     >
       {isPending && (
@@ -81,7 +102,10 @@ export default function PostCard({ post, userId }: PostCardProps) {
         style={{ padding: '14px 16px 0' }}
       >
         {/* Author row */}
-        <div className="flex items-center gap-2 mb-2.5" style={{ flexWrap: 'wrap' }}>
+        <div
+          className="flex items-center gap-2 mb-2.5"
+          style={{ flexWrap: 'wrap' }}
+        >
           <div
             style={{
               width: '22px',
@@ -97,15 +121,32 @@ export default function PostCard({ post, userId }: PostCardProps) {
             }}
           >
             {post.avatar_url ? (
-              <Image src={post.avatar_url} alt={post.nickname} fill className="object-cover" />
+              <Image
+                src={post.avatar_url}
+                alt={post.nickname}
+                fill
+                className="object-cover"
+              />
             ) : (
-              <span style={{ fontSize: '10px', fontWeight: 700, color: 'var(--color-text-high)' }}>
+              <span
+                style={{
+                  fontSize: '10px',
+                  fontWeight: 700,
+                  color: 'var(--color-text-high)',
+                }}
+              >
                 {post.nickname?.[0]?.toUpperCase() ?? '?'}
               </span>
             )}
           </div>
 
-          <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--color-text-secondary)' }}>
+          <span
+            style={{
+              fontSize: '12px',
+              fontWeight: 600,
+              color: 'var(--color-text-secondary)',
+            }}
+          >
             {post.nickname}
           </span>
 
@@ -124,7 +165,11 @@ export default function PostCard({ post, userId }: PostCardProps) {
 
           <time
             dateTime={post.created_at}
-            style={{ marginLeft: 'auto', fontSize: '11px', color: 'var(--color-text-tertiary)' }}
+            style={{
+              marginLeft: 'auto',
+              fontSize: '11px',
+              color: 'var(--color-text-tertiary)',
+            }}
           >
             {formatDate(post.created_at)}
           </time>
@@ -164,7 +209,12 @@ export default function PostCard({ post, userId }: PostCardProps) {
         {post.video_url && (
           <div
             onClick={(e) => e.stopPropagation()}
-            style={{ borderRadius: '8px', overflow: 'hidden', marginTop: '2px', background: '#000' }}
+            style={{
+              borderRadius: '8px',
+              overflow: 'hidden',
+              marginTop: '2px',
+              background: '#000',
+            }}
           >
             <video
               src={post.video_url}
@@ -177,7 +227,13 @@ export default function PostCard({ post, userId }: PostCardProps) {
 
         {!post.video_url && post.image_url && (
           <div
-            style={{ borderRadius: '8px', overflow: 'hidden', maxHeight: '300px', position: 'relative', marginTop: '2px' }}
+            style={{
+              borderRadius: '8px',
+              overflow: 'hidden',
+              maxHeight: '300px',
+              position: 'relative',
+              marginTop: '2px',
+            }}
           >
             <Image
               src={post.image_url}
@@ -196,7 +252,7 @@ export default function PostCard({ post, userId }: PostCardProps) {
         className="flex items-center gap-0.5"
         style={{ padding: '4px 12px 8px 12px' }}
       >
-        <ActionBtn onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}>
+        <ActionBtn onClick={handleCommentClick}>
           <MessageSquare size={13} strokeWidth={2} />
           <span>{post.comment_count ?? 0} 댓글</span>
         </ActionBtn>
@@ -207,10 +263,17 @@ export default function PostCard({ post, userId }: PostCardProps) {
         </ActionBtn>
 
         <div
-          onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+          }}
           style={{ display: 'flex', alignItems: 'center' }}
         >
-          <PostLikeButton postId={post.id} userId={userId || null} variant="card" />
+          <PostLikeButton
+            postId={post.id}
+            userId={userId || null}
+            variant="card"
+          />
         </div>
 
         <BookmarkButton postId={post.id} userId={userId || null} />
@@ -247,7 +310,8 @@ function ActionBtn({
         background: 'transparent',
         border: 'none',
         borderRadius: '999px',
-        color: active && activeColor ? activeColor : 'var(--color-text-tertiary)',
+        color:
+          active && activeColor ? activeColor : 'var(--color-text-tertiary)',
         fontSize: '12px',
         fontWeight: 600,
         cursor: 'pointer',
@@ -256,8 +320,11 @@ function ActionBtn({
         ...extraStyle,
       }}
       onMouseEnter={(e) => {
-        (e.currentTarget as HTMLElement).style.background = 'var(--color-bg-tint)';
-        if (!active) (e.currentTarget as HTMLElement).style.color = 'var(--color-text-secondary)';
+        (e.currentTarget as HTMLElement).style.background =
+          'var(--color-bg-tint)';
+        if (!active)
+          (e.currentTarget as HTMLElement).style.color =
+            'var(--color-text-secondary)';
       }}
       onMouseLeave={(e) => {
         (e.currentTarget as HTMLElement).style.background = 'transparent';
