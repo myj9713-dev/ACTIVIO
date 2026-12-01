@@ -198,28 +198,3 @@ export async function fetchMyCommentCount(): Promise<number> {
 
   return count ?? 0;
 }
-
-export async function fetchMyLikeCount(): Promise<number> {
-  const {
-    data: { user },
-  } = await getSupabaseBrowserClient().auth.getUser();
-  if (!user) return 0;
-
-  const { data: posts } = await getSupabaseBrowserClient()
-    .from('posts')
-    .select('id')
-    .eq('user_id', user.id)
-    .is('deleted_at', null)
-    .eq('status', 'published');
-
-  if (!posts || posts.length === 0) return 0;
-
-  const postIds = (posts as { id: string }[]).map((p) => p.id);
-
-  const { count } = await getSupabaseBrowserClient()
-    .from('likes')
-    .select('*', { count: 'exact', head: true })
-    .in('post_id', postIds);
-
-  return count ?? 0;
-}

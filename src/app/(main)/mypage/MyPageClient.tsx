@@ -6,28 +6,38 @@ import Image from 'next/image';
 import {
   useMyProfile,
   useMyPostCount,
-  useMyCommentCount,
   useMyLikeCount,
   useMyBookmarkCount,
 } from '@/hooks/useMyPage';
 import PostList from '@/components/mypage/PostList';
+import LikeList from '@/components/mypage/LikeList';
 import BookmarkList from '@/components/mypage/BookmarkList';
 import SettingsTab from '@/components/mypage/SettingsTab';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 import { getSportBySlug } from '@/constants/sports';
 
-export type MyPageTab = 'posts' | 'bookmarks' | 'settings';
+export type MyPageTab = 'posts' | 'likes' | 'bookmarks' | 'settings';
+
+const VALID_TABS: MyPageTab[] = ['posts', 'likes', 'bookmarks', 'settings'];
 
 export default function MyPageClient() {
   const searchParams = useSearchParams();
   const router = useRouter();
 
-  const initialTab = (searchParams.get('tab') as MyPageTab) ?? 'posts';
+  const paramTab = searchParams.get('tab') as MyPageTab | null;
+  const initialTab: MyPageTab =
+    paramTab && VALID_TABS.includes(paramTab) ? paramTab : 'posts';
+
   const [tab, setTab] = useState<MyPageTab>(initialTab);
+
+  useEffect(() => {
+    if (paramTab && VALID_TABS.includes(paramTab) && paramTab !== tab) {
+      setTab(paramTab);
+    }
+  }, [paramTab, tab]);
 
   const { data: profile, isLoading } = useMyProfile();
   const { data: postCount = 0 } = useMyPostCount();
-  const { data: commentCount = 0 } = useMyCommentCount();
   const { data: likeCount = 0 } = useMyLikeCount();
   const { data: bookmarkCount = 0 } = useMyBookmarkCount();
 
@@ -49,18 +59,31 @@ export default function MyPageClient() {
 
   const STATS = [
     { num: postCount, label: '게시글' },
-    { num: commentCount, label: '댓글' },
     { num: likeCount, label: '좋아요' },
     { num: bookmarkCount, label: '저장' },
   ];
 
+  const TABS: { key: MyPageTab; label: string }[] = [
+    { key: 'posts', label: '내 게시글' },
+    { key: 'likes', label: '좋아요한 게시글' },
+    { key: 'bookmarks', label: '저장한 게시글' },
+    { key: 'settings', label: '설정' },
+  ];
+
   return (
-    <div className="w-full min-h-screen" style={{ background: 'var(--color-bg-page)' }}>
+    <div
+      className="w-full min-h-screen"
+      style={{ background: 'var(--color-bg-page)' }}
+    >
       {/* ── Profile hero ── */}
       <section
         aria-label="프로필"
         className="px-4 pt-10 pb-8 md:px-12 md:pt-14 md:pb-12"
-        style={{ background: 'var(--color-bg-surface-alt)', borderBottom: '1px solid var(--color-border)', flexShrink: 0 }}
+        style={{
+          background: 'var(--color-bg-surface-alt)',
+          borderBottom: '1px solid var(--color-border)',
+          flexShrink: 0,
+        }}
       >
         <div
           className="flex flex-col md:flex-row items-center md:items-center gap-6 md:gap-11 mx-auto text-center md:text-left"
@@ -140,13 +163,13 @@ export default function MyPageClient() {
         </div>
       </section>
 
-      {/* ── Stats grid ── */}
+      {/* ── Stats grid (3열) ── */}
       <section
         aria-label="활동 통계"
         style={{ background: 'var(--color-bg-page)', flexShrink: 0 }}
       >
         <div
-          className="grid grid-cols-2 md:grid-cols-4 mx-auto"
+          className="grid grid-cols-3 mx-auto"
           style={{
             maxWidth: '980px',
             gap: '1px',
@@ -173,7 +196,10 @@ export default function MyPageClient() {
                 {num}
               </div>
               <div
-                style={{ fontSize: '12.5px', color: 'var(--color-text-secondary)' }}
+                style={{
+                  fontSize: '12.5px',
+                  color: 'var(--color-text-secondary)',
+                }}
               >
                 {label}
               </div>
@@ -195,11 +221,7 @@ export default function MyPageClient() {
           className="flex mx-auto px-4 md:px-12"
           style={{ maxWidth: '980px', gap: '30px' }}
         >
-          {([
-            { key: 'posts', label: '내 게시글' },
-            { key: 'bookmarks', label: '저장한 게시글' },
-            { key: 'settings', label: '설정' },
-          ] as { key: MyPageTab; label: string }[]).map(({ key, label }) => (
+          {TABS.map(({ key, label }) => (
             <button
               key={key}
               type="button"
@@ -211,7 +233,10 @@ export default function MyPageClient() {
                 padding: '15px 0',
                 fontSize: '13.5px',
                 fontWeight: tab === key ? 600 : 500,
-                color: tab === key ? 'var(--color-text-primary)' : 'var(--color-text-tertiary)',
+                color:
+                  tab === key
+                    ? 'var(--color-text-primary)'
+                    : 'var(--color-text-tertiary)',
                 borderBottom: `2px solid ${tab === key ? '#2563eb' : 'transparent'}`,
                 marginBottom: '-1px',
               }}
@@ -231,6 +256,7 @@ export default function MyPageClient() {
         role="tabpanel"
       >
         {tab === 'posts' && <PostList />}
+        {tab === 'likes' && <LikeList />}
         {tab === 'bookmarks' && <BookmarkList />}
         {tab === 'settings' && (
           <div className="py-8">
