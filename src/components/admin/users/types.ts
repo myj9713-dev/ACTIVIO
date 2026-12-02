@@ -1,9 +1,4 @@
-export type RawUserRole =
-  | 'user'
-  | 'manager'
-  | 'admin'
-  | string
-  | null;
+export type RawUserRole = 'user' | 'manager' | 'admin' | string | null;
 
 export type RawAccountStatus =
   | 'active'
@@ -23,10 +18,7 @@ export type AdminUserType = '일반' | '도장' | '관리자';
 
 export type AdminAccountStatus = '활성' | '비활성';
 
-export type AdminDojangApprovalStatus =
-  | '승인대기'
-  | '승인완료'
-  | '승인거부';
+export type AdminDojangApprovalStatus = '승인대기' | '승인완료' | '승인거부';
 
 export type AdminUserFilterValue = 'all' | AdminUserType;
 
@@ -40,7 +32,7 @@ export interface ProfileQueryRow {
   nickname: string | null;
   avatar_url: string | null;
   bio: string | null;
-  belt_level: string | null;
+  sports: string | null;
   created_at: string;
   role: RawUserRole;
   email_value: string | null;
@@ -75,7 +67,7 @@ export interface AdminUserRow {
   raw_account_status: RawAccountStatus;
   raw_dojang_status: RawDojangStatus;
   bio: string | null;
-  belt_level: string | null;
+  sports: string | null;
   business_number: string | null;
   representative: string | null;
   phone_value: string | null;

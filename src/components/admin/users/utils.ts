@@ -137,7 +137,7 @@ export function mapProfileQueryRowToAdminUserRow(
     raw_account_status: profile.account_status,
     raw_dojang_status: dojang?.dojang_status ?? null,
     bio: profile.bio,
-    belt_level: profile.belt_level,
+    sports: profile.sports,
     business_number: dojang?.business_number ?? null,
     representative: dojang?.representative ?? null,
     phone_value: dojang?.phone_value ?? null,

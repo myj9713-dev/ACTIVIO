@@ -14,6 +14,7 @@ import {
 } from '@/components/admin/users/constants';
 import type { AdminUserRow } from '@/components/admin/users/types';
 import { formatOptionalText } from '@/components/admin/users/utils';
+import { getSportBySlug } from '@/constants/sports';
 import {
   Dialog,
   DialogContent,
@@ -82,6 +83,10 @@ export default function AdminUserActions({ user }: AdminUserActionsProps) {
 
   const isActive = user.account_status === '활성';
   const nextAccountLabel = isActive ? '비활성' : '활성';
+  const matchedSport = user.sports ? getSportBySlug(user.sports) : null;
+  const sportDisplayText = matchedSport
+    ? `${matchedSport.icon} ${matchedSport.name}`
+    : user.sports;
 
   const handleToggleAccountStatus = () => {
     startTransition(async () => {
@@ -159,8 +164,8 @@ export default function AdminUserActions({ user }: AdminUserActionsProps) {
                 <DetailItem label="계정 상태" value={user.account_status} />
                 <DetailItem label="가입일" value={user.joined_at} />
                 <DetailItem
-                  label="벨트"
-                  value={formatOptionalText(user.belt_level)}
+                  label="운동 종목"
+                  value={formatOptionalText(sportDisplayText)}
                 />
                 <DetailItem label="소개" value={formatOptionalText(user.bio)} />
               </dl>

@@ -1,7 +1,7 @@
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { Profile } from '@/types/user';
 import { ProfileUpdateForm, MyPost } from '@/types/mypage';
-import { normalizeBeltLevel } from '@/constants/belt';
+import { normalizeSportSlug } from '@/constants/sports';
 import {
   MIN_NICKNAME_LENGTH,
   NICKNAME_MIN_LENGTH_MESSAGE,
@@ -41,7 +41,7 @@ export async function fetchMyProfile(): Promise<Profile> {
   if (error) throw error;
   return {
     ...data,
-    belt_level: normalizeBeltLevel(data.belt_level),
+    sports: normalizeSportSlug(data.sports),
   };
 }
 
@@ -73,12 +73,14 @@ export async function updateMyProfile(
     throw new Error('이미 사용 중인 닉네임입니다.');
   }
 
+  const normalizedSports = normalizeSportSlug(form.sports);
+
   const { data, error } = await getSupabaseBrowserClient()
     .from('profiles')
     .update({
       ...form,
       nickname,
-      belt_level: normalizeBeltLevel(form.belt_level),
+      sports: normalizedSports,
     })
     .eq('id', user.id)
     .select('*')
@@ -87,7 +89,7 @@ export async function updateMyProfile(
   if (error) throw error;
   return {
     ...data,
-    belt_level: normalizeBeltLevel(data.belt_level),
+    sports: normalizeSportSlug(data.sports),
   };
 }
 

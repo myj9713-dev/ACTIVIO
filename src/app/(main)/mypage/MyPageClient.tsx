@@ -55,7 +55,7 @@ export default function MyPageClient() {
   if (isLoading) return <LoadingSpinner className="min-h-screen" />;
   if (!profile) return null;
 
-  const sport = getSportBySlug(profile.belt_level ?? '');
+  const sport = getSportBySlug(profile.sports ?? '');
 
   const STATS = [
     { num: postCount, label: '게시글' },

@@ -13,7 +13,7 @@ import {
   Lock,
   Newspaper,
 } from 'lucide-react';
-import { SPORTS } from '@/constants/sports';
+import { SPORTS, getSportBySlug } from '@/constants/sports';
 import { formatDate } from '@/utils/formatDate';
 import { buildPostUrl } from '@/lib/slug';
 import type { CategorizedNewsItem } from '@/types/news';
@@ -23,7 +23,7 @@ interface Props {
     nickname: string;
     avatar_url: string | null;
     role: string;
-    belt_level: string | null;
+    sports: string | null;
   } | null;
   stats: {
     postCount: number;
@@ -965,14 +965,15 @@ export default function DashboardClient({
                     >
                       {profile!.nickname}
                     </p>
-                    {profile!.belt_level && (
+                    {profile!.sports && (
                       <p
                         style={{
                           fontSize: '11px',
                           color: 'var(--color-text-tertiary)',
                         }}
                       >
-                        {profile!.belt_level}
+                        {getSportBySlug(profile!.sports)?.name ??
+                          profile!.sports}
                       </p>
                     )}
                   </div>
