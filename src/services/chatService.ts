@@ -196,3 +196,51 @@ export async function markMessagesAsRead(roomId: string): Promise<void> {
     throw new Error(error.message);
   }
 }
+
+export async function fetchChatRoomPartner(
+  roomId: string,
+): Promise<ChatPartnerProfile | null> {
+  const supabase = getSupabaseBrowserClient();
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser();
+
+  if (authError || !user) {
+    throw new Error('로그인이 필요합니다.');
+  }
+
+  const { data: room, error: roomError } = await supabase
+    .from('chat_rooms')
+    .select('id, user1_id, user2_id')
+    .eq('id', roomId)
+    .maybeSingle();
+
+  if (roomError) {
+    throw new Error(roomError.message);
+  }
+
+  if (!room) {
+    throw new Error('존재하지 않거나 접근 권한이 없는 채팅방입니다.');
+  }
+
+  const partnerId = room.user1_id === user.id ? room.user2_id : room.user1_id;
+
+  const { data: profile, error: profileError } = await supabase
+    .from('profiles')
+    .select('id, nickname, avatar_url')
+    .eq('id', partnerId)
+    .maybeSingle();
+
+  if (profileError) {
+    throw new Error(profileError.message);
+  }
+
+  return (
+    profile ?? {
+      id: partnerId,
+      nickname: '알 수 없는 사용자',
+      avatar_url: null,
+    }
+  );
+}
