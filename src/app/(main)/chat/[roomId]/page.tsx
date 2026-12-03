@@ -26,7 +26,7 @@ export default function ChatRoomPage() {
   const [isSending, setIsSending] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [sendError, setSendError] = useState<string | null>(null);
-  const [hasNewIncoming, setHasNewIncoming] = useState(false);
+  const [unreadIncomingCount, setUnreadIncomingCount] = useState(0);
   const [connectionState, setConnectionState] =
     useState<RealtimeConnectionState>('connecting');
 
@@ -40,7 +40,7 @@ export default function ChatRoomPage() {
   }, []);
 
   const scrollToBottom = useCallback((behavior: ScrollBehavior = 'smooth') => {
-    setHasNewIncoming(false);
+    setUnreadIncomingCount(0);
     const el = listRef.current;
     if (!el) return;
     el.scrollTo({
@@ -64,6 +64,7 @@ export default function ChatRoomPage() {
     const supabase = getSupabaseBrowserClient();
     setIsLoading(true);
     setErrorMessage(null);
+    setUnreadIncomingCount(0);
 
     try {
       const [{ data: authData }, loadedPartner, loadedMessages] =
@@ -119,8 +120,8 @@ export default function ChatRoomPage() {
 
           if (shouldAutoScroll) {
             requestAnimationFrame(() => scrollToBottom('smooth'));
-          } else {
-            setHasNewIncoming(true);
+          } else if (!isFromMe) {
+            setUnreadIncomingCount((prev) => prev + 1);
           }
 
           if (!isFromMe) {
@@ -168,7 +169,7 @@ export default function ChatRoomPage() {
 
   const handleListScroll = () => {
     if (isNearBottom()) {
-      setHasNewIncoming(false);
+      setUnreadIncomingCount(0);
     }
   };
 
@@ -327,13 +328,14 @@ export default function ChatRoomPage() {
               <div ref={bottomRef} />
             </div>
 
-            {hasNewIncoming && (
+            {unreadIncomingCount > 0 && (
               <button
                 type="button"
                 onClick={() => scrollToBottom('smooth')}
+                aria-label={`새 메시지 ${unreadIncomingCount}개 보기`}
                 className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-zinc-900 px-3.5 py-1.5 text-xs font-medium text-white shadow-md hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
               >
-                새 메시지 보기 ↓
+                새 메시지 {unreadIncomingCount}개 보기 ↓
               </button>
             )}
           </div>
