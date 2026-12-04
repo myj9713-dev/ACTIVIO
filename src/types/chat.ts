@@ -11,6 +11,8 @@ export interface ChatRoom {
   last_message: string | null;
   last_message_at: string | null;
   created_at: string;
+  user1_deleted_at?: string | null;
+  user2_deleted_at?: string | null;
 }
 
 export interface ChatRoomWithPartner extends ChatRoom {
@@ -25,4 +27,5 @@ export interface ChatMessage {
   content: string;
   is_read: boolean;
   created_at: string;
+  deleted_at?: string | null;
 }

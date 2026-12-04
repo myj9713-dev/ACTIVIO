@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import {
@@ -13,12 +13,37 @@ import PostList from '@/components/mypage/PostList';
 import LikeList from '@/components/mypage/LikeList';
 import BookmarkList from '@/components/mypage/BookmarkList';
 import SettingsTab from '@/components/mypage/SettingsTab';
+import { MypageChatSection } from '@/components/mypage/MypageChatSection';
+import { ChatNotificationButton } from '@/components/chat/ChatNotificationButton';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 import { getSportBySlug } from '@/constants/sports';
+import type {
+  ChatRoom as HookChatRoom,
+  RealtimeChatMessageRow,
+} from '@/hooks/useMypageChat';
+import {
+  useChatRealtimeSync,
+  type ChatMessageInsertPayload,
+} from '@/hooks/useChatRealtimeSync';
+import {
+  createMypageChatApi,
+  fetchMyChatRoomsForMypage,
+} from '@/services/chatService';
+import {
+  selectTotalUnreadCount,
+  selectUnreadBadgeText,
+  useChatNotificationStore,
+} from '@/store/chatNotificationStore';
 
-export type MyPageTab = 'posts' | 'likes' | 'bookmarks' | 'settings';
+export type MyPageTab = 'posts' | 'likes' | 'bookmarks' | 'chat' | 'settings';
 
-const VALID_TABS: MyPageTab[] = ['posts', 'likes', 'bookmarks', 'settings'];
+const VALID_TABS: MyPageTab[] = [
+  'posts',
+  'likes',
+  'bookmarks',
+  'chat',
+  'settings',
+];
 
 export default function MyPageClient() {
   const searchParams = useSearchParams();
@@ -29,6 +54,21 @@ export default function MyPageClient() {
     paramTab && VALID_TABS.includes(paramTab) ? paramTab : 'posts';
 
   const [tab, setTab] = useState<MyPageTab>(initialTab);
+  const [chatRooms, setChatRooms] = useState<HookChatRoom[]>([]);
+  const [activeRoomId, setActiveRoomId] = useState<string | null>(null);
+
+  const totalUnreadCount = useChatNotificationStore(selectTotalUnreadCount);
+  const badgeText = useChatNotificationStore(selectUnreadBadgeText);
+  const setUnreadSummary = useChatNotificationStore((s) => s.setUnreadSummary);
+  const incrementRoomUnread = useChatNotificationStore(
+    (s) => s.incrementRoomUnread,
+  );
+  const clearRoomUnread = useChatNotificationStore((s) => s.clearRoomUnread);
+  const removeRoomUnread = useChatNotificationStore((s) => s.removeRoomUnread);
+
+  const incomingHandlerRef = useRef<
+    ((_msg: RealtimeChatMessageRow) => void) | null
+  >(null);
 
   useEffect(() => {
     if (paramTab && VALID_TABS.includes(paramTab) && paramTab !== tab) {
@@ -41,8 +81,73 @@ export default function MyPageClient() {
   const { data: likeCount = 0 } = useMyLikeCount();
   const { data: bookmarkCount = 0 } = useMyBookmarkCount();
 
+  useEffect(() => {
+    if (!profile?.id) return;
+
+    let cancelled = false;
+
+    void (async () => {
+      try {
+        const { initialRooms, unreadSummary } =
+          await fetchMyChatRoomsForMypage();
+        if (cancelled) return;
+        setChatRooms(initialRooms);
+        setUnreadSummary(unreadSummary);
+      } catch {
+        // 채팅 목록 초기 로드 실패 시 기존 상태 유지
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [profile?.id, setUnreadSummary]);
+
+  const handleNewIncomingMessage = useCallback(
+    (msg: ChatMessageInsertPayload) => {
+      incomingHandlerRef.current?.(msg);
+
+      const isViewingThisRoom = tab === 'chat' && activeRoomId === msg.room_id;
+      if (!isViewingThisRoom) {
+        incrementRoomUnread(msg.room_id, 1);
+      }
+    },
+    [activeRoomId, incrementRoomUnread, tab],
+  );
+
+  useChatRealtimeSync({
+    userId: profile?.id,
+    activeRoomId: tab === 'chat' ? activeRoomId : null,
+    onNewIncomingMessage: handleNewIncomingMessage,
+  });
+
+  const chatApi = useMemo(() => createMypageChatApi(), []);
+
+  const handleRoomRead = useCallback(
+    async (roomId: string) => {
+      clearRoomUnread(roomId);
+      removeRoomUnread(roomId);
+
+      setChatRooms((prev) =>
+        prev.map((room) =>
+          room.id === roomId ? { ...room, unreadCount: 0 } : room,
+        ),
+      );
+
+      try {
+        await chatApi.markAsRead(roomId);
+      } catch {
+        // 읽음 처리 실패 시 다음 동기화에서 복구
+      }
+    },
+    [chatApi, clearRoomUnread, removeRoomUnread],
+  );
+
   const handleTabChange = (newTab: MyPageTab) => {
     setTab(newTab);
+    if (newTab !== 'chat') {
+      setActiveRoomId(null);
+    }
     router.replace(`/mypage?tab=${newTab}`);
   };
 
@@ -67,6 +172,7 @@ export default function MyPageClient() {
     { key: 'posts', label: '내 게시글' },
     { key: 'likes', label: '좋아요한 게시글' },
     { key: 'bookmarks', label: '저장한 게시글' },
+    { key: 'chat', label: '채팅' },
     { key: 'settings', label: '설정' },
   ];
 
@@ -86,79 +192,91 @@ export default function MyPageClient() {
         }}
       >
         <div
-          className="flex flex-col md:flex-row items-center md:items-center gap-6 md:gap-11 mx-auto text-center md:text-left"
+          className="flex flex-col md:flex-row items-center md:items-center justify-between gap-6 md:gap-11 mx-auto text-center md:text-left"
           style={{ maxWidth: '980px' }}
         >
-          {/* Avatar */}
-          <div className="relative shrink-0">
-            <div
-              className="flex items-center justify-center overflow-hidden"
-              style={{
-                width: '108px',
-                height: '108px',
-                borderRadius: '50%',
-                background: 'var(--color-bg-tint)',
-                border: '2px solid var(--color-border-medium)',
-              }}
-            >
-              <Image
-                src={profile.avatar_url ?? '/basic.svg'}
-                alt={`${profile.nickname ?? '프로필'} 아바타`}
-                width={108}
-                height={108}
-                className="rounded-full object-cover w-full h-full"
+          <div className="flex flex-col md:flex-row items-center md:items-center gap-6 md:gap-11">
+            {/* Avatar */}
+            <div className="relative shrink-0">
+              <div
+                className="flex items-center justify-center overflow-hidden"
+                style={{
+                  width: '108px',
+                  height: '108px',
+                  borderRadius: '50%',
+                  background: 'var(--color-bg-tint)',
+                  border: '2px solid var(--color-border-medium)',
+                }}
+              >
+                <Image
+                  src={profile.avatar_url ?? '/basic.svg'}
+                  alt={`${profile.nickname ?? '프로필'} 아바타`}
+                  width={108}
+                  height={108}
+                  className="rounded-full object-cover w-full h-full"
+                />
+              </div>
+              {/* Online dot */}
+              <div
+                className="absolute"
+                style={{
+                  bottom: '5px',
+                  right: '5px',
+                  width: '20px',
+                  height: '20px',
+                  background: '#2563eb',
+                  borderRadius: '50%',
+                  border: '3px solid var(--color-bg-surface-alt)',
+                }}
               />
             </div>
-            {/* Online dot */}
-            <div
-              className="absolute"
-              style={{
-                bottom: '5px',
-                right: '5px',
-                width: '20px',
-                height: '20px',
-                background: '#2563eb',
-                borderRadius: '50%',
-                border: '3px solid var(--color-bg-surface-alt)',
-              }}
-            />
+
+            {/* Info */}
+            <div className="flex-1">
+              <h1
+                className="font-extrabold text-text-primary text-[32px] md:text-[50px]"
+                style={{
+                  letterSpacing: '-0.03em',
+                  lineHeight: 1,
+                  marginBottom: '14px',
+                }}
+              >
+                {profile.nickname ?? '닉네임 없음'}
+              </h1>
+              {sport && (
+                <div className="flex items-center justify-center md:justify-start gap-3">
+                  <div
+                    style={{
+                      width: '36px',
+                      height: '3px',
+                      background: sport.color,
+                      borderRadius: '2px',
+                      flexShrink: 0,
+                    }}
+                  />
+                  <span
+                    className="font-bold"
+                    style={{
+                      fontSize: '11px',
+                      color: 'var(--color-text-secondary)',
+                      letterSpacing: '0.14em',
+                    }}
+                  >
+                    {sport.icon} {sport.name}
+                  </span>
+                </div>
+              )}
+            </div>
           </div>
 
-          {/* Info */}
-          <div className="flex-1">
-            <h1
-              className="font-extrabold text-text-primary text-[32px] md:text-[50px]"
-              style={{
-                letterSpacing: '-0.03em',
-                lineHeight: 1,
-                marginBottom: '14px',
-              }}
-            >
-              {profile.nickname ?? '닉네임 없음'}
-            </h1>
-            {sport && (
-              <div className="flex items-center gap-3">
-                <div
-                  style={{
-                    width: '36px',
-                    height: '3px',
-                    background: sport.color,
-                    borderRadius: '2px',
-                    flexShrink: 0,
-                  }}
-                />
-                <span
-                  className="font-bold"
-                  style={{
-                    fontSize: '11px',
-                    color: 'var(--color-text-secondary)',
-                    letterSpacing: '0.14em',
-                  }}
-                >
-                  {sport.icon} {sport.name}
-                </span>
-              </div>
-            )}
+          {/* 마이페이지 채팅 알림 버튼 */}
+          <div className="shrink-0">
+            <ChatNotificationButton
+              variant="mypage"
+              unreadCount={totalUnreadCount}
+              badgeText={badgeText}
+              onClick={() => handleTabChange('chat')}
+            />
           </div>
         </div>
       </section>
@@ -218,7 +336,7 @@ export default function MyPageClient() {
       >
         <div
           role="tablist"
-          className="flex mx-auto px-4 md:px-12"
+          className="flex overflow-x-auto mx-auto px-4 md:px-12"
           style={{ maxWidth: '980px', gap: '30px' }}
         >
           {TABS.map(({ key, label }) => (
@@ -258,6 +376,27 @@ export default function MyPageClient() {
         {tab === 'posts' && <PostList />}
         {tab === 'likes' && <LikeList />}
         {tab === 'bookmarks' && <BookmarkList />}
+        {tab === 'chat' && (
+          <div className="py-8">
+            <MypageChatSection
+              currentUserId={profile.id}
+              initialRooms={chatRooms}
+              api={chatApi}
+              onSelectedRoomChange={setActiveRoomId}
+              onRegisterIncomingHandler={(handler) => {
+                incomingHandlerRef.current = handler;
+              }}
+              onRoomSelect={(roomId) => {
+                void handleRoomRead(roomId);
+              }}
+              onUnreadCountChange={(roomId, delta) => {
+                if (delta < 0) {
+                  void handleRoomRead(roomId);
+                }
+              }}
+            />
+          </div>
+        )}
         {tab === 'settings' && (
           <div className="py-8">
             <SettingsTab profile={profile} />

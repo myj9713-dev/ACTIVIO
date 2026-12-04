@@ -2,12 +2,18 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { LogOut, UserCircle, Menu, X, LayoutDashboard } from 'lucide-react';
 import ThemeToggle from '@/components/common/ThemeToggle';
+import { ChatNotificationButton } from '@/components/chat/ChatNotificationButton';
 import { useAuth } from '@/hooks/useAuth';
 import { isAdminRole } from '@/lib/role';
+import {
+  selectTotalUnreadCount,
+  selectUnreadBadgeText,
+  useChatNotificationStore,
+} from '@/store/chatNotificationStore';
 
 const NAV_ITEMS = [
   { label: '커뮤니티', href: '/community' },
@@ -17,7 +23,10 @@ const NAV_ITEMS = [
 
 export default function TopNav() {
   const pathname = usePathname();
+  const router = useRouter();
   const { user, loading, logout } = useAuth();
+  const totalUnreadCount = useChatNotificationStore(selectTotalUnreadCount);
+  const badgeText = useChatNotificationStore(selectUnreadBadgeText);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -34,6 +43,12 @@ export default function TopNav() {
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
+
+  const handleOpenChatNotifications = () => {
+    setDropdownOpen(false);
+    setMenuOpen(false);
+    router.push('/mypage?tab=chat');
+  };
 
   return (
     <>
@@ -134,6 +149,15 @@ export default function TopNav() {
         {/* 우측 유저 영역 */}
         <div className="flex items-center gap-2 shrink-0">
           <ThemeToggle className="text-white/60 hover:bg-white/[0.06]" />
+          {!loading && user && (
+            <ChatNotificationButton
+              variant="header"
+              unreadCount={totalUnreadCount}
+              badgeText={badgeText}
+              onClick={handleOpenChatNotifications}
+              className="border-white/10 bg-white/[0.05] text-[#d1d5db] hover:bg-white/[0.09] hover:text-white light:border-black/[0.1] light:bg-black/[0.04] light:text-[#374151] light:hover:bg-black/[0.08] light:hover:text-[#0f1117]"
+            />
+          )}
           {loading ? (
             <div
               className="w-9 h-9 rounded-full bg-white/10 light:bg-black/[0.1] animate-pulse"
@@ -243,6 +267,7 @@ export default function TopNav() {
           )}
         </div>
       </nav>
+
       {/* 모바일 드로어 — nav 바깥에 위치: nav의 backdropFilter가 fixed 자식의 containing block을 바꾸는 문제 방지 */}
       {menuOpen && (
         <div
@@ -295,6 +320,27 @@ export default function TopNav() {
                 </Link>
               );
             })}
+
+            {!loading && user && (
+              <button
+                type="button"
+                onClick={handleOpenChatNotifications}
+                className="flex items-center justify-between px-5 py-4 rounded-xl text-base font-semibold
+                           text-white/60 hover:text-white hover:bg-white/[0.06] transition-colors
+                           light:text-[#6b7280] light:hover:text-[#0f1117] light:hover:bg-black/[0.06]"
+              >
+                <span>채팅 알림</span>
+                {badgeText && (
+                  <span
+                    aria-hidden="true"
+                    className="inline-flex min-w-5 items-center justify-center rounded-full bg-red-600 px-1.5 py-0.5 text-xs font-bold text-white"
+                  >
+                    {badgeText}
+                  </span>
+                )}
+              </button>
+            )}
+
             {!loading && user && isAdminRole(user.role) && (
               <Link
                 href="/admin"
@@ -306,6 +352,7 @@ export default function TopNav() {
                 관리자 대시보드
               </Link>
             )}
+
             {!loading && !user && (
               <div
                 className="flex gap-3 mt-4 pt-4"
