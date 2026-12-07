@@ -2,6 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
+import type {
+  REALTIME_SUBSCRIBE_STATES,
+  RealtimePostgresChangesPayload,
+} from '@supabase/supabase-js';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import {
   fetchChatMessages,
@@ -32,6 +36,11 @@ export default function ChatRoomPage() {
 
   const listRef = useRef<HTMLDivElement | null>(null);
   const bottomRef = useRef<HTMLDivElement | null>(null);
+  const currentUserIdRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    currentUserIdRef.current = currentUserId;
+  }, [currentUserId]);
 
   const isNearBottom = useCallback(() => {
     const el = listRef.current;
@@ -50,6 +59,7 @@ export default function ChatRoomPage() {
   }, []);
 
   const appendUniqueMessage = useCallback((incoming: ChatMessage) => {
+    if (incoming.deleted_at) return;
     setMessages((prev) => {
       if (prev.some((msg) => msg.id === incoming.id)) {
         return prev;
@@ -74,9 +84,11 @@ export default function ChatRoomPage() {
           fetchChatMessages(roomId),
         ]);
 
-      setCurrentUserId(authData.user?.id ?? null);
+      const userId = authData.user?.id ?? null;
+      setCurrentUserId(userId);
+      currentUserIdRef.current = userId;
       setPartner(loadedPartner);
-      setMessages(loadedMessages);
+      setMessages(loadedMessages.filter((msg) => !msg.deleted_at));
 
       await markMessagesAsRead(roomId).catch(() => undefined);
       requestAnimationFrame(() => scrollToBottom('auto'));
@@ -93,15 +105,16 @@ export default function ChatRoomPage() {
     void loadRoomData();
   }, [loadRoomData]);
 
-  // Supabase Realtime 구독
+  // Supabase Realtime 구독 (roomId 변경 시에만 재구독)
   useEffect(() => {
     if (!roomId) return;
 
     const supabase = getSupabaseBrowserClient();
+    const uniqueRoomChannel = `chat-room:${roomId}:${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
     setConnectionState('connecting');
 
     const channel = supabase
-      .channel(`chat-room:${roomId}`)
+      .channel(uniqueRoomChannel)
       .on(
         'postgres_changes',
         {
@@ -110,10 +123,13 @@ export default function ChatRoomPage() {
           table: 'chat_messages',
           filter: `room_id=eq.${roomId}`,
         },
-        async (payload) => {
+        async (payload: RealtimePostgresChangesPayload<ChatMessage>) => {
           const incoming = payload.new as ChatMessage;
+          if (!incoming?.id || incoming.deleted_at) return;
+
+          const activeUserId = currentUserIdRef.current;
           const isFromMe =
-            currentUserId !== null && incoming.sender_id === currentUserId;
+            activeUserId !== null && incoming.sender_id === activeUserId;
           const shouldAutoScroll = isFromMe || isNearBottom();
 
           appendUniqueMessage(incoming);
@@ -141,14 +157,19 @@ export default function ChatRoomPage() {
           table: 'chat_messages',
           filter: `room_id=eq.${roomId}`,
         },
-        (payload) => {
+        (payload: RealtimePostgresChangesPayload<ChatMessage>) => {
           const updated = payload.new as ChatMessage;
+          if (!updated?.id) return;
+          if (updated.deleted_at) {
+            setMessages((prev) => prev.filter((msg) => msg.id !== updated.id));
+            return;
+          }
           setMessages((prev) =>
             prev.map((msg) => (msg.id === updated.id ? updated : msg)),
           );
         },
       )
-      .subscribe((status) => {
+      .subscribe((status: `${REALTIME_SUBSCRIBE_STATES}`) => {
         if (status === 'SUBSCRIBED') {
           setConnectionState('connected');
         } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
@@ -159,13 +180,7 @@ export default function ChatRoomPage() {
     return () => {
       void supabase.removeChannel(channel);
     };
-  }, [
-    roomId,
-    currentUserId,
-    appendUniqueMessage,
-    isNearBottom,
-    scrollToBottom,
-  ]);
+  }, [roomId, appendUniqueMessage, isNearBottom, scrollToBottom]);
 
   const handleListScroll = () => {
     if (isNearBottom()) {

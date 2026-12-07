@@ -12,6 +12,13 @@ import type {
   ChatRoomWithPartner,
 } from '@/types/chat';
 
+export interface DeleteMessageResult {
+  roomId: string;
+  messageId: string;
+  lastMessage: string | null;
+  lastMessageAt: string | null;
+}
+
 function sortUserIds(userA: string, userB: string): [string, string] {
   return userA < userB ? [userA, userB] : [userB, userA];
 }
@@ -22,6 +29,12 @@ function isRoomDeletedForUser(room: ChatRoom, userId: string): boolean {
   return true;
 }
 
+function getRoomSortTimestamp(room: ChatRoom): number {
+  const target = room.last_message_at ?? room.created_at;
+  const parsed = Date.parse(target);
+  return Number.isNaN(parsed) ? 0 : parsed;
+}
+
 function mapToHookMessage(row: ChatMessage): HookChatMessage {
   return {
     id: row.id,
@@ -29,6 +42,7 @@ function mapToHookMessage(row: ChatMessage): HookChatMessage {
     senderId: row.sender_id,
     content: row.content,
     createdAt: row.created_at,
+    isRead: Boolean(row.is_read),
     status: 'sent',
     isDeleted: Boolean(row.deleted_at),
   };
@@ -123,15 +137,16 @@ export async function fetchMyChatRooms(): Promise<ChatRoomWithPartner[]> {
     .from('chat_rooms')
     .select('*')
     .or(`user1_id.eq.${user.id},user2_id.eq.${user.id}`)
-    .order('last_message_at', { ascending: false, nullsFirst: false });
+    .order('last_message_at', { ascending: false, nullsFirst: false })
+    .order('created_at', { ascending: false });
 
   if (roomsError) {
     throw new Error(roomsError.message);
   }
 
-  const activeRooms = ((rooms ?? []) as ChatRoom[]).filter(
-    (room) => !isRoomDeletedForUser(room, user.id),
-  );
+  const activeRooms = ((rooms ?? []) as ChatRoom[])
+    .filter((room) => !isRoomDeletedForUser(room, user.id))
+    .sort((a, b) => getRoomSortTimestamp(b) - getRoomSortTimestamp(a));
 
   if (activeRooms.length === 0) {
     return [];
@@ -317,7 +332,7 @@ export async function sendChatMessage(
 export async function deleteChatMessage(
   roomId: string,
   messageId: string,
-): Promise<void> {
+): Promise<DeleteMessageResult> {
   const supabase = getSupabaseBrowserClient();
   const {
     data: { user },
@@ -328,9 +343,11 @@ export async function deleteChatMessage(
     throw new Error('로그인이 필요합니다.');
   }
 
+  const deletedAt = new Date().toISOString();
+
   const { error } = await supabase
     .from('chat_messages')
-    .update({ deleted_at: new Date().toISOString() })
+    .update({ deleted_at: deletedAt })
     .eq('id', messageId)
     .eq('room_id', roomId)
     .eq('sender_id', user.id);
@@ -356,17 +373,27 @@ export async function deleteChatMessage(
     | { content: string; created_at: string }
     | undefined;
 
+  const nextLastMessage = latest ? latest.content : null;
+  const nextLastMessageAt = latest ? latest.created_at : null;
+
   const { error: roomUpdateError } = await supabase
     .from('chat_rooms')
     .update({
-      last_message: latest ? latest.content : null,
-      last_message_at: latest ? latest.created_at : null,
+      last_message: nextLastMessage,
+      last_message_at: nextLastMessageAt,
     })
     .eq('id', roomId);
 
   if (roomUpdateError) {
     throw new Error(roomUpdateError.message);
   }
+
+  return {
+    roomId,
+    messageId,
+    lastMessage: nextLastMessage,
+    lastMessageAt: nextLastMessageAt,
+  };
 }
 
 export async function leaveChatRoom(roomId: string): Promise<void> {
@@ -415,7 +442,7 @@ export async function leaveChatRoom(roomId: string): Promise<void> {
   }
 }
 
-export async function markMessagesAsRead(roomId: string): Promise<void> {
+export async function markMessagesAsRead(roomId: string): Promise<number> {
   const supabase = getSupabaseBrowserClient();
   const {
     data: { user },
@@ -423,20 +450,23 @@ export async function markMessagesAsRead(roomId: string): Promise<void> {
   } = await supabase.auth.getUser();
 
   if (authError || !user) {
-    return;
+    return 0;
   }
 
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from('chat_messages')
     .update({ is_read: true })
     .eq('room_id', roomId)
     .eq('is_read', false)
     .neq('sender_id', user.id)
-    .is('deleted_at', null);
+    .is('deleted_at', null)
+    .select('id');
 
   if (error) {
     throw new Error(error.message);
   }
+
+  return data?.length ?? 0;
 }
 
 export async function fetchChatRoomPartner(

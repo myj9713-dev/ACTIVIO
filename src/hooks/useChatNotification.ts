@@ -11,27 +11,40 @@ interface UseChatNotificationParams {
   fetchUnreadSummary?: (_userId: string) => Promise<RoomUnreadItem[]>;
 }
 
+function buildUnreadMap(items: RoomUnreadItem[]): Record<string, number> {
+  const map: Record<string, number> = {};
+  for (const item of items) {
+    if (!item.roomId) continue;
+    map[item.roomId] = Math.max(0, item.unreadCount);
+  }
+  return map;
+}
+
 export function useChatNotification({
   userId,
   initialItems = [],
   fetchUnreadSummary,
 }: UseChatNotificationParams) {
-  const [unreadMap, setUnreadMap] = useState<Record<string, number>>(() => {
-    const map: Record<string, number> = {};
-    for (const item of initialItems) {
-      map[item.roomId] = Math.max(0, item.unreadCount);
+  const [unreadMap, setUnreadMap] = useState<Record<string, number>>(() =>
+    buildUnreadMap(initialItems),
+  );
+
+  useEffect(() => {
+    if (!userId) {
+      setUnreadMap({});
+      return;
     }
-    return map;
-  });
+    setUnreadMap(buildUnreadMap(initialItems));
+  }, [userId, initialItems]);
+
+  const replaceUnreadMap = useCallback((items: RoomUnreadItem[]) => {
+    setUnreadMap(buildUnreadMap(items));
+  }, []);
 
   const refreshUnreadSummary = useCallback(async () => {
     if (!userId || !fetchUnreadSummary) return;
     const rows = await fetchUnreadSummary(userId);
-    const nextMap: Record<string, number> = {};
-    for (const row of rows) {
-      nextMap[row.roomId] = Math.max(0, row.unreadCount);
-    }
-    setUnreadMap(nextMap);
+    setUnreadMap(buildUnreadMap(rows));
   }, [fetchUnreadSummary, userId]);
 
   useEffect(() => {
@@ -83,6 +96,7 @@ export function useChatNotification({
     totalUnreadCount,
     badgeText,
     hasUnread: totalUnreadCount > 0,
+    replaceUnreadMap,
     refreshUnreadSummary,
     incrementRoomUnread,
     clearRoomUnread,

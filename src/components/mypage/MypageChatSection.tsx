@@ -18,23 +18,33 @@ import {
 
 interface MypageChatSectionProps {
   currentUserId: string;
-  initialRooms: ChatRoom[];
+  rooms: ChatRoom[];
+  onRoomsChange?: (_updater: (_prev: ChatRoom[]) => ChatRoom[]) => void;
   onUnreadCountChange?: (_roomId: string, _delta: number) => void;
   onRoomSelect?: (_roomId: string) => void;
   onSelectedRoomChange?: (_roomId: string | null) => void;
   onRegisterIncomingHandler?: (
     _handler: (_msg: RealtimeChatMessageRow) => void,
   ) => void;
+  onRegisterExternalDeleteHandler?: (
+    _handler: (_roomId: string, _messageId: string) => void | Promise<void>,
+  ) => void;
+  onRegisterExternalUpdateHandler?: (
+    _handler: (_updatedRow: RealtimeChatMessageRow) => void,
+  ) => void;
   api: MypageChatApi;
 }
 
 export function MypageChatSection({
   currentUserId,
-  initialRooms,
+  rooms: externalRooms,
+  onRoomsChange,
   onUnreadCountChange,
   onRoomSelect,
   onSelectedRoomChange,
   onRegisterIncomingHandler,
+  onRegisterExternalDeleteHandler,
+  onRegisterExternalUpdateHandler,
   api,
 }: MypageChatSectionProps) {
   const {
@@ -59,9 +69,12 @@ export function MypageChatSection({
     deleteChatMessage,
     leaveOrDeleteRoom,
     handleIncomingMessage,
+    handleExternalMessageDeleted,
+    handleExternalMessageUpdated,
   } = useMypageChat({
     currentUserId,
-    initialRooms,
+    rooms: externalRooms,
+    onRoomsChange,
     onUnreadCountChange,
     api,
   });
@@ -86,10 +99,27 @@ export function MypageChatSection({
     onRegisterIncomingHandler?.(handleIncomingMessage);
   }, [handleIncomingMessage, onRegisterIncomingHandler]);
 
+  useEffect(() => {
+    onRegisterExternalDeleteHandler?.(handleExternalMessageDeleted);
+  }, [handleExternalMessageDeleted, onRegisterExternalDeleteHandler]);
+
+  useEffect(() => {
+    onRegisterExternalUpdateHandler?.(handleExternalMessageUpdated);
+  }, [handleExternalMessageUpdated, onRegisterExternalUpdateHandler]);
+
+  useEffect(() => {
+    const handleResetRoom = () => {
+      clearSelectedRoom();
+    };
+    window.addEventListener('activio:reset-chat-room', handleResetRoom);
+    return () => {
+      window.removeEventListener('activio:reset-chat-room', handleResetRoom);
+    };
+  }, [clearSelectedRoom]);
+
   const checkIsNearBottom = useCallback((el: HTMLDivElement) => {
-    // 바닥에서 24px 이내일 때만 "바닥 근처"로 판정해 위로 읽는 중 새 메시지 배너가 잘 뜨도록 함
     const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
-    return distanceFromBottom <= 24;
+    return distanceFromBottom <= 80;
   }, []);
 
   const scrollToBottom = useCallback(() => {
@@ -112,7 +142,6 @@ export function MypageChatSection({
     }
   };
 
-  // 방이 바뀔 때 초기화
   useEffect(() => {
     initializedRoomIdRef.current = null;
     prevMessageCountRef.current = 0;
@@ -120,14 +149,12 @@ export function MypageChatSection({
     setUnseenWhileReadingCount(0);
   }, [selectedRoomId]);
 
-  // 선택된 방의 메시지 최초 진입 포커스 & 이후 새 메시지 도착 처리
   useEffect(() => {
     if (!selectedRoomId || isLoadingMessages) return;
 
     const el = messagesContainerRef.current;
     if (!el) return;
 
-    // 1. 해당 방 최초 진입 시 포커스 이동
     if (initializedRoomIdRef.current !== selectedRoomId) {
       initializedRoomIdRef.current = selectedRoomId;
       prevMessageCountRef.current = messages.length;
@@ -146,7 +173,6 @@ export function MypageChatSection({
       return;
     }
 
-    // 2. 방 내부에 머무는 중 메시지가 추가된 경우
     const prevCount = prevMessageCountRef.current;
     prevMessageCountRef.current = messages.length;
 
@@ -186,8 +212,8 @@ export function MypageChatSection({
   }, [messages, currentUserId]);
 
   const handleSelectRoom = async (roomId: string) => {
-    onRoomSelect?.(roomId);
     await selectRoom(roomId);
+    onRoomSelect?.(roomId);
   };
 
   const handleSend = async (e?: React.FormEvent) => {
@@ -224,7 +250,6 @@ export function MypageChatSection({
       aria-label="마이페이지 채팅"
       className="grid h-[560px] grid-cols-1 overflow-hidden rounded-xl border border-neutral-200 bg-white md:grid-cols-[320px_1fr]"
     >
-      {/* 좌측: 채팅방 목록 패널 */}
       <aside
         className={`flex h-full min-h-0 flex-col border-b border-neutral-200 md:border-r md:border-b-0 ${
           selectedRoomId ? 'hidden md:flex' : 'flex'
@@ -297,7 +322,6 @@ export function MypageChatSection({
         )}
       </aside>
 
-      {/* 우측: 대화 내역 관리 패널 */}
       <div
         className={`relative flex h-full min-h-0 flex-col ${
           selectedRoomId ? 'flex' : 'hidden md:flex'
@@ -357,8 +381,13 @@ export function MypageChatSection({
               )}
               {!isLoadingMessages &&
                 !messagesError &&
-                messages.map((msg) => {
+                messages.map((msg, idx) => {
                   const isFirstUnread = msg.id === firstUnreadMessageId;
+                  const isMine = msg.senderId === currentUserId;
+                  const showPeerHeader =
+                    !isMine &&
+                    (idx === 0 || messages[idx - 1]?.senderId !== msg.senderId);
+
                   return (
                     <div
                       key={msg.id}
@@ -366,7 +395,10 @@ export function MypageChatSection({
                     >
                       <MessageBubble
                         message={msg}
-                        isMine={msg.senderId === currentUserId}
+                        isMine={isMine}
+                        showPeerHeader={showPeerHeader}
+                        peerName={selectedRoom.peer.name}
+                        peerAvatarUrl={selectedRoom.peer.avatarUrl}
                         isRetrying={retryingMessageId === msg.id}
                         isDeleting={deletingMessageId === msg.id}
                         onRetry={(id) => void retryMessage(id)}
@@ -423,7 +455,6 @@ export function MypageChatSection({
         )}
       </div>
 
-      {/* 방 나가기 확인 모달 */}
       {isConfirmLeaveOpen && selectedRoom && (
         <div
           role="dialog"
@@ -464,7 +495,6 @@ export function MypageChatSection({
         </div>
       )}
 
-      {/* 본인 메시지 삭제 확인 모달 */}
       {pendingDeleteMessage && (
         <div
           role="dialog"
@@ -553,6 +583,9 @@ function FilterTabs({
 function MessageBubble({
   message,
   isMine,
+  showPeerHeader = false,
+  peerName = '상대방',
+  peerAvatarUrl,
   isRetrying,
   isDeleting,
   onRetry,
@@ -560,17 +593,40 @@ function MessageBubble({
 }: {
   message: ChatMessage;
   isMine: boolean;
+  showPeerHeader?: boolean;
+  peerName?: string;
+  peerAvatarUrl?: string | null;
   isRetrying: boolean;
   isDeleting: boolean;
   onRetry: (_messageId: string) => void;
   onRequestDelete: (_message: ChatMessage) => void;
 }) {
   const isFailed = message.status === 'failed';
+  const initial = (peerName || '?').slice(0, 1).toUpperCase();
 
   return (
     <div
       className={`group flex flex-col ${isMine ? 'items-end' : 'items-start'}`}
     >
+      {!isMine && showPeerHeader && (
+        <div className="mb-1 flex items-center gap-1.5 px-0.5">
+          {peerAvatarUrl ? (
+            <img
+              src={peerAvatarUrl}
+              alt={peerName}
+              className="h-5 w-5 rounded-full object-cover"
+            />
+          ) : (
+            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-neutral-200 text-[10px] font-semibold text-neutral-700">
+              {initial}
+            </span>
+          )}
+          <span className="text-xs font-medium text-neutral-600">
+            {peerName}
+          </span>
+        </div>
+      )}
+
       <div
         className={`flex max-w-[80%] items-center gap-1.5 ${
           isMine ? 'flex-row-reverse' : 'flex-row'
@@ -616,6 +672,9 @@ function MessageBubble({
               재전송
             </button>
           </>
+        )}
+        {isMine && !isFailed && message.status !== 'sending' && !isRetrying && (
+          <span>{message.isRead ? '읽음' : '안읽음'}</span>
         )}
       </div>
     </div>
