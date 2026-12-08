@@ -422,7 +422,7 @@ export function MypageChatSection({
                 type="button"
                 disabled={isLeavingRoom}
                 onClick={() => setIsConfirmLeaveOpen(true)}
-                className="cursor-pointer rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                className="cursor-pointer rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-red-900/60 dark:text-red-400 dark:hover:bg-red-950/50"
               >
                 채팅방 나가기
               </button>
@@ -443,7 +443,7 @@ export function MypageChatSection({
                 </p>
               )}
               {messagesError && (
-                <p className="text-center text-xs text-red-600">
+                <p className="text-center text-xs text-red-600 dark:text-red-400">
                   {messagesError}
                 </p>
               )}
@@ -803,7 +803,7 @@ function MessageBubble({
             disabled={isDeleting || isRetrying}
             onClick={() => onRequestDelete(message)}
             aria-label="메시지 삭제"
-            className="cursor-pointer rounded-md px-1.5 py-1 text-[11px] opacity-100 transition hover:bg-red-50 hover:text-red-600 focus:opacity-100 disabled:opacity-40 md:opacity-0 md:group-hover:opacity-100"
+            className="cursor-pointer rounded-md px-1.5 py-1 text-[11px] font-medium opacity-100 transition hover:bg-red-500/15 hover:text-red-600 focus:opacity-100 disabled:opacity-40 md:opacity-0 md:group-hover:opacity-100 dark:hover:bg-red-500/20 dark:hover:text-red-400"
             style={{ color: 'var(--color-text-tertiary)' }}
           >
             삭제
@@ -820,11 +820,11 @@ function MessageBubble({
         {isMine && isRetrying && <span>재전송 중...</span>}
         {isMine && isFailed && !isRetrying && (
           <>
-            <span className="text-red-600">전송 실패</span>
+            <span className="text-red-600 dark:text-red-400">전송 실패</span>
             <button
               type="button"
               onClick={() => onRetry(message.id)}
-              className="cursor-pointer font-medium text-blue-600 underline hover:text-blue-700"
+              className="cursor-pointer font-medium text-blue-600 underline hover:text-blue-700 dark:text-blue-400"
             >
               재전송
             </button>

@@ -450,7 +450,7 @@ export default function ChatRoomPage() {
                             disabled={Boolean(deletingMessageId)}
                             onClick={() => setPendingDeleteMessage(msg)}
                             aria-label="메시지 삭제"
-                            className="cursor-pointer rounded-md px-1.5 py-1 text-[11px] opacity-100 transition hover:bg-red-50 hover:text-red-600 focus:opacity-100 disabled:opacity-40 md:opacity-0 md:group-hover:opacity-100"
+                            className="cursor-pointer rounded-md px-1.5 py-1 text-[11px] font-medium opacity-100 transition hover:bg-red-500/15 hover:text-red-600 focus:opacity-100 disabled:opacity-40 md:opacity-0 md:group-hover:opacity-100 dark:hover:text-red-400"
                             style={{ color: 'var(--color-text-tertiary)' }}
                           >
                             {isDeletingThis ? '삭제 중...' : '삭제'}

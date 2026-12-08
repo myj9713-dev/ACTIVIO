@@ -1,5 +1,6 @@
 'use client';
 
+import type React from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { getOrCreateChatRoom } from '@/services/chatService';
@@ -22,6 +23,7 @@ export function ProfileActionMenu({
   const router = useRouter();
   const containerRef = useRef<HTMLDivElement>(null);
   const [isOpen, setIsOpen] = useState(false);
+  const [openUpward, setOpenUpward] = useState(false);
   const [isStartingChat, setIsStartingChat] = useState(false);
 
   const isSelf = Boolean(currentUserId && currentUserId === targetUserId);
@@ -53,6 +55,16 @@ export function ProfileActionMenu({
     };
   }, [isOpen]);
 
+  const handleToggleMenu = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
+    if (!isOpen && containerRef.current) {
+      const rect = containerRef.current.getBoundingClientRect();
+      const spaceBelow = window.innerHeight - rect.bottom;
+      setOpenUpward(spaceBelow < 140);
+    }
+    setIsOpen((prev) => !prev);
+  };
+
   const handleOpenProfile = () => {
     setIsOpen(false);
     router.push(resolvedProfileHref);
@@ -80,10 +92,7 @@ export function ProfileActionMenu({
     <div ref={containerRef} className="relative inline-block">
       <button
         type="button"
-        onClick={(e) => {
-          e.stopPropagation();
-          setIsOpen((prev) => !prev);
-        }}
+        onClick={handleToggleMenu}
         aria-expanded={isOpen}
         aria-haspopup="menu"
         className="inline-flex cursor-pointer items-center gap-1 rounded text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
@@ -95,7 +104,9 @@ export function ProfileActionMenu({
         <div
           role="menu"
           aria-label={`${nickname} 프로필 메뉴`}
-          className="absolute left-0 z-30 mt-1.5 w-40 rounded-lg border border-zinc-200 bg-white py-1 shadow-lg dark:border-zinc-700 dark:bg-zinc-900"
+          className={`absolute left-0 z-30 w-40 rounded-lg border border-zinc-200 bg-white py-1 shadow-lg dark:border-zinc-700 dark:bg-zinc-900 ${
+            openUpward ? 'bottom-full mb-1.5' : 'mt-1.5'
+          }`}
         >
           <button
             type="button"

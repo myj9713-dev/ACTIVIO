@@ -12,7 +12,7 @@ import { registerDojang, uploadBusinessFile } from '@/services/authService';
 import { showSuccessToast, showErrorToast } from '@/lib/toast';
 import Field from '@/components/common/Field';
 import InputWithIcon from '@/components/common/InputWithIcon';
-import BeltSelect from './components/BeltSelect';
+import SportSelect from './components/SportSelect';
 import NicknameField from './components/NicknameField';
 import BusinessFileUpload from './components/BusinessFileUpload';
 import PasswordStrength from './components/PasswordStrength';
@@ -131,7 +131,7 @@ export default function DojangForm() {
         password: data.password,
         name: data.name,
         nickname: data.nickname,
-        belt: data.sport,
+        sport: data.sport,
         licenseNumber: data.licenseNumber,
         ownerName: data.ownerName,
         phone: data.phone,
@@ -238,7 +238,7 @@ export default function DojangForm() {
         </Field>
 
         <Field label="운동 종목" htmlFor="dojang-sport">
-          <BeltSelect
+          <SportSelect
             id="dojang-sport"
             value={sportValue}
             {...register('sport')}

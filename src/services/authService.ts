@@ -5,18 +5,18 @@ export async function registerGeneral({
   password,
   name,
   nickname,
-  belt,
+  sport,
 }: {
   email: string;
   password: string;
   name?: string;
   nickname: string;
-  belt: string;
+  sport: string;
 }) {
   const res = await fetch('/api/register', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, password, name, nickname, belt }),
+    body: JSON.stringify({ email, password, name, nickname, sport }),
   });
 
   if (!res.ok) {
@@ -30,7 +30,7 @@ export async function registerDojang({
   password,
   name,
   nickname,
-  belt,
+  sport,
   licenseNumber,
   ownerName,
   phone,
@@ -41,7 +41,7 @@ export async function registerDojang({
   password: string;
   name?: string;
   nickname: string;
-  belt: string;
+  sport: string;
   licenseNumber: string;
   ownerName: string;
   phone: string;
@@ -56,7 +56,7 @@ export async function registerDojang({
       password,
       name,
       nickname,
-      belt,
+      sport,
       licenseNumber,
       ownerName,
       phone,

@@ -11,7 +11,7 @@ import { registerGeneral } from '@/services/authService';
 import { showSuccessToast, showErrorToast } from '@/lib/toast';
 import Field from '@/components/common/Field';
 import InputWithIcon from '@/components/common/InputWithIcon';
-import BeltSelect from './components/BeltSelect';
+import SportSelect from './components/SportSelect';
 import NicknameField from './components/NicknameField';
 import PasswordStrength from './components/PasswordStrength';
 import { useNicknameCheck } from '@/hooks/useNicknameCheck';
@@ -93,7 +93,7 @@ export default function GeneralForm() {
         password: data.password,
         name: data.name,
         nickname: data.nickname,
-        belt: data.sport,
+        sport: data.sport,
       });
       showSuccessToast('회원가입이 완료되었습니다! 로그인해주세요 🎉');
       router.push('/login');
@@ -189,7 +189,7 @@ export default function GeneralForm() {
       </Field>
 
       <Field label="운동 종목" htmlFor="sport">
-        <BeltSelect id="sport" value={sportValue} {...register('sport')} />
+        <SportSelect id="sport" value={sportValue} {...register('sport')} />
         <div className="h-5 mt-1">
           {errors.sport && (
             <p className="text-danger text-sm" role="alert">

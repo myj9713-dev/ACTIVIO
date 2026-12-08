@@ -350,7 +350,7 @@ export default function PostDetailClient({
       />
 
       <div
-        className="rounded-2xl overflow-hidden"
+        className="rounded-2xl"
         style={{
           background: 'var(--color-bg-surface)',
           border: '1px solid var(--color-border)',
