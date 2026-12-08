@@ -14,7 +14,6 @@ import LikeList from '@/components/mypage/LikeList';
 import BookmarkList from '@/components/mypage/BookmarkList';
 import SettingsTab from '@/components/mypage/SettingsTab';
 import { MypageChatSection } from '@/components/mypage/MypageChatSection';
-import { ChatNotificationButton } from '@/components/chat/ChatNotificationButton';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 import { getSportBySlug } from '@/constants/sports';
 import type {
@@ -31,11 +30,7 @@ import {
   createMypageChatApi,
   fetchMyChatRoomsForMypage,
 } from '@/services/chatService';
-import {
-  selectTotalUnreadCount,
-  selectUnreadBadgeText,
-  useChatNotificationStore,
-} from '@/store/chatNotificationStore';
+import { useChatNotificationStore } from '@/store/chatNotificationStore';
 
 export type MyPageTab = 'posts' | 'likes' | 'bookmarks' | 'chat' | 'settings';
 
@@ -61,8 +56,6 @@ export default function MyPageClient() {
   const [activeRoomId, setActiveRoomId] = useState<string | null>(null);
   const [chatRoomResetKey, setChatRoomResetKey] = useState(0);
 
-  const totalUnreadCount = useChatNotificationStore(selectTotalUnreadCount);
-  const badgeText = useChatNotificationStore(selectUnreadBadgeText);
   const setUnreadSummary = useChatNotificationStore((s) => s.setUnreadSummary);
   const clearRoomUnread = useChatNotificationStore((s) => s.clearRoomUnread);
   const removeRoomUnread = useChatNotificationStore((s) => s.removeRoomUnread);
@@ -130,9 +123,19 @@ export default function MyPageClient() {
           await fetchMyChatRoomsForMypage();
         setUnreadSummary(unreadSummary);
 
+        const unreadMap = new Map(
+          unreadSummary.map((item) => [item.roomId, item.unreadCount]),
+        );
+        const syncedRooms = initialRooms.map((room) => ({
+          ...room,
+          unreadCount: unreadMap.has(room.id)
+            ? (unreadMap.get(room.id) ?? 0)
+            : room.unreadCount,
+        }));
+
         if (forceReplaceRooms || !hasLoadedRoomsRef.current) {
           hasLoadedRoomsRef.current = true;
-          setChatRooms(initialRooms);
+          setChatRooms(syncedRooms);
         }
       } catch {
         // 조회 실패 시 기존 상태 유지
@@ -142,8 +145,9 @@ export default function MyPageClient() {
   );
 
   useEffect(() => {
-    void refreshRoomsAndUnread(!hasLoadedRoomsRef.current);
-  }, [refreshRoomsAndUnread, profile?.id]);
+    if (!profile?.id || tab !== 'chat') return;
+    void refreshRoomsAndUnread(true);
+  }, [profile?.id, tab, refreshRoomsAndUnread]);
 
   const handleNewIncomingMessage = useCallback(
     (msg: ChatMessageInsertPayload) => {
@@ -215,13 +219,6 @@ export default function MyPageClient() {
       void refreshRoomsAndUnread(true);
     }
     router.replace(`/mypage?tab=${newTab}`);
-  };
-
-  const handleGlobalBadgeClick = () => {
-    setTab('chat');
-    triggerChatRoomReset();
-    void refreshRoomsAndUnread(true);
-    router.replace('/mypage?tab=chat');
   };
 
   if (isLoading) return <LoadingSpinner className="min-h-screen" />;
@@ -330,15 +327,6 @@ export default function MyPageClient() {
                 </div>
               )}
             </div>
-          </div>
-
-          <div className="shrink-0">
-            <ChatNotificationButton
-              variant="mypage"
-              unreadCount={totalUnreadCount}
-              badgeText={badgeText}
-              onClick={handleGlobalBadgeClick}
-            />
           </div>
         </div>
       </section>

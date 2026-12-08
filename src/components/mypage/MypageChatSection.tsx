@@ -7,6 +7,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
+import Image from 'next/image';
 import {
   ChatFilterTab,
   ChatMessage,
@@ -248,22 +249,36 @@ export function MypageChatSection({
   return (
     <section
       aria-label="마이페이지 채팅"
-      className="grid h-[560px] grid-cols-1 overflow-hidden rounded-xl border border-neutral-200 bg-white md:grid-cols-[320px_1fr]"
+      className="grid h-[560px] grid-cols-1 overflow-hidden rounded-2xl border shadow-xs md:grid-cols-[320px_1fr]"
+      style={{
+        background: 'var(--color-bg-surface)',
+        borderColor: 'var(--color-border)',
+      }}
     >
       <aside
-        className={`flex h-full min-h-0 flex-col border-b border-neutral-200 md:border-r md:border-b-0 ${
+        className={`flex h-full min-h-0 flex-col border-b md:border-r md:border-b-0 ${
           selectedRoomId ? 'hidden md:flex' : 'flex'
         }`}
+        style={{ borderColor: 'var(--color-border)' }}
       >
-        <div className="flex shrink-0 items-center justify-between border-b border-neutral-100 px-4 py-3">
-          <h2 className="text-base font-semibold text-neutral-900">
+        <div
+          className="flex shrink-0 items-center justify-between border-b px-4 py-3.5"
+          style={{ borderColor: 'var(--color-border)' }}
+        >
+          <h2
+            className="text-base font-bold"
+            style={{ color: 'var(--color-text-primary)' }}
+          >
             대화 목록
           </h2>
           <FilterTabs value={filterTab} onChange={setFilterTab} />
         </div>
 
         {rooms.length === 0 ? (
-          <div className="flex flex-1 items-center justify-center p-6 text-center text-sm text-neutral-500">
+          <div
+            className="flex flex-1 items-center justify-center p-6 text-center text-sm"
+            style={{ color: 'var(--color-text-secondary)' }}
+          >
             {filterTab === 'unread'
               ? '읽지 않은 채팅방이 없습니다.'
               : '진행 중인 채팅방이 없습니다.'}
@@ -272,7 +287,8 @@ export function MypageChatSection({
           <ul
             role="listbox"
             aria-label="채팅방 목록"
-            className="min-h-0 flex-1 divide-y divide-neutral-100 overflow-y-auto"
+            className="min-h-0 flex-1 divide-y overflow-y-auto"
+            style={{ borderColor: 'var(--color-border)' }}
           >
             {rooms.map((room) => {
               const isSelected = room.id === selectedRoomId;
@@ -281,28 +297,47 @@ export function MypageChatSection({
                   <button
                     type="button"
                     onClick={() => void handleSelectRoom(room.id)}
-                    className={`flex w-full items-start justify-between gap-3 px-4 py-3 text-left transition ${
-                      isSelected ? 'bg-neutral-100' : 'hover:bg-neutral-50'
-                    }`}
+                    className="flex w-full cursor-pointer items-start justify-between gap-3 px-4 py-3.5 text-left transition-colors"
+                    style={{
+                      background: isSelected
+                        ? 'var(--color-bg-tint)'
+                        : 'transparent',
+                    }}
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5">
-                        <span className="truncate text-sm font-medium text-neutral-900">
+                        <span
+                          className="truncate text-sm font-semibold"
+                          style={{ color: 'var(--color-text-primary)' }}
+                        >
                           {room.peer.name}
                         </span>
                         {room.peer.badgeText && (
-                          <span className="rounded bg-neutral-200 px-1.5 py-0.5 text-[11px] text-neutral-700">
+                          <span
+                            className="rounded-md px-1.5 py-0.5 text-[11px] font-medium"
+                            style={{
+                              background: 'var(--color-bg-surface-alt)',
+                              color: 'var(--color-text-secondary)',
+                              border: '1px solid var(--color-border)',
+                            }}
+                          >
                             {room.peer.badgeText}
                           </span>
                         )}
                       </div>
-                      <p className="mt-1 truncate text-xs text-neutral-500">
+                      <p
+                        className="mt-1 truncate text-xs"
+                        style={{ color: 'var(--color-text-secondary)' }}
+                      >
                         {room.lastMessage || '메시지가 없습니다.'}
                       </p>
                     </div>
 
                     <div className="flex shrink-0 flex-col items-end gap-1.5">
-                      <span className="text-[11px] text-neutral-400">
+                      <span
+                        className="text-[11px]"
+                        style={{ color: 'var(--color-text-tertiary)' }}
+                      >
                         {formatTimeShort(room.lastMessageAt)}
                       </span>
                       {room.unreadCount > 0 && (
@@ -326,28 +361,49 @@ export function MypageChatSection({
         className={`relative flex h-full min-h-0 flex-col ${
           selectedRoomId ? 'flex' : 'hidden md:flex'
         }`}
+        style={{ background: 'var(--color-bg-page)' }}
       >
         {!selectedRoom ? (
-          <div className="flex flex-1 items-center justify-center p-6 text-sm text-neutral-400">
+          <div
+            className="flex flex-1 items-center justify-center p-6 text-sm"
+            style={{ color: 'var(--color-text-tertiary)' }}
+          >
             왼쪽에서 채팅방을 선택해 대화 내역을 확인하세요.
           </div>
         ) : (
           <>
-            <header className="flex shrink-0 items-center justify-between border-b border-neutral-200 px-4 py-3">
+            <header
+              className="flex shrink-0 items-center justify-between border-b px-4 py-3"
+              style={{
+                background: 'var(--color-bg-surface)',
+                borderColor: 'var(--color-border)',
+              }}
+            >
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={clearSelectedRoom}
-                  className="rounded px-2 py-1 text-xs text-neutral-600 hover:bg-neutral-100 md:hidden"
+                  className="cursor-pointer rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors md:hidden"
+                  style={{
+                    borderColor: 'var(--color-border)',
+                    color: 'var(--color-text-secondary)',
+                    background: 'var(--color-bg-surface-alt)',
+                  }}
                 >
                   목록
                 </button>
                 <div>
-                  <h3 className="text-sm font-semibold text-neutral-900">
+                  <h3
+                    className="text-sm font-bold"
+                    style={{ color: 'var(--color-text-primary)' }}
+                  >
                     {selectedRoom.peer.name}
                   </h3>
                   {selectedRoom.peer.badgeText && (
-                    <p className="text-xs text-neutral-500">
+                    <p
+                      className="text-xs"
+                      style={{ color: 'var(--color-text-secondary)' }}
+                    >
                       {selectedRoom.peer.badgeText}
                     </p>
                   )}
@@ -358,7 +414,7 @@ export function MypageChatSection({
                 type="button"
                 disabled={isLeavingRoom}
                 onClick={() => setIsConfirmLeaveOpen(true)}
-                className="rounded-md border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 disabled:opacity-50"
+                className="cursor-pointer rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 채팅방 나가기
               </button>
@@ -367,10 +423,13 @@ export function MypageChatSection({
             <div
               ref={messagesContainerRef}
               onScroll={handleMessagesScroll}
-              className="min-h-0 flex-1 space-y-2.5 overflow-y-auto px-4 py-4"
+              className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-4"
             >
               {isLoadingMessages && (
-                <p className="text-center text-xs text-neutral-400">
+                <p
+                  className="text-center text-xs"
+                  style={{ color: 'var(--color-text-tertiary)' }}
+                >
                   대화 내역을 불러오는 중...
                 </p>
               )}
@@ -419,11 +478,11 @@ export function MypageChatSection({
             </div>
 
             {unseenWhileReadingCount > 0 && (
-              <div className="pointer-events-none absolute inset-x-0 bottom-[74px] z-10 flex justify-center px-4">
+              <div className="pointer-events-none absolute inset-x-0 bottom-[76px] z-10 flex justify-center px-4">
                 <button
                   type="button"
                   onClick={scrollToBottom}
-                  className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-md transition hover:bg-blue-700"
+                  className="pointer-events-auto inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-md transition hover:bg-blue-700"
                 >
                   <span>새 메시지 {unseenWhileReadingCount}</span>
                   <span aria-hidden="true">↓</span>
@@ -433,7 +492,11 @@ export function MypageChatSection({
 
             <form
               onSubmit={(e) => void handleSend(e)}
-              className="flex shrink-0 items-end gap-2 border-t border-neutral-200 p-3"
+              className="flex shrink-0 items-end gap-2 border-t p-3"
+              style={{
+                background: 'var(--color-bg-surface)',
+                borderColor: 'var(--color-border)',
+              }}
             >
               <textarea
                 rows={1}
@@ -441,12 +504,17 @@ export function MypageChatSection({
                 onChange={(e) => setDraft(e.target.value)}
                 onKeyDown={handleKeyDown}
                 placeholder="메시지를 입력하세요 (Enter 전송, Shift+Enter 줄바꿈)"
-                className="max-h-28 flex-1 resize-none rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                className="max-h-28 flex-1 resize-none rounded-xl border px-3.5 py-2.5 text-sm transition focus:border-blue-500 focus:outline-none"
+                style={{
+                  background: 'var(--color-bg-page)',
+                  borderColor: 'var(--color-border-medium)',
+                  color: 'var(--color-text-primary)',
+                }}
               />
               <button
                 type="submit"
                 disabled={!draft.trim() || isSending}
-                className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                className="cursor-pointer rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isSending ? '전송 중' : '전송'}
               </button>
@@ -460,16 +528,26 @@ export function MypageChatSection({
           role="dialog"
           aria-modal="true"
           aria-labelledby="leave-room-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
         >
-          <div className="w-full max-w-sm rounded-xl bg-white p-5 shadow-lg">
+          <div
+            className="w-full max-w-sm rounded-2xl border p-5 shadow-xl"
+            style={{
+              background: 'var(--color-bg-surface)',
+              borderColor: 'var(--color-border)',
+            }}
+          >
             <h4
               id="leave-room-title"
-              className="text-base font-semibold text-neutral-900"
+              className="text-base font-bold"
+              style={{ color: 'var(--color-text-primary)' }}
             >
               채팅방을 나가시겠습니까?
             </h4>
-            <p className="mt-2 text-xs leading-relaxed text-neutral-600">
+            <p
+              className="mt-2 text-xs leading-relaxed"
+              style={{ color: 'var(--color-text-secondary)' }}
+            >
               <strong>{selectedRoom.peer.name}</strong>님과의 대화 목록에서
               제외되며, 방을 나가면 대화 관리 화면이 초기화됩니다.
             </p>
@@ -478,7 +556,11 @@ export function MypageChatSection({
                 type="button"
                 disabled={isLeavingRoom}
                 onClick={() => setIsConfirmLeaveOpen(false)}
-                className="rounded-lg border border-neutral-300 px-3 py-1.5 text-xs font-medium text-neutral-700 hover:bg-neutral-50"
+                className="cursor-pointer rounded-xl border px-3.5 py-1.5 text-xs font-medium transition"
+                style={{
+                  borderColor: 'var(--color-border-medium)',
+                  color: 'var(--color-text-secondary)',
+                }}
               >
                 취소
               </button>
@@ -486,7 +568,7 @@ export function MypageChatSection({
                 type="button"
                 disabled={isLeavingRoom}
                 onClick={() => void handleConfirmLeave()}
-                className="rounded-lg bg-red-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-red-700 disabled:opacity-50"
+                className="cursor-pointer rounded-xl bg-red-600 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-red-700 disabled:opacity-50"
               >
                 {isLeavingRoom ? '처리 중...' : '나가기'}
               </button>
@@ -500,16 +582,30 @@ export function MypageChatSection({
           role="dialog"
           aria-modal="true"
           aria-labelledby="delete-message-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
         >
-          <div className="w-full max-w-sm rounded-xl bg-white p-5 shadow-lg">
+          <div
+            className="w-full max-w-sm rounded-2xl border p-5 shadow-xl"
+            style={{
+              background: 'var(--color-bg-surface)',
+              borderColor: 'var(--color-border)',
+            }}
+          >
             <h4
               id="delete-message-title"
-              className="text-base font-semibold text-neutral-900"
+              className="text-base font-bold"
+              style={{ color: 'var(--color-text-primary)' }}
             >
               메시지를 삭제하시겠습니까?
             </h4>
-            <p className="mt-2 line-clamp-2 rounded-lg bg-neutral-100 p-2.5 text-xs text-neutral-700">
+            <p
+              className="mt-2 line-clamp-2 rounded-xl border p-2.5 text-xs"
+              style={{
+                background: 'var(--color-bg-surface-alt)',
+                borderColor: 'var(--color-border)',
+                color: 'var(--color-text-secondary)',
+              }}
+            >
               {pendingDeleteMessage.content}
             </p>
             <div className="mt-5 flex justify-end gap-2">
@@ -517,7 +613,11 @@ export function MypageChatSection({
                 type="button"
                 disabled={Boolean(deletingMessageId)}
                 onClick={() => setPendingDeleteMessage(null)}
-                className="rounded-lg border border-neutral-300 px-3 py-1.5 text-xs font-medium text-neutral-700 hover:bg-neutral-50"
+                className="cursor-pointer rounded-xl border px-3.5 py-1.5 text-xs font-medium transition"
+                style={{
+                  borderColor: 'var(--color-border-medium)',
+                  color: 'var(--color-text-secondary)',
+                }}
               >
                 취소
               </button>
@@ -525,7 +625,7 @@ export function MypageChatSection({
                 type="button"
                 disabled={Boolean(deletingMessageId)}
                 onClick={() => void handleConfirmDeleteMessage()}
-                className="rounded-lg bg-red-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-red-700 disabled:opacity-50"
+                className="cursor-pointer rounded-xl bg-red-600 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-red-700 disabled:opacity-50"
               >
                 {deletingMessageId ? '삭제 중...' : '삭제'}
               </button>
@@ -548,18 +648,26 @@ function FilterTabs({
     <div
       role="tablist"
       aria-label="채팅방 필터"
-      className="flex gap-1 rounded-lg bg-neutral-100 p-0.5"
+      className="flex gap-1 rounded-xl border p-0.5"
+      style={{
+        background: 'var(--color-bg-surface-alt)',
+        borderColor: 'var(--color-border)',
+      }}
     >
       <button
         type="button"
         role="tab"
         aria-selected={value === 'all'}
         onClick={() => onChange('all')}
-        className={`rounded-md px-2.5 py-1 text-xs font-medium ${
-          value === 'all'
-            ? 'bg-white text-neutral-900 shadow-xs'
-            : 'text-neutral-600'
-        }`}
+        className="cursor-pointer rounded-lg px-2.5 py-1 text-xs font-semibold transition"
+        style={{
+          background:
+            value === 'all' ? 'var(--color-bg-surface)' : 'transparent',
+          color:
+            value === 'all'
+              ? 'var(--color-text-primary)'
+              : 'var(--color-text-secondary)',
+        }}
       >
         전체
       </button>
@@ -568,11 +676,15 @@ function FilterTabs({
         role="tab"
         aria-selected={value === 'unread'}
         onClick={() => onChange('unread')}
-        className={`rounded-md px-2.5 py-1 text-xs font-medium ${
-          value === 'unread'
-            ? 'bg-white text-neutral-900 shadow-xs'
-            : 'text-neutral-600'
-        }`}
+        className="cursor-pointer rounded-lg px-2.5 py-1 text-xs font-semibold transition"
+        style={{
+          background:
+            value === 'unread' ? 'var(--color-bg-surface)' : 'transparent',
+          color:
+            value === 'unread'
+              ? 'var(--color-text-primary)'
+              : 'var(--color-text-secondary)',
+        }}
       >
         안 읽음
       </button>
@@ -611,17 +723,29 @@ function MessageBubble({
       {!isMine && showPeerHeader && (
         <div className="mb-1 flex items-center gap-1.5 px-0.5">
           {peerAvatarUrl ? (
-            <img
+            <Image
               src={peerAvatarUrl}
               alt={peerName}
+              width={20}
+              height={20}
               className="h-5 w-5 rounded-full object-cover"
             />
           ) : (
-            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-neutral-200 text-[10px] font-semibold text-neutral-700">
+            <span
+              className="flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-semibold"
+              style={{
+                background: 'var(--color-bg-surface-alt)',
+                color: 'var(--color-text-secondary)',
+                border: '1px solid var(--color-border)',
+              }}
+            >
               {initial}
             </span>
           )}
-          <span className="text-xs font-medium text-neutral-600">
+          <span
+            className="text-xs font-medium"
+            style={{ color: 'var(--color-text-secondary)' }}
+          >
             {peerName}
           </span>
         </div>
@@ -638,8 +762,17 @@ function MessageBubble({
               ? isFailed
                 ? 'bg-red-50 text-red-900 ring-1 ring-red-300'
                 : 'bg-blue-600 text-white'
-              : 'bg-neutral-100 text-neutral-900'
+              : 'border'
           }`}
+          style={
+            !isMine
+              ? {
+                  background: 'var(--color-bg-surface)',
+                  borderColor: 'var(--color-border)',
+                  color: 'var(--color-text-primary)',
+                }
+              : undefined
+          }
         >
           {message.content}
         </div>
@@ -650,14 +783,18 @@ function MessageBubble({
             disabled={isDeleting || isRetrying}
             onClick={() => onRequestDelete(message)}
             aria-label="메시지 삭제"
-            className="rounded px-1.5 py-1 text-[11px] text-neutral-400 opacity-100 transition hover:bg-neutral-100 hover:text-red-600 focus:opacity-100 disabled:opacity-40 md:opacity-0 md:group-hover:opacity-100"
+            className="cursor-pointer rounded-md px-1.5 py-1 text-[11px] opacity-100 transition hover:bg-red-50 hover:text-red-600 focus:opacity-100 disabled:opacity-40 md:opacity-0 md:group-hover:opacity-100"
+            style={{ color: 'var(--color-text-tertiary)' }}
           >
             삭제
           </button>
         )}
       </div>
 
-      <div className="mt-1 flex items-center gap-2 text-[11px] text-neutral-400">
+      <div
+        className="mt-1 flex items-center gap-2 text-[11px]"
+        style={{ color: 'var(--color-text-tertiary)' }}
+      >
         <span>{formatTimeShort(message.createdAt)}</span>
         {isMine && message.status === 'sending' && <span>전송 중</span>}
         {isMine && isRetrying && <span>재전송 중...</span>}
@@ -667,7 +804,7 @@ function MessageBubble({
             <button
               type="button"
               onClick={() => onRetry(message.id)}
-              className="font-medium text-blue-600 underline hover:text-blue-700"
+              className="cursor-pointer font-medium text-blue-600 underline hover:text-blue-700"
             >
               재전송
             </button>

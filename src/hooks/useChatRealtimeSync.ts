@@ -89,6 +89,7 @@ export function useChatRealtimeSync({
         },
         (payload: RealtimePostgresChangesPayload<ChatMessagePayload>) => {
           const row = payload.new as Partial<ChatMessagePayload>;
+
           if (!row?.id || !row?.room_id || !row?.sender_id) return;
           if (row.deleted_at) return;
           if (row.sender_id === userId) return;

@@ -60,7 +60,7 @@ export default function TopNav() {
 
   useChatRealtimeSync({
     userId: user?.id,
-    activeRoomId: isOnMypageChatTab ? '__MYPAGE_CHAT_ACTIVE__' : null,
+    activeRoomId: null,
   });
 
   useEffect(() => {
