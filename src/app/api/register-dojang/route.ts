@@ -10,14 +10,13 @@ export async function POST(req: NextRequest) {
     password,
     name,
     nickname,
-    belt,
+    sport,
     licenseNumber,
     ownerName,
     phone,
     address,
     businessFileUrl,
   } = await req.json();
-  const sport = belt;
 
   if (!sport || !SPORT_SLUGS.includes(sport)) {
     return NextResponse.json(
@@ -45,7 +44,7 @@ export async function POST(req: NextRequest) {
     id: data.user.id,
     name,
     nickname,
-    belt_level: sport,
+    sports: sport,
     email_value: email,
     role: 'manager',
   });

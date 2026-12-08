@@ -27,14 +27,13 @@ interface SettingsTabProps {
 
 const isAdmin = (role: string | null) => role === 'admin';
 
-const getProfileSportValue = (beltLevel: Profile['belt_level']) =>
-  beltLevel ?? '';
+const getProfileSportValue = (sports: Profile['sports']) => sports ?? '';
 
 export default function SettingsTab({ profile }: SettingsTabProps) {
   const [nickname, setNickname] = useState(profile.nickname ?? '');
   const [bio, setBio] = useState(profile.bio ?? '');
   const [sportSlug, setSportSlug] = useState(
-    getProfileSportValue(profile.belt_level),
+    getProfileSportValue(profile.sports),
   );
   const [formError, setFormError] = useState('');
   const [isEditing, setIsEditing] = useState(false);
@@ -54,7 +53,7 @@ export default function SettingsTab({ profile }: SettingsTabProps) {
   }, [isEditing, trimmedNickname.length]);
   const hasNicknameWhitespace =
     isEditing && nickname.length > 0 && nickname !== trimmedNickname;
-  const profileSportValue = getProfileSportValue(profile.belt_level);
+  const profileSportValue = getProfileSportValue(profile.sports);
 
   const isChanged =
     trimmedNickname !== (profile.nickname ?? '') ||
@@ -70,7 +69,7 @@ export default function SettingsTab({ profile }: SettingsTabProps) {
   const handleStartEditing = () => {
     setNickname(profile.nickname ?? '');
     setBio(profile.bio ?? '');
-    setSportSlug(getProfileSportValue(profile.belt_level));
+    setSportSlug(getProfileSportValue(profile.sports));
     setFormError('');
     setIsEditing(true);
   };
@@ -78,7 +77,7 @@ export default function SettingsTab({ profile }: SettingsTabProps) {
   const handleCancel = () => {
     setNickname(profile.nickname ?? '');
     setBio(profile.bio ?? '');
-    setSportSlug(getProfileSportValue(profile.belt_level));
+    setSportSlug(getProfileSportValue(profile.sports));
     setFormError('');
     setIsEditing(false);
   };
@@ -98,9 +97,7 @@ export default function SettingsTab({ profile }: SettingsTabProps) {
         nickname: trimmedNickname,
         bio,
         avatar_url: profile.avatar_url ?? null,
-        belt_level: isAdmin(profile.role)
-          ? profile.belt_level
-          : sportSlug || null,
+        sports: isAdmin(profile.role) ? profile.sports : sportSlug || null,
       },
       {
         onSuccess: () => {

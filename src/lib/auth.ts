@@ -7,7 +7,7 @@ export type AuthUser = {
   id: string;
   name: string;
   role: AppRole;
-  belt?: string;
+  sport?: string;
   image?: string;
 } | null;
 
@@ -19,7 +19,7 @@ export async function getCurrentUser(): Promise<AuthUser> {
 
   const { data: profile } = await getSupabaseBrowserClient()
     .from('profiles')
-    .select('name, role, belt_level, avatar_url, nickname')
+    .select('name, role, sports, avatar_url, nickname')
     .eq('id', user.id)
     .single();
 
@@ -29,7 +29,7 @@ export async function getCurrentUser(): Promise<AuthUser> {
     id: user.id,
     name: profile.nickname ?? profile.name,
     role: profile.role,
-    belt: profile.belt_level,
+    sport: profile.sports,
     image: profile.avatar_url,
   };
 }

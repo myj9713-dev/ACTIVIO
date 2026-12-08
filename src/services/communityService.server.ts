@@ -10,7 +10,7 @@ export async function getPost(id: string): Promise<Post | null> {
 
   const { data, error } = await getSupabasePublicClient()
     .from('posts')
-    .select('*, profiles(nickname, avatar_url, belt_level, role)')
+    .select('*, profiles(nickname, avatar_url, sports, role)')
     .eq('id', id)
     .is('deleted_at', null)
     .maybeSingle();
@@ -22,7 +22,7 @@ export async function getPost(id: string): Promise<Post | null> {
     ...data,
     nickname: data.profiles?.nickname,
     avatar_url: data.profiles?.avatar_url,
-    belt_level: data.profiles?.belt_level,
+    sports: data.profiles?.sports,
     role: data.profiles?.role,
     profiles: undefined,
   } as Post;
@@ -35,7 +35,7 @@ export async function getComments(postId: string): Promise<Comment[]> {
 
   const { data, error } = await getSupabasePublicClient()
     .from('comments')
-    .select('*, profiles(nickname, avatar_url, belt_level, role)')
+    .select('*, profiles(nickname, avatar_url, sports, role)')
     .eq('post_id', postId)
     .is('deleted_at', null)
     .order('created_at', { ascending: true });
@@ -46,7 +46,7 @@ export async function getComments(postId: string): Promise<Comment[]> {
     ...comment,
     nickname: comment.profiles?.nickname,
     avatar_url: comment.profiles?.avatar_url,
-    belt_level: comment.profiles?.belt_level,
+    sports: comment.profiles?.sports,
     role: comment.profiles?.role,
     profiles: undefined,
   })) as Comment[];

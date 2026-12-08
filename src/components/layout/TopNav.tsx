@@ -2,12 +2,20 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { LogOut, UserCircle, Menu, X, LayoutDashboard } from 'lucide-react';
 import ThemeToggle from '@/components/common/ThemeToggle';
+import { ChatNotificationButton } from '@/components/chat/ChatNotificationButton';
 import { useAuth } from '@/hooks/useAuth';
+import { useChatRealtimeSync } from '@/hooks/useChatRealtimeSync';
 import { isAdminRole } from '@/lib/role';
+import { fetchMyChatRoomsForMypage } from '@/services/chatService';
+import {
+  selectTotalUnreadCount,
+  selectUnreadBadgeText,
+  useChatNotificationStore,
+} from '@/store/chatNotificationStore';
 
 const NAV_ITEMS = [
   { label: '커뮤니티', href: '/community' },
@@ -17,10 +25,43 @@ const NAV_ITEMS = [
 
 export default function TopNav() {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const router = useRouter();
   const { user, loading, logout } = useAuth();
+
+  const totalUnreadCount = useChatNotificationStore(selectTotalUnreadCount);
+  const badgeText = useChatNotificationStore(selectUnreadBadgeText);
+  const setUnreadSummary = useChatNotificationStore((s) => s.setUnreadSummary);
+
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+
+  const isOnMypageChatTab =
+    pathname === '/mypage' && searchParams.get('tab') === 'chat';
+
+  const syncUnreadFromServer = useCallback(async () => {
+    if (!user?.id) return;
+    try {
+      const { unreadSummary } = await fetchMyChatRoomsForMypage();
+      setUnreadSummary(unreadSummary);
+    } catch {
+      // 초기 요약 조회 실패 시 기존 상태 유지
+    }
+  }, [setUnreadSummary, user?.id]);
+
+  useEffect(() => {
+    if (!user?.id) {
+      setUnreadSummary([]);
+      return;
+    }
+    void syncUnreadFromServer();
+  }, [user?.id, pathname, setUnreadSummary, syncUnreadFromServer]);
+
+  useChatRealtimeSync({
+    userId: user?.id,
+    activeRoomId: null,
+  });
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
@@ -35,6 +76,15 @@ export default function TopNav() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  const handleOpenChatNotifications = () => {
+    setDropdownOpen(false);
+    setMenuOpen(false);
+    window.dispatchEvent(new CustomEvent('activio:reset-chat-room'));
+    if (!isOnMypageChatTab) {
+      router.push('/mypage?tab=chat');
+    }
+  };
+
   return (
     <>
       <nav
@@ -45,7 +95,6 @@ export default function TopNav() {
         }}
         aria-label="주요 내비게이션"
       >
-        {/* 로고 */}
         <Link
           href="/"
           aria-label="홈으로 이동"
@@ -61,7 +110,6 @@ export default function TopNav() {
           ACTIVIO
         </Link>
 
-        {/* 중앙 네비 링크 (데스크탑) */}
         <div className="hidden md:flex items-center gap-0.5 flex-1" role="list">
           <Link
             href="/dashboard"
@@ -77,7 +125,6 @@ export default function TopNav() {
             대시보드
           </Link>
 
-          {/* 뉴스(/news) 링크 */}
           <Link
             href="/news"
             role="listitem"
@@ -113,10 +160,8 @@ export default function TopNav() {
           })}
         </div>
 
-        {/* flex-1 spacer on mobile */}
         <div className="flex-1 md:hidden" />
 
-        {/* 햄버거 버튼 (모바일) */}
         <button
           type="button"
           className="md:hidden flex items-center justify-center w-9 h-9 rounded-lg
@@ -131,9 +176,17 @@ export default function TopNav() {
           {menuOpen ? <X size={20} /> : <Menu size={20} />}
         </button>
 
-        {/* 우측 유저 영역 */}
         <div className="flex items-center gap-2 shrink-0">
           <ThemeToggle className="text-white/60 hover:bg-white/[0.06]" />
+          {!loading && user && (
+            <ChatNotificationButton
+              variant="header"
+              unreadCount={totalUnreadCount}
+              badgeText={badgeText}
+              onClick={handleOpenChatNotifications}
+              className="border-white/10 bg-white/[0.05] text-[#d1d5db] hover:bg-white/[0.09] hover:text-white light:border-black/[0.1] light:bg-black/[0.04] light:text-[#374151] light:hover:bg-black/[0.08] light:hover:text-[#0f1117]"
+            />
+          )}
           {loading ? (
             <div
               className="w-9 h-9 rounded-full bg-white/10 light:bg-black/[0.1] animate-pulse"
@@ -243,7 +296,7 @@ export default function TopNav() {
           )}
         </div>
       </nav>
-      {/* 모바일 드로어 — nav 바깥에 위치: nav의 backdropFilter가 fixed 자식의 containing block을 바꾸는 문제 방지 */}
+
       {menuOpen && (
         <div
           className="md:hidden fixed top-16 inset-x-0 z-50"
@@ -267,7 +320,6 @@ export default function TopNav() {
               대시보드
             </Link>
 
-            {/* 뉴스(/news) 링크 */}
             <Link
               href="/news"
               onClick={() => setMenuOpen(false)}
@@ -295,6 +347,27 @@ export default function TopNav() {
                 </Link>
               );
             })}
+
+            {!loading && user && (
+              <button
+                type="button"
+                onClick={handleOpenChatNotifications}
+                className="flex items-center justify-between px-5 py-4 rounded-xl text-base font-semibold
+                           text-white/60 hover:text-white hover:bg-white/[0.06] transition-colors
+                           light:text-[#6b7280] light:hover:text-[#0f1117] light:hover:bg-black/[0.06]"
+              >
+                <span>채팅 알림</span>
+                {badgeText && (
+                  <span
+                    aria-hidden="true"
+                    className="inline-flex min-w-5 items-center justify-center rounded-full bg-red-600 px-1.5 py-0.5 text-xs font-bold text-white"
+                  >
+                    {badgeText}
+                  </span>
+                )}
+              </button>
+            )}
+
             {!loading && user && isAdminRole(user.role) && (
               <Link
                 href="/admin"
@@ -306,6 +379,7 @@ export default function TopNav() {
                 관리자 대시보드
               </Link>
             )}
+
             {!loading && !user && (
               <div
                 className="flex gap-3 mt-4 pt-4"

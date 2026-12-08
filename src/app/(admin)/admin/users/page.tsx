@@ -32,7 +32,9 @@ const EMPTY_DOJANG_QUERY_RESULT: { data: DojangQueryRow[]; error: null } = {
   error: null,
 };
 
-async function getAdminUsers(searchParams: Awaited<AdminUsersPageSearchParams>) {
+async function getAdminUsers(
+  searchParams: Awaited<AdminUsersPageSearchParams>,
+) {
   const supabase = await createSupabaseServerClient();
   const { requestedPage, activeFilter, normalizedSearchQuery } =
     parseAdminTableServerQuery({
@@ -54,13 +56,13 @@ async function getAdminUsers(searchParams: Awaited<AdminUsersPageSearchParams>) 
         created_at,
         account_status,
         avatar_url,
-        belt_level,
         bio,
         email_value,
         id,
         name,
         nickname,
-        role
+        role,
+        sports
       `,
     )
     .order('created_at', { ascending: false });
@@ -115,8 +117,10 @@ async function getAdminUsers(searchParams: Awaited<AdminUsersPageSearchParams>) 
 
   const dojangsResult =
     profileIds.length > 0
-      ? await supabase.from('dojang').select(
-          `
+      ? await supabase
+          .from('dojang')
+          .select(
+            `
         id,
         profile_id,
         business_number,
@@ -128,7 +132,8 @@ async function getAdminUsers(searchParams: Awaited<AdminUsersPageSearchParams>) 
         created_at,
         updated_at
       `,
-        ).in('profile_id', profileIds)
+          )
+          .in('profile_id', profileIds)
       : EMPTY_DOJANG_QUERY_RESULT;
 
   if (dojangsResult.error) {
@@ -152,15 +157,10 @@ export default async function AdminUsersPage({
   searchParams,
 }: AdminUsersPageProps) {
   const resolvedSearchParams = await searchParams;
-  const { rows, totalCount, pageSize } = await getAdminUsers(
-    resolvedSearchParams,
-  );
+  const { rows, totalCount, pageSize } =
+    await getAdminUsers(resolvedSearchParams);
 
   return (
-    <AdminUsersClient
-      data={rows}
-      totalCount={totalCount}
-      pageSize={pageSize}
-    />
+    <AdminUsersClient data={rows} totalCount={totalCount} pageSize={pageSize} />
   );
 }

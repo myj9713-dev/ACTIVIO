@@ -19,6 +19,7 @@ import ConfirmModal from '@/components/common/ConfirmModal';
 import PostDetailCard, {
   PostDetailCardData,
 } from '@/components/community/PostDetailCard';
+import { ProfileActionMenu } from '@/components/chat/ProfileActionMenu';
 import {
   canManageContent,
   type ContentUserRole,
@@ -29,6 +30,7 @@ import { Pencil, Trash2, Flag, Share2 } from 'lucide-react';
 import { buildPostUrl } from '@/lib/slug';
 import PostLikeButton from '@/components/community/PostLikeButton';
 import BookmarkButton from '@/components/community/BookmarkButton';
+import { getSportBySlug } from '@/constants/sports';
 
 interface Props {
   id: string;
@@ -236,6 +238,7 @@ export default function PostDetailClient({
   };
 
   const postDetailCardData: PostDetailCardData = {
+    user_id: initialPost.user_id,
     nickname: initialPost.nickname ?? '알 수 없음',
     avatar_url: initialPost.avatar_url,
     category: initialPost.category,
@@ -280,6 +283,7 @@ export default function PostDetailClient({
 
       <PostDetailCard
         post={postDetailCardData}
+        currentUserId={userId}
         likeAction={
           <PostLikeButton postId={id} userId={userId} variant="detail" />
         }
@@ -346,7 +350,7 @@ export default function PostDetailClient({
       />
 
       <div
-        className="rounded-2xl overflow-hidden"
+        className="rounded-2xl"
         style={{
           background: 'var(--color-bg-surface)',
           border: '1px solid var(--color-border)',
@@ -420,32 +424,44 @@ export default function PostDetailClient({
                 />
               )}
               <div className="flex gap-3">
-                <div
-                  className="w-8 h-8 rounded-full shrink-0 overflow-hidden"
-                  style={{ background: 'var(--color-border-medium)' }}
+                <ProfileActionMenu
+                  targetUserId={c.user_id}
+                  nickname={c.nickname ?? '알 수 없음'}
+                  currentUserId={userId}
                 >
-                  <Image
-                    src={c.avatar_url || '/basic.svg'}
-                    alt={`${c.nickname} 프로필 이미지`}
-                    width={32}
-                    height={32}
-                    className="w-full h-full object-cover"
-                  />
-                </div>
+                  <div
+                    className="w-8 h-8 rounded-full shrink-0 overflow-hidden"
+                    style={{ background: 'var(--color-border-medium)' }}
+                  >
+                    <Image
+                      src={c.avatar_url || '/basic.svg'}
+                      alt={`${c.nickname} 프로필 이미지`}
+                      width={32}
+                      height={32}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                </ProfileActionMenu>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-1.5 mb-1">
-                    <span
-                      className="text-sm font-semibold"
-                      style={{ color: 'var(--color-text-primary)' }}
+                    <ProfileActionMenu
+                      targetUserId={c.user_id}
+                      nickname={c.nickname ?? '알 수 없음'}
+                      currentUserId={userId}
                     >
-                      {c.nickname}
-                    </span>
-                    {c.belt_level && (
+                      <span
+                        className="text-sm font-semibold hover:underline"
+                        style={{ color: 'var(--color-text-primary)' }}
+                      >
+                        {c.nickname}
+                      </span>
+                    </ProfileActionMenu>
+                    {c.sports && (
                       <span
                         className="text-xs"
                         style={{ color: 'var(--color-text-hint)' }}
                       >
-                        {c.belt_level}
+                        {getSportBySlug(c.sports)?.name ?? c.sports}
                       </span>
                     )}
                   </div>

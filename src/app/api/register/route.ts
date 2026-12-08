@@ -5,8 +5,7 @@ import { SPORTS } from '@/constants/sports';
 const SPORT_SLUGS = SPORTS.map((s) => s.slug);
 
 export async function POST(req: NextRequest) {
-  const { email, password, name, nickname, belt } = await req.json();
-  const sport = belt;
+  const { email, password, name, nickname, sport } = await req.json();
 
   if (!sport || !SPORT_SLUGS.includes(sport)) {
     return NextResponse.json(
@@ -34,7 +33,7 @@ export async function POST(req: NextRequest) {
     id: data.user.id,
     name,
     nickname,
-    belt_level: sport,
+    sports: sport,
     email_value: email,
     role: 'user',
   });

@@ -76,7 +76,7 @@ export default async function DashboardPage() {
   const [profileRes, postCountRes, commentCountRes] = await Promise.all([
     supabase
       .from('profiles')
-      .select('nickname, avatar_url, role, belt_level')
+      .select('nickname, avatar_url, role, sports')
       .eq('id', user.id)
       .single(),
     supabase
@@ -99,7 +99,7 @@ export default async function DashboardPage() {
         nickname: profile?.nickname ?? '사용자',
         avatar_url: profile?.avatar_url ?? null,
         role: profile?.role ?? 'user',
-        belt_level: profile?.belt_level ?? null,
+        sports: profile?.sports ?? null,
       }}
       stats={{
         postCount: postCountRes.count ?? 0,

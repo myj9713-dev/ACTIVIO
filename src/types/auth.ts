@@ -1,4 +1,4 @@
-import type { AppRole, BeltLevel } from './user';
+import type { AppRole } from './user';
 
 export interface SignInForm {
   email: string;
@@ -11,7 +11,7 @@ export interface SignUpForm {
   email: string;
   password: string;
   passwordConfirm: string;
-  belt_level: BeltLevel;
+  sports: string;
   business_number?: string;
   representative?: string;
   contact?: string;

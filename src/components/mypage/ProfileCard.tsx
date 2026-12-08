@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import { Profile } from '@/types/user';
-import { BELT_COLORS, normalizeBeltLevel } from '@/constants/belt';
+import { SPORTS, getSportBySlug } from '@/constants/sports';
 
 interface ProfileCardProps {
   profile: Profile;
@@ -13,7 +13,13 @@ export default function ProfileCard({
   postCount = 0,
   commentCount = 0,
 }: ProfileCardProps) {
-  const beltLevel = normalizeBeltLevel(profile.belt_level);
+  const rawSport = profile.sports?.trim() ?? '';
+  const matchedSport =
+    getSportBySlug(rawSport) ??
+    (rawSport ? (SPORTS.find((s) => s.name === rawSport) ?? null) : null);
+
+  const sportLabel = matchedSport?.name ?? (rawSport || null);
+  const sportIcon = matchedSport?.icon ?? '🏅';
 
   return (
     <div className="flex flex-col items-center gap-4 p-6 bg-bg-surface rounded-2xl shadow-sm">
@@ -30,16 +36,12 @@ export default function ProfileCard({
         <h2 className="text-2xl font-bold text-text-primary">
           {profile.nickname ?? '닉네임 없음'}
         </h2>
-        {beltLevel && profile.role !== 'admin' && (
-          <div className="inline-flex items-center gap-2 px-3 py-1 bg-btn-basic rounded-full mt-1">
-            <span
-              className="w-3 h-3 rounded-full shrink-0"
-              style={{
-                backgroundColor: BELT_COLORS[beltLevel],
-                border: beltLevel === 'White' ? '1px solid #d1d5db' : 'none',
-              }}
-            />
-            <span className="text-sm text-btn-text">{beltLevel}</span>
+        {sportLabel && profile.role !== 'admin' && (
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-btn-basic rounded-full mt-1">
+            <span className="text-sm leading-none shrink-0" aria-hidden="true">
+              {sportIcon}
+            </span>
+            <span className="text-sm text-btn-text">{sportLabel}</span>
           </div>
         )}
       </div>
