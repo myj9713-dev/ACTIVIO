@@ -1,7 +1,8 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
+import Image from 'next/image';
 import type {
   REALTIME_SUBSCRIBE_STATES,
   RealtimePostgresChangesPayload,
@@ -13,6 +14,7 @@ import {
   markMessagesAsRead,
   sendChatMessage,
 } from '@/services/chatService';
+import { useChatNotificationStore } from '@/store/chatNotificationStore';
 import type { ChatMessage, ChatPartnerProfile } from '@/types/chat';
 
 type RealtimeConnectionState = 'connecting' | 'connected' | 'error';
@@ -21,6 +23,9 @@ export default function ChatRoomPage() {
   const params = useParams<{ roomId: string }>();
   const router = useRouter();
   const roomId = params?.roomId;
+
+  const clearRoomUnread = useChatNotificationStore((s) => s.clearRoomUnread);
+  const removeRoomUnread = useChatNotificationStore((s) => s.removeRoomUnread);
 
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [partner, setPartner] = useState<ChatPartnerProfile | null>(null);
@@ -36,25 +41,52 @@ export default function ChatRoomPage() {
 
   const listRef = useRef<HTMLDivElement | null>(null);
   const bottomRef = useRef<HTMLDivElement | null>(null);
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const currentUserIdRef = useRef<string | null>(null);
 
   useEffect(() => {
     currentUserIdRef.current = currentUserId;
   }, [currentUserId]);
 
+  const syncCurrentRoomReadState = useCallback(
+    async (targetRoomId: string) => {
+      clearRoomUnread(targetRoomId);
+      removeRoomUnread(targetRoomId);
+      try {
+        await markMessagesAsRead(targetRoomId);
+      } catch {
+        // 다음 진입 또는 재시도 시 동기화
+      }
+    },
+    [clearRoomUnread, removeRoomUnread],
+  );
+
+  const resizeTextarea = useCallback(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${el.scrollHeight}px`;
+  }, []);
+
+  useEffect(() => {
+    resizeTextarea();
+  }, [inputValue, resizeTextarea]);
+
   const isNearBottom = useCallback(() => {
     const el = listRef.current;
     if (!el) return true;
-    return el.scrollHeight - el.scrollTop - el.clientHeight < 120;
+    return el.scrollHeight - el.scrollTop - el.clientHeight < 100;
   }, []);
 
   const scrollToBottom = useCallback((behavior: ScrollBehavior = 'smooth') => {
     setUnreadIncomingCount(0);
     const el = listRef.current;
     if (!el) return;
-    el.scrollTo({
-      top: el.scrollHeight,
-      behavior,
+    requestAnimationFrame(() => {
+      el.scrollTo({
+        top: el.scrollHeight,
+        behavior,
+      });
     });
   }, []);
 
@@ -90,7 +122,7 @@ export default function ChatRoomPage() {
       setPartner(loadedPartner);
       setMessages(loadedMessages.filter((msg) => !msg.deleted_at));
 
-      await markMessagesAsRead(roomId).catch(() => undefined);
+      await syncCurrentRoomReadState(roomId);
       requestAnimationFrame(() => scrollToBottom('auto'));
     } catch (err: unknown) {
       setErrorMessage(
@@ -99,7 +131,7 @@ export default function ChatRoomPage() {
     } finally {
       setIsLoading(false);
     }
-  }, [roomId, scrollToBottom]);
+  }, [roomId, scrollToBottom, syncCurrentRoomReadState]);
 
   useEffect(() => {
     void loadRoomData();
@@ -141,11 +173,7 @@ export default function ChatRoomPage() {
           }
 
           if (!isFromMe) {
-            try {
-              await markMessagesAsRead(roomId);
-            } catch {
-              // 다음 진입 또는 재시도 시 동기화
-            }
+            await syncCurrentRoomReadState(roomId);
           }
         },
       )
@@ -180,7 +208,13 @@ export default function ChatRoomPage() {
     return () => {
       void supabase.removeChannel(channel);
     };
-  }, [roomId, appendUniqueMessage, isNearBottom, scrollToBottom]);
+  }, [
+    roomId,
+    appendUniqueMessage,
+    isNearBottom,
+    scrollToBottom,
+    syncCurrentRoomReadState,
+  ]);
 
   const handleListScroll = () => {
     if (isNearBottom()) {
@@ -188,8 +222,7 @@ export default function ChatRoomPage() {
     }
   };
 
-  const handleSend = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const submitMessage = async () => {
     if (!roomId || isSending) return;
 
     const trimmed = inputValue.trim();
@@ -213,32 +246,88 @@ export default function ChatRoomPage() {
     }
   };
 
+  const handleSend = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await submitMessage();
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+      e.preventDefault();
+      void submitMessage();
+    }
+  };
+
   const partnerName = partner?.nickname ?? '상대방';
   const partnerInitial = partnerName.slice(0, 1).toUpperCase();
 
   return (
-    <main className="mx-auto flex h-[78vh] max-w-2xl flex-col px-4 py-6">
-      <header className="mb-3 flex items-center justify-between border-b border-zinc-200 pb-3 dark:border-zinc-800">
+    <main
+      className="mx-auto flex max-w-2xl flex-col gap-4 px-4 py-6"
+      style={{ background: 'var(--color-bg-page)' }}
+    >
+      <header className="flex shrink-0 items-center justify-between">
         <button
           type="button"
           onClick={() => router.back()}
-          className="text-sm text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+          aria-label="뒤로가기"
+          className="flex cursor-pointer items-center gap-2 rounded-xl px-2.5 py-2 text-sm font-medium transition-colors duration-200"
+          style={{
+            background: 'var(--color-border-medium)',
+            border: '1px solid var(--color-border-strong)',
+            color: 'var(--color-text-high)',
+          }}
         >
-          ← 뒤로가기
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M10 12L6 8L10 4"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+          뒤로가기
         </button>
 
         <div className="flex items-center gap-2">
-          <h1 className="text-base font-semibold">1:1 채팅</h1>
+          <h1
+            className="text-base font-semibold"
+            style={{ color: 'var(--color-text-primary)' }}
+          >
+            1:1 채팅
+          </h1>
           {partner && (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-medium text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
+            <span
+              className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium"
+              style={{
+                background: 'var(--color-bg-surface)',
+                border: '1px solid var(--color-border)',
+                color: 'var(--color-text-primary)',
+              }}
+            >
               {partner.avatar_url ? (
-                <img
+                <Image
                   src={partner.avatar_url}
                   alt={partnerName}
+                  width={16}
+                  height={16}
                   className="h-4 w-4 rounded-full object-cover"
                 />
               ) : (
-                <span className="flex h-4 w-4 items-center justify-center rounded-full bg-zinc-300 text-[10px] font-bold text-zinc-800 dark:bg-zinc-700 dark:text-zinc-100">
+                <span
+                  className="flex h-4 w-4 items-center justify-center rounded-full text-[10px] font-bold"
+                  style={{
+                    background: 'var(--color-bg-tint)',
+                    color: 'var(--color-text-secondary)',
+                  }}
+                >
                   {partnerInitial}
                 </span>
               )}
@@ -256,18 +345,27 @@ export default function ChatRoomPage() {
       </header>
 
       {isLoading && (
-        <p className="py-10 text-center text-sm text-zinc-500">
+        <p
+          className="py-10 text-center text-sm"
+          style={{ color: 'var(--color-text-tertiary)' }}
+        >
           대화 내역을 불러오는 중...
         </p>
       )}
 
       {errorMessage && !isLoading && (
-        <div className="flex flex-col items-start gap-3 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-600 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-400">
+        <div
+          className="flex flex-col items-start gap-3 rounded-2xl border p-4 text-sm text-red-600 dark:text-red-400"
+          style={{
+            background: 'var(--color-bg-surface)',
+            borderColor: 'var(--color-border)',
+          }}
+        >
           <p>{errorMessage}</p>
           <button
             type="button"
             onClick={() => void loadRoomData()}
-            className="rounded-md bg-red-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-red-700 dark:bg-red-500 dark:hover:bg-red-400"
+            className="cursor-pointer rounded-xl bg-red-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-red-700"
           >
             다시 시도
           </button>
@@ -276,16 +374,27 @@ export default function ChatRoomPage() {
 
       {!isLoading && !errorMessage && (
         <>
-          <div className="relative flex-1 overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800">
+          <section
+            aria-label="1:1 채팅 대화창"
+            className="relative flex h-[560px] min-h-0 flex-col overflow-hidden rounded-2xl border shadow-xs"
+            style={{
+              background: 'var(--color-bg-surface)',
+              borderColor: 'var(--color-border)',
+            }}
+          >
             <div
               ref={listRef}
               onScroll={handleListScroll}
-              className="h-full space-y-2.5 overflow-y-auto p-4"
+              className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-4"
+              style={{ background: 'var(--color-bg-surface-alt)' }}
             >
               {messages.length === 0 ? (
-                <p className="py-12 text-center text-sm text-zinc-400">
+                <div
+                  className="flex h-full min-h-[240px] items-center justify-center text-center text-sm"
+                  style={{ color: 'var(--color-text-tertiary)' }}
+                >
                   아직 나눈 메시지가 없어요. 첫 메시지를 보내보세요!
-                </p>
+                </div>
               ) : (
                 messages.map((msg, idx) => {
                   const isMine =
@@ -298,10 +407,13 @@ export default function ChatRoomPage() {
                   if (isMine) {
                     return (
                       <div key={msg.id} className="flex flex-col items-end">
-                        <div className="max-w-[75%] rounded-2xl bg-zinc-900 px-3.5 py-2 text-sm break-words text-white dark:bg-zinc-100 dark:text-zinc-900">
+                        <div className="max-w-[75%] rounded-2xl bg-blue-600 px-3.5 py-2 text-sm break-words whitespace-pre-wrap text-white">
                           {msg.content}
                         </div>
-                        <span className="mt-0.5 px-1 text-[11px] text-zinc-400">
+                        <span
+                          className="mt-0.5 px-1 text-[11px]"
+                          style={{ color: 'var(--color-text-tertiary)' }}
+                        >
                           {msg.is_read ? '읽음' : '안읽음'}
                         </span>
                       </div>
@@ -312,13 +424,22 @@ export default function ChatRoomPage() {
                     <div key={msg.id} className="flex items-start gap-2.5">
                       {showPartnerProfile ? (
                         partner?.avatar_url ? (
-                          <img
+                          <Image
                             src={partner.avatar_url}
                             alt={partnerName}
+                            width={32}
+                            height={32}
                             className="mt-0.5 h-8 w-8 shrink-0 rounded-full object-cover"
                           />
                         ) : (
-                          <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-zinc-200 text-xs font-semibold text-zinc-700 dark:bg-zinc-700 dark:text-zinc-200">
+                          <div
+                            className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold"
+                            style={{
+                              background: 'var(--color-bg-surface)',
+                              border: '1px solid var(--color-border)',
+                              color: 'var(--color-text-secondary)',
+                            }}
+                          >
                             {partnerInitial}
                           </div>
                         )
@@ -328,11 +449,21 @@ export default function ChatRoomPage() {
 
                       <div className="flex max-w-[75%] flex-col items-start">
                         {showPartnerProfile && (
-                          <span className="mb-1 px-0.5 text-xs font-medium text-zinc-600 dark:text-zinc-300">
+                          <span
+                            className="mb-1 px-0.5 text-xs font-medium"
+                            style={{ color: 'var(--color-text-secondary)' }}
+                          >
                             {partnerName}
                           </span>
                         )}
-                        <div className="rounded-2xl bg-zinc-100 px-3.5 py-2 text-sm break-words text-zinc-900 dark:bg-zinc-800 dark:text-zinc-100">
+                        <div
+                          className="rounded-2xl border px-3.5 py-2 text-sm break-words whitespace-pre-wrap"
+                          style={{
+                            background: 'var(--color-bg-surface)',
+                            borderColor: 'var(--color-border)',
+                            color: 'var(--color-text-primary)',
+                          }}
+                        >
                           {msg.content}
                         </div>
                       </div>
@@ -344,40 +475,57 @@ export default function ChatRoomPage() {
             </div>
 
             {unreadIncomingCount > 0 && (
-              <button
-                type="button"
-                onClick={() => scrollToBottom('smooth')}
-                aria-label={`새 메시지 ${unreadIncomingCount}개 보기`}
-                className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-zinc-900 px-3.5 py-1.5 text-xs font-medium text-white shadow-md hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
-              >
-                새 메시지 {unreadIncomingCount}개 보기 ↓
-              </button>
+              <div className="pointer-events-none absolute inset-x-0 bottom-[76px] z-10 flex justify-center px-4">
+                <button
+                  type="button"
+                  onClick={() => scrollToBottom('smooth')}
+                  aria-label={`새 메시지 ${unreadIncomingCount}개 보기`}
+                  className="pointer-events-auto inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-md transition hover:bg-blue-700"
+                >
+                  <span>새 메시지 {unreadIncomingCount}</span>
+                  <span aria-hidden="true">↓</span>
+                </button>
+              </div>
             )}
-          </div>
+
+            <form
+              onSubmit={handleSend}
+              className="flex shrink-0 items-end gap-2 border-t p-3"
+              style={{
+                background: 'var(--color-bg-surface)',
+                borderColor: 'var(--color-border)',
+              }}
+            >
+              <textarea
+                ref={textareaRef}
+                rows={1}
+                value={inputValue}
+                onChange={(e) => setInputValue(e.target.value)}
+                onKeyDown={handleKeyDown}
+                placeholder="메시지를 입력하세요 (Enter 전송, Shift+Enter 줄바꿈)"
+                disabled={isSending}
+                className="flex-1 resize-none overflow-hidden rounded-xl border px-3.5 py-2.5 text-sm break-words transition focus:border-blue-500 focus:outline-none disabled:opacity-60"
+                style={{
+                  background: 'var(--color-bg-page)',
+                  borderColor: 'var(--color-border-medium)',
+                  color: 'var(--color-text-primary)',
+                }}
+              />
+              <button
+                type="submit"
+                disabled={isSending || !inputValue.trim()}
+                className="cursor-pointer rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                {isSending ? '전송 중...' : '전송'}
+              </button>
+            </form>
+          </section>
 
           {sendError && (
-            <p className="mt-2 text-xs text-red-600 dark:text-red-400">
+            <p className="text-xs text-red-600 dark:text-red-400">
               {sendError}
             </p>
           )}
-
-          <form onSubmit={handleSend} className="mt-3 flex gap-2">
-            <input
-              type="text"
-              value={inputValue}
-              onChange={(e) => setInputValue(e.target.value)}
-              placeholder="메시지를 입력하세요..."
-              disabled={isSending}
-              className="flex-1 rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm outline-none focus:border-zinc-500 disabled:opacity-60 dark:border-zinc-700 dark:bg-zinc-900"
-            />
-            <button
-              type="submit"
-              disabled={isSending || !inputValue.trim()}
-              className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-40 dark:bg-zinc-100 dark:text-zinc-900"
-            >
-              {isSending ? '전송 중...' : '전송'}
-            </button>
-          </form>
         </>
       )}
     </main>

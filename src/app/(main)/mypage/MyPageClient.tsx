@@ -376,7 +376,7 @@ export default function MyPageClient() {
       </section>
 
       <div
-        className="sticky top-16 z-40 flex-shrink-0"
+        className="sticky top-16 z-40 shrink-0"
         style={{
           background: 'var(--color-bg-page)',
           borderBottom: '1px solid var(--color-border)',
@@ -384,8 +384,8 @@ export default function MyPageClient() {
       >
         <div
           role="tablist"
-          className="flex overflow-x-auto mx-auto px-4 md:px-12"
-          style={{ maxWidth: '980px', gap: '30px' }}
+          className="mx-auto flex flex-wrap items-center gap-4 px-4 sm:gap-7 md:px-12"
+          style={{ maxWidth: '980px' }}
         >
           {TABS.map(({ key, label }) => (
             <button
@@ -394,7 +394,7 @@ export default function MyPageClient() {
               role="tab"
               aria-selected={tab === key}
               onClick={() => handleTabChange(key)}
-              className="cursor-pointer bg-transparent border-none font-inherit whitespace-nowrap transition-all duration-200"
+              className="cursor-pointer border-0 bg-transparent font-inherit whitespace-nowrap transition-all duration-200"
               style={{
                 padding: '15px 0',
                 fontSize: '13.5px',

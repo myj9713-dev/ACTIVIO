@@ -88,9 +88,17 @@ export function MypageChatSection({
 
   const messagesContainerRef = useRef<HTMLDivElement | null>(null);
   const firstUnreadRef = useRef<HTMLDivElement | null>(null);
+  const draftTextareaRef = useRef<HTMLTextAreaElement | null>(null);
   const isNearBottomRef = useRef(true);
   const initializedRoomIdRef = useRef<string | null>(null);
   const prevMessageCountRef = useRef(0);
+
+  useEffect(() => {
+    const el = draftTextareaRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${el.scrollHeight}px`;
+  }, [draft, selectedRoom]);
 
   useEffect(() => {
     onSelectedRoomChange?.(selectedRoomId);
@@ -252,14 +260,14 @@ export function MypageChatSection({
       className="grid h-[560px] grid-cols-1 overflow-hidden rounded-2xl border shadow-xs md:grid-cols-[320px_1fr]"
       style={{
         background: 'var(--color-bg-surface)',
-        borderColor: 'var(--color-border)',
+        borderColor: 'var(--color-border-strong)',
       }}
     >
       <aside
         className={`flex h-full min-h-0 flex-col border-b md:border-r md:border-b-0 ${
           selectedRoomId ? 'hidden md:flex' : 'flex'
         }`}
-        style={{ borderColor: 'var(--color-border)' }}
+        style={{ borderColor: 'var(--color-border-medium)' }}
       >
         <div
           className="flex shrink-0 items-center justify-between border-b px-4 py-3.5"
@@ -361,12 +369,12 @@ export function MypageChatSection({
         className={`relative flex h-full min-h-0 flex-col ${
           selectedRoomId ? 'flex' : 'hidden md:flex'
         }`}
-        style={{ background: 'var(--color-bg-page)' }}
+        style={{ background: 'var(--color-bg-surface)' }}
       >
         {!selectedRoom ? (
           <div
             className="flex flex-1 items-center justify-center p-6 text-sm"
-            style={{ color: 'var(--color-text-tertiary)' }}
+            style={{ color: 'var(--color-text-secondary)' }}
           >
             왼쪽에서 채팅방을 선택해 대화 내역을 확인하세요.
           </div>
@@ -424,6 +432,7 @@ export function MypageChatSection({
               ref={messagesContainerRef}
               onScroll={handleMessagesScroll}
               className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-4"
+              style={{ background: 'var(--color-bg-surface-alt)' }}
             >
               {isLoadingMessages && (
                 <p
@@ -438,6 +447,16 @@ export function MypageChatSection({
                   {messagesError}
                 </p>
               )}
+              {!isLoadingMessages &&
+                !messagesError &&
+                messages.length === 0 && (
+                  <div
+                    className="flex h-full min-h-[240px] items-center justify-center text-center text-sm"
+                    style={{ color: 'var(--color-text-tertiary)' }}
+                  >
+                    아직 나눈 메시지가 없어요. 첫 메시지를 보내보세요!
+                  </div>
+                )}
               {!isLoadingMessages &&
                 !messagesError &&
                 messages.map((msg, idx) => {
@@ -499,12 +518,13 @@ export function MypageChatSection({
               }}
             >
               <textarea
+                ref={draftTextareaRef}
                 rows={1}
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
                 onKeyDown={handleKeyDown}
                 placeholder="메시지를 입력하세요 (Enter 전송, Shift+Enter 줄바꿈)"
-                className="max-h-28 flex-1 resize-none rounded-xl border px-3.5 py-2.5 text-sm transition focus:border-blue-500 focus:outline-none"
+                className="flex-1 resize-none overflow-hidden rounded-xl border px-3.5 py-2.5 text-sm break-words transition focus:border-blue-500 focus:outline-none"
                 style={{
                   background: 'var(--color-bg-page)',
                   borderColor: 'var(--color-border-medium)',
