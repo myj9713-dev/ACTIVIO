@@ -8,12 +8,7 @@ import type {
   RealtimePostgresChangesPayload,
 } from '@supabase/supabase-js';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
-import {
-  fetchChatMessages,
-  fetchChatRoomPartner,
-  markMessagesAsRead,
-  sendChatMessage,
-} from '@/services/chatService';
+import * as chatService from '@/services/chatService';
 import { useChatNotificationStore } from '@/store/chatNotificationStore';
 import type { ChatMessage, ChatPartnerProfile } from '@/types/chat';
 
@@ -33,6 +28,11 @@ export default function ChatRoomPage() {
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [isSending, setIsSending] = useState(false);
+  const [deletingMessageId, setDeletingMessageId] = useState<string | null>(
+    null,
+  );
+  const [pendingDeleteMessage, setPendingDeleteMessage] =
+    useState<ChatMessage | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [sendError, setSendError] = useState<string | null>(null);
   const [unreadIncomingCount, setUnreadIncomingCount] = useState(0);
@@ -53,7 +53,7 @@ export default function ChatRoomPage() {
       clearRoomUnread(targetRoomId);
       removeRoomUnread(targetRoomId);
       try {
-        await markMessagesAsRead(targetRoomId);
+        await chatService.markMessagesAsRead(targetRoomId);
       } catch {
         // 다음 진입 또는 재시도 시 동기화
       }
@@ -112,8 +112,8 @@ export default function ChatRoomPage() {
       const [{ data: authData }, loadedPartner, loadedMessages] =
         await Promise.all([
           supabase.auth.getUser(),
-          fetchChatRoomPartner(roomId),
-          fetchChatMessages(roomId),
+          chatService.fetchChatRoomPartner(roomId),
+          chatService.fetchChatMessages(roomId),
         ]);
 
       const userId = authData.user?.id ?? null;
@@ -197,6 +197,20 @@ export default function ChatRoomPage() {
           );
         },
       )
+      .on(
+        'postgres_changes',
+        {
+          event: 'DELETE',
+          schema: 'public',
+          table: 'chat_messages',
+          filter: `room_id=eq.${roomId}`,
+        },
+        (payload: RealtimePostgresChangesPayload<ChatMessage>) => {
+          const deleted = payload.old as { id?: string };
+          if (!deleted?.id) return;
+          setMessages((prev) => prev.filter((msg) => msg.id !== deleted.id));
+        },
+      )
       .subscribe((status: `${REALTIME_SUBSCRIBE_STATES}`) => {
         if (status === 'SUBSCRIBED') {
           setConnectionState('connected');
@@ -233,7 +247,7 @@ export default function ChatRoomPage() {
     setInputValue('');
 
     try {
-      const created = await sendChatMessage(roomId, trimmed);
+      const created = await chatService.sendChatMessage(roomId, trimmed);
       appendUniqueMessage(created);
       requestAnimationFrame(() => scrollToBottom('smooth'));
     } catch (err: unknown) {
@@ -255,6 +269,25 @@ export default function ChatRoomPage() {
     if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
       e.preventDefault();
       void submitMessage();
+    }
+  };
+
+  const handleConfirmDeleteMessage = async () => {
+    if (!roomId || !pendingDeleteMessage || deletingMessageId) return;
+    const target = pendingDeleteMessage;
+    setDeletingMessageId(target.id);
+    setSendError(null);
+
+    try {
+      await chatService.deleteChatMessage(roomId, target.id);
+      setMessages((prev) => prev.filter((msg) => msg.id !== target.id));
+      setPendingDeleteMessage(null);
+    } catch (err: unknown) {
+      setSendError(
+        err instanceof Error ? err.message : '메시지 삭제에 실패했습니다.',
+      );
+    } finally {
+      setDeletingMessageId(null);
     }
   };
 
@@ -379,7 +412,7 @@ export default function ChatRoomPage() {
             className="relative flex h-[560px] min-h-0 flex-col overflow-hidden rounded-2xl border shadow-xs"
             style={{
               background: 'var(--color-bg-surface)',
-              borderColor: 'var(--color-border)',
+              borderColor: 'var(--color-border-strong)',
             }}
           >
             <div
@@ -405,11 +438,29 @@ export default function ChatRoomPage() {
                     (!prevMsg || prevMsg.sender_id !== msg.sender_id);
 
                   if (isMine) {
+                    const isDeletingThis = deletingMessageId === msg.id;
                     return (
-                      <div key={msg.id} className="flex flex-col items-end">
-                        <div className="max-w-[75%] rounded-2xl bg-blue-600 px-3.5 py-2 text-sm break-words whitespace-pre-wrap text-white">
-                          {msg.content}
+                      <div
+                        key={msg.id}
+                        className="group flex flex-col items-end"
+                      >
+                        <div className="flex max-w-[75%] items-center gap-1.5">
+                          <button
+                            type="button"
+                            disabled={Boolean(deletingMessageId)}
+                            onClick={() => setPendingDeleteMessage(msg)}
+                            aria-label="메시지 삭제"
+                            className="cursor-pointer rounded-md px-1.5 py-1 text-[11px] opacity-100 transition hover:bg-red-50 hover:text-red-600 focus:opacity-100 disabled:opacity-40 md:opacity-0 md:group-hover:opacity-100"
+                            style={{ color: 'var(--color-text-tertiary)' }}
+                          >
+                            {isDeletingThis ? '삭제 중...' : '삭제'}
+                          </button>
+
+                          <div className="rounded-2xl bg-blue-600 px-3.5 py-2 text-sm break-words whitespace-pre-wrap text-white">
+                            {msg.content}
+                          </div>
                         </div>
+
                         <span
                           className="mt-0.5 px-1 text-[11px]"
                           style={{ color: 'var(--color-text-tertiary)' }}
@@ -527,6 +578,63 @@ export default function ChatRoomPage() {
             </p>
           )}
         </>
+      )}
+
+      {pendingDeleteMessage && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-1on1-message-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+        >
+          <div
+            className="w-full max-w-sm rounded-2xl border p-5 shadow-xl"
+            style={{
+              background: 'var(--color-bg-surface)',
+              borderColor: 'var(--color-border)',
+            }}
+          >
+            <h4
+              id="delete-1on1-message-title"
+              className="text-base font-bold"
+              style={{ color: 'var(--color-text-primary)' }}
+            >
+              메시지를 삭제하시겠습니까?
+            </h4>
+            <p
+              className="mt-2 line-clamp-2 rounded-xl border p-2.5 text-xs"
+              style={{
+                background: 'var(--color-bg-surface-alt)',
+                borderColor: 'var(--color-border)',
+                color: 'var(--color-text-secondary)',
+              }}
+            >
+              {pendingDeleteMessage.content}
+            </p>
+            <div className="mt-5 flex justify-end gap-2">
+              <button
+                type="button"
+                disabled={Boolean(deletingMessageId)}
+                onClick={() => setPendingDeleteMessage(null)}
+                className="cursor-pointer rounded-xl border px-3.5 py-1.5 text-xs font-medium transition"
+                style={{
+                  borderColor: 'var(--color-border-medium)',
+                  color: 'var(--color-text-secondary)',
+                }}
+              >
+                취소
+              </button>
+              <button
+                type="button"
+                disabled={Boolean(deletingMessageId)}
+                onClick={() => void handleConfirmDeleteMessage()}
+                className="cursor-pointer rounded-xl bg-red-600 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-red-700 disabled:opacity-50"
+              >
+                {deletingMessageId ? '삭제 중...' : '삭제'}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </main>
   );
