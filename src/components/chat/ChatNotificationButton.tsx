@@ -25,8 +25,18 @@ export function ChatNotificationButton({
 
   const baseStyle =
     variant === 'header'
-      ? 'relative inline-flex items-center justify-center rounded-lg border border-neutral-200 bg-white p-2 text-neutral-700 transition hover:bg-neutral-50'
-      : 'relative inline-flex items-center gap-2 rounded-lg border border-neutral-200 bg-white px-3.5 py-2 text-sm font-medium text-neutral-800 transition hover:bg-neutral-50';
+      ? `relative inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg
+         border border-white/10 bg-white/[0.05] text-[#e5e7eb]
+         transition-colors duration-200
+         hover:bg-white/[0.09] hover:text-white
+         light:border-black/[0.1] light:bg-black/[0.04] light:text-[#374151]
+         light:hover:bg-black/[0.08] light:hover:text-[#0f1117]`
+      : `relative inline-flex cursor-pointer items-center gap-2 rounded-lg
+         border border-white/10 bg-white/[0.05] px-3.5 py-2 text-sm font-medium text-[#e5e7eb]
+         transition-colors duration-200
+         hover:bg-white/[0.09] hover:text-white
+         light:border-black/[0.1] light:bg-black/[0.04] light:text-[#374151]
+         light:hover:bg-black/[0.08] light:hover:text-[#0f1117]`;
 
   return (
     <button
