@@ -177,14 +177,13 @@ export default function TopNav() {
         </button>
 
         <div className="flex items-center gap-2 shrink-0">
-          <ThemeToggle className="text-white/60 hover:bg-white/[0.06]" />
+          <ThemeToggle variant="header" />
           {!loading && user && (
             <ChatNotificationButton
               variant="header"
               unreadCount={totalUnreadCount}
               badgeText={badgeText}
               onClick={handleOpenChatNotifications}
-              className="border-white/10 bg-white/[0.05] text-[#d1d5db] hover:bg-white/[0.09] hover:text-white light:border-black/[0.1] light:bg-black/[0.04] light:text-[#374151] light:hover:bg-black/[0.08] light:hover:text-[#0f1117]"
             />
           )}
           {loading ? (

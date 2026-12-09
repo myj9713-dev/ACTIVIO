@@ -418,16 +418,20 @@ export default function ChatRoomPage() {
             <div
               ref={listRef}
               onScroll={handleListScroll}
-              className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-4"
+              className={`min-h-0 flex-1 px-4 py-4 ${
+                messages.length === 0
+                  ? 'flex items-center justify-center overflow-hidden'
+                  : 'space-y-3 overflow-y-auto'
+              }`}
               style={{ background: 'var(--color-bg-surface-alt)' }}
             >
               {messages.length === 0 ? (
-                <div
-                  className="flex h-full min-h-[240px] items-center justify-center text-center text-sm"
+                <p
+                  className="text-center text-sm"
                   style={{ color: 'var(--color-text-tertiary)' }}
                 >
                   아직 나눈 메시지가 없어요. 첫 메시지를 보내보세요!
-                </div>
+                </p>
               ) : (
                 messages.map((msg, idx) => {
                   const isMine =

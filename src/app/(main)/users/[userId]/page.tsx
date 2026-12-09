@@ -135,9 +135,31 @@ export default function UserProfilePage() {
         <button
           type="button"
           onClick={() => router.back()}
-          className="cursor-pointer text-sm text-zinc-400 hover:text-zinc-200"
+          aria-label="뒤로가기"
+          className="flex cursor-pointer items-center gap-2 rounded-xl px-2.5 py-2 text-sm font-medium transition-colors duration-200"
+          style={{
+            background: 'var(--color-border-medium)',
+            border: '1px solid var(--color-border-strong)',
+            color: 'var(--color-text-high)',
+          }}
         >
-          ← 뒤로가기
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          >
+            <path
+              d="M10 12L6 8L10 4"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+          뒤로가기
         </button>
       </div>
 
