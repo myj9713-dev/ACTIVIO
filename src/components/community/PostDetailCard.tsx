@@ -1,8 +1,10 @@
 import { timeAgo } from '@/utils/timeAgo';
 import Image from 'next/image';
 import { categoryMap } from '@/constants/categoryMap';
+import { ProfileActionMenu } from '@/components/chat/ProfileActionMenu';
 
 export interface PostDetailCardData {
+  user_id?: string | null;
   nickname: string;
   avatar_url?: string | null;
   category?: string | null;
@@ -16,43 +18,64 @@ export interface PostDetailCardData {
 
 interface PostDetailCardProps {
   post: PostDetailCardData;
+  currentUserId?: string | null;
   headerActions?: React.ReactNode;
   likeAction?: React.ReactNode;
+  bookmarkAction?: React.ReactNode;
 }
 
 export default function PostDetailCard({
   post,
+  currentUserId,
   headerActions,
   likeAction,
+  bookmarkAction,
 }: PostDetailCardProps) {
   const badge = categoryMap[post.category ?? ''] ?? categoryMap.personal;
 
+  const authorContent = (
+    <div className="flex cursor-pointer items-center gap-3 text-left">
+      <div className="h-10 w-10 shrink-0 overflow-hidden rounded-full bg-white/[0.08]">
+        <Image
+          src={post.avatar_url || '/basic.svg'}
+          alt={`${post.nickname} 프로필 이미지`}
+          width={40}
+          height={40}
+          className="h-full w-full cursor-pointer object-cover"
+        />
+      </div>
+      <span className="cursor-pointer text-sm font-semibold text-text-primary hover:underline">
+        {post.nickname}
+      </span>
+    </div>
+  );
+
   return (
-    <div className="bg-bg-surface rounded-2xl border border-white/[0.06] overflow-hidden">
+    <div className="overflow-hidden rounded-2xl border border-white/[0.06] bg-bg-surface">
       <div className="flex items-center justify-between px-5 pt-5 pb-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-white/[0.08] overflow-hidden shrink-0">
-            <Image
-              src={post.avatar_url || '/basic.svg'}
-              alt={`${post.nickname} 프로필 이미지`}
-              width={40}
-              height={40}
-              className="w-full h-full object-cover"
-            />
-          </div>
-          <div>
+          {post.user_id ? (
+            <ProfileActionMenu
+              targetUserId={post.user_id}
+              nickname={post.nickname}
+              currentUserId={currentUserId}
+            >
+              {authorContent}
+            </ProfileActionMenu>
+          ) : (
+            authorContent
+          )}
+
+          <div className="flex flex-col">
             <div className="flex items-center gap-1.5">
-              <span className="text-sm font-semibold text-text-primary">
-                {post.nickname}
-              </span>
               <span
-                className={`text-xs px-2 py-0.5 rounded-full font-medium ${badge.badgeClass}`}
+                className={`rounded-full px-2 py-0.5 text-xs font-medium ${badge.badgeClass}`}
               >
                 {badge.label}
               </span>
             </div>
             <p
-              className="text-xs text-text-secondary mt-0.5 flex items-center gap-1"
+              className="mt-0.5 flex items-center gap-1 text-xs text-text-secondary"
               suppressHydrationWarning
             >
               <Image
@@ -80,13 +103,13 @@ export default function PostDetailCard({
 
       {post.image_url && (
         <div className="px-5 pb-4">
-          <div className="rounded-xl overflow-hidden">
+          <div className="overflow-hidden rounded-xl">
             <Image
               src={post.image_url}
               alt={`${post.title} 게시글 이미지`}
               width={800}
               height={400}
-              className="w-full object-cover max-h-72"
+              className="max-h-72 w-full object-cover"
             />
           </div>
         </div>
@@ -94,23 +117,19 @@ export default function PostDetailCard({
 
       {post.video_url && (
         <div className="px-5 pb-4">
-          <div className="rounded-xl overflow-hidden bg-black">
-            <video
-              src={post.video_url}
-              controls
-              className="w-full max-h-96"
-            />
+          <div className="overflow-hidden rounded-xl bg-black">
+            <video src={post.video_url} controls className="max-h-96 w-full" />
           </div>
         </div>
       )}
 
       <div className="px-5 pb-5">
-        <p className="text-sm text-text-primary whitespace-pre-line leading-relaxed">
+        <p className="whitespace-pre-line text-sm leading-relaxed text-text-primary">
           {post.content}
         </p>
       </div>
 
-      <div className="px-5 py-3 border-t border-white/[0.06] flex items-center gap-4">
+      <div className="flex items-center gap-4 border-t border-white/[0.06] px-5 py-3">
         {likeAction}
 
         <div className="flex items-center gap-1.5 text-xs text-text-secondary">
@@ -123,6 +142,12 @@ export default function PostDetailCard({
           />
           <span>댓글 {post.commentCount}</span>
         </div>
+
+        {bookmarkAction && (
+          <div className="flex items-center gap-1.5 text-xs text-text-secondary">
+            {bookmarkAction}
+          </div>
+        )}
       </div>
     </div>
   );

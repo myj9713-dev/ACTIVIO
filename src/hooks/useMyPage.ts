@@ -11,9 +11,12 @@ import {
   fetchMyPosts,
   fetchMyPostCount,
   fetchMyCommentCount,
-  fetchMyLikeCount,
 } from '@/services/userService';
-import { fetchMyBookmarks, fetchMyBookmarkCount } from '@/services/bookmarkService';
+import { fetchMyLikes, fetchMyLikeCount } from '@/services/likeService';
+import {
+  fetchMyBookmarks,
+  fetchMyBookmarkCount,
+} from '@/services/bookmarkService';
 import { ProfileUpdateForm } from '@/types/mypage';
 
 export const myPageKeys = {
@@ -22,6 +25,7 @@ export const myPageKeys = {
   postCount: ['mypage', 'postCount'] as const,
   commentCount: ['mypage', 'commentCount'] as const,
   likeCount: ['mypage', 'likeCount'] as const,
+  likes: ['mypage', 'likes'] as const,
   bookmarks: ['mypage', 'bookmarks'] as const,
   bookmarkCount: ['mypage', 'bookmarkCount'] as const,
 };
@@ -82,6 +86,17 @@ export const useMyLikeCount = () => {
     queryKey: myPageKeys.likeCount,
     queryFn: fetchMyLikeCount,
     staleTime: 0, // 사용자 개인 데이터 — 항상 최신값 조회 (전역 5분 캐시 재정의)
+  });
+};
+
+export const useMyLikes = () => {
+  return useInfiniteQuery({
+    queryKey: myPageKeys.likes,
+    queryFn: ({ pageParam = 0 }) => fetchMyLikes(pageParam),
+    staleTime: 0, // 사용자 개인 데이터 — 항상 최신값 조회 (전역 5분 캐시 재정의)
+    getNextPageParam: (lastPage, allPages) =>
+      lastPage.length === 10 ? allPages.length : undefined,
+    initialPageParam: 0,
   });
 };
 

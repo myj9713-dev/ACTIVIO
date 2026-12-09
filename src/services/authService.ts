@@ -1,22 +1,22 @@
-import { supabase } from '@/lib/supabase/client';
+import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 
 export async function registerGeneral({
   email,
   password,
   name,
   nickname,
-  belt,
+  sport,
 }: {
   email: string;
   password: string;
   name?: string;
   nickname: string;
-  belt: string;
+  sport: string;
 }) {
   const res = await fetch('/api/register', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, password, name, nickname, belt }),
+    body: JSON.stringify({ email, password, name, nickname, sport }),
   });
 
   if (!res.ok) {
@@ -30,7 +30,7 @@ export async function registerDojang({
   password,
   name,
   nickname,
-  belt,
+  sport,
   licenseNumber,
   ownerName,
   phone,
@@ -41,7 +41,7 @@ export async function registerDojang({
   password: string;
   name?: string;
   nickname: string;
-  belt: string;
+  sport: string;
   licenseNumber: string;
   ownerName: string;
   phone: string;
@@ -56,7 +56,7 @@ export async function registerDojang({
       password,
       name,
       nickname,
-      belt,
+      sport,
       licenseNumber,
       ownerName,
       phone,
@@ -75,13 +75,13 @@ export async function uploadBusinessFile(file: File): Promise<string> {
   const ext = file.name.split('.').pop();
   const fileName = `${Date.now()}.${ext}`;
 
-  const { error } = await supabase.storage
-    .from('business-files')
+  const { error } = await getSupabaseBrowserClient()
+    .storage.from('business-files')
     .upload(fileName, file);
   if (error) throw error;
 
-  const { data } = supabase.storage
-    .from('business-files')
+  const { data } = getSupabaseBrowserClient()
+    .storage.from('business-files')
     .getPublicUrl(fileName);
   return data.publicUrl;
 }
@@ -93,13 +93,14 @@ export async function loginUser({
   email: string;
   password: string;
 }) {
-  const { error, data } = await supabase.auth.signInWithPassword({
-    email,
-    password,
-  });
+  const { error, data } =
+    await getSupabaseBrowserClient().auth.signInWithPassword({
+      email,
+      password,
+    });
   if (error) throw error;
 
-  const { data: profile } = await supabase
+  const { data: profile } = await getSupabaseBrowserClient()
     .from('profiles')
     .select('nickname, role')
     .eq('id', data.user.id)

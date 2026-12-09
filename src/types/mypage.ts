@@ -1,7 +1,7 @@
 export interface ProfileUpdateForm {
   nickname: string;
   bio: string;
-  belt_level: string | null;
+  sports: string | null;
   avatar_url: string | null;
 }
 

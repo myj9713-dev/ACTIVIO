@@ -2,14 +2,12 @@ import type { AppRole } from './role';
 
 export type { AppRole };
 
-export type BeltLevel = 'White' | 'Blue' | 'Purple' | 'Brown' | 'Black';
-
 export interface Profile {
   id: string;
   nickname: string;
   avatar_url?: string;
   bio?: string;
-  belt_level: string | null;
+  sports: string | null;
   role: AppRole;
   phone_value?: string;
   email_value?: string;
@@ -21,4 +19,3 @@ export interface Profile {
   address?: string;
   business_file_url?: string;
 }
-

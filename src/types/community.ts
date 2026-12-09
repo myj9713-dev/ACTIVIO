@@ -16,7 +16,7 @@ export interface Post {
   updated_at?: string;
   nickname?: string;
   avatar_url?: string;
-  belt_level?: string;
+  sports?: string;
   role?: string;
 }
 
@@ -30,6 +30,6 @@ export interface Comment {
   deleted_at?: string | null;
   nickname?: string;
   avatar_url?: string;
-  belt_level?: string;
+  sports?: string;
   role?: string;
 }

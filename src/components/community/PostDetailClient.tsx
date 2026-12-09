@@ -19,6 +19,7 @@ import ConfirmModal from '@/components/common/ConfirmModal';
 import PostDetailCard, {
   PostDetailCardData,
 } from '@/components/community/PostDetailCard';
+import { ProfileActionMenu } from '@/components/chat/ProfileActionMenu';
 import {
   canManageContent,
   type ContentUserRole,
@@ -28,6 +29,8 @@ import { LimitedTextarea } from '../common/LimitedTextarea';
 import { Pencil, Trash2, Flag, Share2 } from 'lucide-react';
 import { buildPostUrl } from '@/lib/slug';
 import PostLikeButton from '@/components/community/PostLikeButton';
+import BookmarkButton from '@/components/community/BookmarkButton';
+import { getSportBySlug } from '@/constants/sports';
 
 interface Props {
   id: string;
@@ -60,6 +63,18 @@ export default function PostDetailClient({
 
   useEffect(() => {
     setComment('');
+  }, [id]);
+
+  useEffect(() => {
+    if (window.location.hash !== '#comment-input') return;
+    const timer = window.setTimeout(() => {
+      const el = document.getElementById(
+        'comment-input',
+      ) as HTMLTextAreaElement | null;
+      el?.focus();
+      el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 100);
+    return () => window.clearTimeout(timer);
   }, [id]);
 
   const canManagePost = canManageContent({
@@ -223,6 +238,7 @@ export default function PostDetailClient({
   };
 
   const postDetailCardData: PostDetailCardData = {
+    user_id: initialPost.user_id,
     nickname: initialPost.nickname ?? '알 수 없음',
     avatar_url: initialPost.avatar_url,
     category: initialPost.category,
@@ -241,7 +257,11 @@ export default function PostDetailClient({
         onClick={() => router.push('/community')}
         aria-label="커뮤니티 목록으로 이동"
         className="flex items-center gap-2 px-2.5 py-2 text-sm font-medium rounded-xl transition-colors duration-200 cursor-pointer"
-        style={{ background: 'var(--color-border-medium)', border: '1px solid var(--color-border-strong)', color: 'var(--color-text-high)' }}
+        style={{
+          background: 'var(--color-border-medium)',
+          border: '1px solid var(--color-border-strong)',
+          color: 'var(--color-text-high)',
+        }}
       >
         <svg
           width="16"
@@ -263,9 +283,11 @@ export default function PostDetailClient({
 
       <PostDetailCard
         post={postDetailCardData}
+        currentUserId={userId}
         likeAction={
           <PostLikeButton postId={id} userId={userId} variant="detail" />
         }
+        bookmarkAction={<BookmarkButton postId={id} userId={userId} />}
         headerActions={
           <>
             {canManagePost ? (
@@ -305,7 +327,10 @@ export default function PostDetailClient({
                 onClick={() => setReportModalOpen(true)}
                 className="p-1"
               >
-                <Flag size={20} className="text-white/40 hover:text-white/80 transition-colors light:text-black/40 light:hover:text-[#0f1117]" />
+                <Flag
+                  size={20}
+                  className="text-white/40 hover:text-white/80 transition-colors light:text-black/40 light:hover:text-[#0f1117]"
+                />
               </button>
             )}
             <button
@@ -315,15 +340,21 @@ export default function PostDetailClient({
               onClick={handleShare}
               className="p-1"
             >
-              <Share2 size={18} className="text-white/40 hover:text-white/80 transition-colors light:text-black/40 light:hover:text-[#0f1117]" />
+              <Share2
+                size={18}
+                className="text-white/40 hover:text-white/80 transition-colors light:text-black/40 light:hover:text-[#0f1117]"
+              />
             </button>
           </>
         }
       />
 
       <div
-        className="rounded-2xl overflow-hidden"
-        style={{ background: 'var(--color-bg-surface)', border: '1px solid var(--color-border)' }}
+        className="rounded-2xl"
+        style={{
+          background: 'var(--color-bg-surface)',
+          border: '1px solid var(--color-border)',
+        }}
       >
         <div
           className="px-5 pt-5 pb-3 flex items-center gap-2"
@@ -337,7 +368,12 @@ export default function PostDetailClient({
             height={16}
             className="opacity-40"
           />
-          <h2 className="text-sm font-semibold" style={{ color: 'var(--color-text-high)' }}>댓글</h2>
+          <h2
+            className="text-sm font-semibold"
+            style={{ color: 'var(--color-text-high)' }}
+          >
+            댓글
+          </h2>
         </div>
 
         <div className="px-5 py-4">
@@ -381,25 +417,51 @@ export default function PostDetailClient({
         <div className="px-5 pb-5 space-y-4">
           {comments.map((c, index) => (
             <div key={c.id}>
-              {index > 0 && <div className="mb-4" style={{ borderTop: '1px solid var(--color-border)' }} />}
+              {index > 0 && (
+                <div
+                  className="mb-4"
+                  style={{ borderTop: '1px solid var(--color-border)' }}
+                />
+              )}
               <div className="flex gap-3">
-                <div className="w-8 h-8 rounded-full shrink-0 overflow-hidden" style={{ background: 'var(--color-border-medium)' }}>
-                  <Image
-                    src={c.avatar_url || '/basic.svg'}
-                    alt={`${c.nickname} 프로필 이미지`}
-                    width={32}
-                    height={32}
-                    className="w-full h-full object-cover"
-                  />
-                </div>
+                <ProfileActionMenu
+                  targetUserId={c.user_id}
+                  nickname={c.nickname ?? '알 수 없음'}
+                  currentUserId={userId}
+                >
+                  <div
+                    className="w-8 h-8 rounded-full shrink-0 overflow-hidden"
+                    style={{ background: 'var(--color-border-medium)' }}
+                  >
+                    <Image
+                      src={c.avatar_url || '/basic.svg'}
+                      alt={`${c.nickname} 프로필 이미지`}
+                      width={32}
+                      height={32}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                </ProfileActionMenu>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-1.5 mb-1">
-                    <span className="text-sm font-semibold" style={{ color: 'var(--color-text-primary)' }}>
-                      {c.nickname}
-                    </span>
-                    {c.belt_level && (
-                      <span className="text-xs" style={{ color: 'var(--color-text-hint)' }}>
-                        {c.belt_level}
+                    <ProfileActionMenu
+                      targetUserId={c.user_id}
+                      nickname={c.nickname ?? '알 수 없음'}
+                      currentUserId={userId}
+                    >
+                      <span
+                        className="text-sm font-semibold hover:underline"
+                        style={{ color: 'var(--color-text-primary)' }}
+                      >
+                        {c.nickname}
+                      </span>
+                    </ProfileActionMenu>
+                    {c.sports && (
+                      <span
+                        className="text-xs"
+                        style={{ color: 'var(--color-text-hint)' }}
+                      >
+                        {getSportBySlug(c.sports)?.name ?? c.sports}
                       </span>
                     )}
                   </div>
@@ -442,12 +504,18 @@ export default function PostDetailClient({
                       </button>
                     </div>
                   ) : (
-                    <p className="text-sm leading-relaxed" style={{ color: 'var(--color-text-high)' }}>
+                    <p
+                      className="text-sm leading-relaxed"
+                      style={{ color: 'var(--color-text-high)' }}
+                    >
                       {c.content}
                     </p>
                   )}
                   <div className="flex items-center gap-3 mt-1.5">
-                    <span className="flex items-center gap-1 text-xs" style={{ color: 'var(--color-text-hint)' }}>
+                    <span
+                      className="flex items-center gap-1 text-xs"
+                      style={{ color: 'var(--color-text-hint)' }}
+                    >
                       <Image
                         src="/postTime.svg"
                         alt=""
@@ -469,8 +537,14 @@ export default function PostDetailClient({
                           aria-label={`${c.nickname}의 댓글 수정`}
                           className="text-xs transition-colors"
                           style={{ color: 'var(--color-text-hint)' }}
-                          onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.color = 'var(--color-text-secondary)')}
-                          onMouseLeave={(e) => ((e.currentTarget as HTMLElement).style.color = 'var(--color-text-hint)')}
+                          onMouseEnter={(e) =>
+                            ((e.currentTarget as HTMLElement).style.color =
+                              'var(--color-text-secondary)')
+                          }
+                          onMouseLeave={(e) =>
+                            ((e.currentTarget as HTMLElement).style.color =
+                              'var(--color-text-hint)')
+                          }
                         >
                           수정
                         </button>
@@ -490,7 +564,10 @@ export default function PostDetailClient({
             </div>
           ))}
           {comments.length === 0 && (
-            <p className="text-center text-sm py-4" style={{ color: 'var(--color-text-disabled)' }}>
+            <p
+              className="text-center text-sm py-4"
+              style={{ color: 'var(--color-text-disabled)' }}
+            >
               첫 번째 댓글을 남겨보세요!
             </p>
           )}
