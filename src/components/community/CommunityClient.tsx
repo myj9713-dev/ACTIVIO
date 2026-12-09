@@ -62,7 +62,7 @@ export default function CommunityClient({
       }, 100);
       return () => clearTimeout(timer);
     }
-  }, [filteredPosts]);
+  }, [filteredPosts, isScrollRestoredRef]);
 
   const observerRef = useInfiniteScroll(() => {
     if (hasNextPage && !isFetchingNextPage) fetchNextPage();
@@ -627,7 +627,7 @@ export default function CommunityClient({
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        fontSize: '17px',
+                        fontSize: iconSize,
                         flexShrink: 0,
                       }}
                     >
