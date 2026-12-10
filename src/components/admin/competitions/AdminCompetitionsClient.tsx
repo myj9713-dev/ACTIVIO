@@ -101,6 +101,7 @@ export default function AdminCompetitionsClient({
     filterParamName: 'status',
     defaultFilter: 'all',
     validFilters: ADMIN_COMPETITION_FILTERS.map((filter) => filter.value),
+    resetSearchOnMount: true,
   });
 
   const {

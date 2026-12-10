@@ -141,6 +141,7 @@ export default function AdminSupportTableClient({
     defaultFilter: 'dojang',
     validFilters: SUPPORT_SECTION_FILTERS.map((filter) => filter.value),
     resetSearchOnFilterChange: true,
+    resetSearchOnMount: true,
   });
 
   const isDojangSection = activeSection === 'dojang';

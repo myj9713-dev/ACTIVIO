@@ -172,6 +172,7 @@ export default function AdminUsersClient({
     filterParamName: 'status',
     defaultFilter: 'all',
     validFilters: ADMIN_USER_FILTERS.map((filter) => filter.value),
+    resetSearchOnMount: true,
   });
 
   const {

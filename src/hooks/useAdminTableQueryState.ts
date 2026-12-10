@@ -15,7 +15,6 @@ import {
   parsePositiveIntParam,
   updateSearchParams,
 } from '@/lib/urlSearchParams';
-import { useDebounce } from '@/hooks/useDebounce';
 
 type NavigationMode = 'push' | 'replace';
 
@@ -27,7 +26,6 @@ interface UseAdminTableQueryStateOptions<TFilter extends string> {
   defaultSearch?: string;
   resetSearchOnFilterChange?: boolean;
   resetSearchOnMount?: boolean;
-  searchDebounceMs?: number;
   navigationMode?: {
     page?: NavigationMode;
     filter?: NavigationMode;
@@ -47,18 +45,17 @@ export function useAdminTableQueryState<TFilter extends string>({
   defaultSearch = '',
   resetSearchOnFilterChange = false,
   resetSearchOnMount = false,
-  searchDebounceMs = 300,
   navigationMode,
 }: UseAdminTableQueryStateOptions<TFilter>) {
   const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
   const [isPending, startTransition] = useTransition();
+
   const pageParamState = useMemo(
     () => parsePositiveIntParam(searchParams.get('page'), defaultPage),
     [defaultPage, searchParams],
   );
-
   const currentPage = pageParamState.value;
 
   const appliedFilter = useMemo(
@@ -81,11 +78,16 @@ export function useAdminTableQueryState<TFilter extends string>({
   const [searchInput, setSearchInput] = useState(
     resetSearchOnMount ? '' : appliedSearchQuery,
   );
-  const hasInitializedRef = useRef(false);
+  const prevPathnameRef = useRef(pathname);
+  const didMountResetRef = useRef(false);
 
-  useEffect(() => {
-    setSearchInput(appliedSearchQuery);
-  }, [appliedSearchQuery]);
+  // 다른 페이지로 갔다가 돌아와 pathname이 달라졌을 때 입력창 초기화
+  if (prevPathnameRef.current !== pathname) {
+    prevPathnameRef.current = pathname;
+    if (searchInput !== '') {
+      setSearchInput('');
+    }
+  }
 
   useEffect(() => {
     if (!isPending) {
@@ -93,7 +95,6 @@ export function useAdminTableQueryState<TFilter extends string>({
     }
   }, [appliedFilter, isPending]);
 
-  const debouncedSearchInput = useDebounce(searchInput, searchDebounceMs);
   const currentQueryString = searchParams.toString();
   const currentUrl = currentQueryString
     ? `${pathname}?${currentQueryString}`
@@ -103,6 +104,7 @@ export function useAdminTableQueryState<TFilter extends string>({
     (
       updates: Record<string, string | null | undefined>,
       mode: NavigationMode = 'replace',
+      useTransitionWrap = true,
     ) => {
       const nextSearchParams = updateSearchParams(searchParams, updates);
       const nextQueryString = nextSearchParams.toString();
@@ -114,33 +116,51 @@ export function useAdminTableQueryState<TFilter extends string>({
         return;
       }
 
-      if (mode === 'push') {
-        startTransition(() => {
+      const run = () => {
+        if (mode === 'push') {
           router.push(nextUrl, { scroll: false });
-        });
-        return;
-      }
+        } else {
+          router.replace(nextUrl, { scroll: false });
+        }
+      };
 
-      startTransition(() => {
-        router.replace(nextUrl, { scroll: false });
-      });
+      if (useTransitionWrap) {
+        startTransition(run);
+      } else {
+        run();
+      }
     },
     [currentUrl, pathname, router, searchParams],
   );
 
+  // 마운트 시 1회만 실행: resetSearchOnMount가 true면 진입 시 잔여 ?search= 쿼리 제거 및 입력창 초기화
   useEffect(() => {
-    if (!resetSearchOnMount || hasInitializedRef.current) {
+    if (!resetSearchOnMount || didMountResetRef.current) {
       return;
     }
-    hasInitializedRef.current = true;
 
+    didMountResetRef.current = true;
     setSearchInput('');
 
     if (searchParams.get('search')) {
-      navigateWithSearchParams({ search: null }, 'replace');
-    }
-  }, [navigateWithSearchParams, resetSearchOnMount, searchParams]);
+      const nextSearchParams = updateSearchParams(searchParams, {
+        search: null,
+      });
+      const nextQueryString = nextSearchParams.toString();
+      const nextUrl = nextQueryString
+        ? `${pathname}?${nextQueryString}`
+        : pathname;
 
+      if (nextUrl !== currentUrl) {
+        startTransition(() => {
+          router.replace(nextUrl, { scroll: false });
+        });
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resetSearchOnMount]);
+
+  // 페이지 파라미터 정규화
   useEffect(() => {
     if (!pageParamState.shouldNormalize) {
       return;
@@ -151,35 +171,9 @@ export function useAdminTableQueryState<TFilter extends string>({
         page: pageParamState.normalizedValue,
       },
       'replace',
+      false,
     );
   }, [navigateWithSearchParams, pageParamState]);
-
-  useEffect(() => {
-    if (debouncedSearchInput !== searchInput) {
-      return;
-    }
-
-    const normalizedSearch =
-      debouncedSearchInput.trim() === '' ? null : debouncedSearchInput.trim();
-
-    if ((normalizedSearch ?? '') === appliedSearchQuery) {
-      return;
-    }
-
-    navigateWithSearchParams(
-      {
-        search: normalizedSearch,
-        page: null,
-      },
-      navigationMode?.search ?? 'replace',
-    );
-  }, [
-    appliedSearchQuery,
-    debouncedSearchInput,
-    navigateWithSearchParams,
-    navigationMode?.search,
-    searchInput,
-  ]);
 
   const setPage = useCallback(
     (page: number) => {
@@ -190,6 +184,7 @@ export function useAdminTableQueryState<TFilter extends string>({
           page: nextPage <= 1 ? null : String(nextPage),
         },
         navigationMode?.page ?? 'push',
+        true,
       );
     },
     [navigateWithSearchParams, navigationMode?.page],
@@ -212,6 +207,7 @@ export function useAdminTableQueryState<TFilter extends string>({
           ...(resetSearchOnFilterChange ? { search: nextSearch } : {}),
         },
         navigationMode?.filter ?? 'push',
+        true,
       );
 
       if (resetSearchOnFilterChange) {
@@ -233,15 +229,16 @@ export function useAdminTableQueryState<TFilter extends string>({
       return;
     }
 
-    const normalizedSearch =
-      searchInput.trim() === '' ? null : searchInput.trim();
+    const trimmed = searchInput.trim();
+    const nextSearch = trimmed === '' ? null : trimmed;
 
     navigateWithSearchParams(
       {
-        search: normalizedSearch,
+        search: nextSearch,
         page: null,
       },
       navigationMode?.search ?? 'replace',
+      true,
     );
   }, [
     isPending,

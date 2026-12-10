@@ -90,6 +90,7 @@ export default function AdminPostTableClient({
     filterParamName: 'category',
     defaultFilter: 'all',
     validFilters: ADMIN_POST_FILTERS.map((filter) => filter.value),
+    resetSearchOnMount: true,
   });
 
   const {
