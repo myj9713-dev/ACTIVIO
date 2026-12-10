@@ -17,6 +17,8 @@ interface KakaoPlace {
   distance?: string;
 }
 
+const SPORT_KEYWORDS = ['유도', '주짓수', '복싱', 'MMA', '레슬링', '태권도'];
+
 function parseTags(categoryName: string, placeName: string): string[] {
   const tags: string[] = [];
   const lower = (categoryName + ' ' + placeName).toLowerCase();
@@ -136,8 +138,6 @@ export default function DojangClient() {
     [clearMarkers, buildInfoWindowHTML],
   );
 
-  const SPORT_KEYWORDS = ['유도', '주짓수', '복싱', 'MMA', '레슬링', '태권도'];
-
   const fetchKakaoKeywords = useCallback(
     async (keywords: string[], extraParams = '') => {
       const headers = {
@@ -220,10 +220,11 @@ export default function DojangClient() {
     );
     setMapLoaded(true);
 
-    // 기본 목록 먼저 표시
-    fetchDefaultDojangs();
+    if (!navigator.geolocation) {
+      fetchDefaultDojangs();
+      return;
+    }
 
-    // 위치 권한이 있으면 내 위치 기반으로 업데이트
     setIsLocating(true);
     navigator.geolocation.getCurrentPosition(
       ({ coords: { latitude, longitude } }) => {
@@ -235,11 +236,14 @@ export default function DojangClient() {
       () => {
         setLocationDenied(true);
         setIsLocating(false);
+        fetchDefaultDojangs();
       },
+      { enableHighAccuracy: false, timeout: 3000, maximumAge: 60000 },
     );
   }, [fetchDefaultDojangs, fetchByLocation]);
 
   const handleUseMyLocation = () => {
+    if (!navigator.geolocation) return;
     setIsLocating(true);
     setLocationDenied(false);
     navigator.geolocation.getCurrentPosition(
@@ -253,6 +257,7 @@ export default function DojangClient() {
         setLocationDenied(true);
         setIsLocating(false);
       },
+      { enableHighAccuracy: false, timeout: 5000, maximumAge: 10000 },
     );
   };
 
@@ -292,7 +297,7 @@ export default function DojangClient() {
     <>
       <Script
         src={`https://openapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=${process.env.NEXT_PUBLIC_NAVER_MAP_CLIENT_ID}`}
-        strategy="lazyOnload"
+        strategy="afterInteractive"
         onLoad={initMap}
       />
 
