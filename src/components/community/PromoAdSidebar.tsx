@@ -18,7 +18,10 @@ export default function PromoAdSidebar() {
   const hasMultiplePages = posts.length > PAGE_SIZE;
 
   // 항상 5칸 고정 — 빈 슬롯은 placeholder
-  const slots = Array.from({ length: PAGE_SIZE }, (_, i) => currentPosts[i] ?? null);
+  const slots = Array.from(
+    { length: PAGE_SIZE },
+    (_, i) => currentPosts[i] ?? null,
+  );
 
   useEffect(() => {
     if (!hasMultiplePages) return;
@@ -32,111 +35,84 @@ export default function PromoAdSidebar() {
     <>
       {/* 헤더 */}
       <div
+        className="px-3.5 py-2.5 text-[10px] font-bold tracking-[0.1em] uppercase"
         style={{
-          padding: '10px 14px',
-          borderBottom: '1px solid var(--color-border-medium)',
-          fontSize: '10px',
-          fontWeight: 700,
-          letterSpacing: '0.1em',
+          borderBottomWidth: '1px',
+          borderBottomStyle: 'solid',
+          borderBottomColor: 'var(--color-border-medium)',
           color: 'var(--color-text-tertiary)',
-          textTransform: 'uppercase',
         }}
       >
         홍보
       </div>
 
       {/* 카드 영역 — 5칸 고정 높이 */}
-      <div style={{ height: `${ITEM_HEIGHT * PAGE_SIZE}px`, display: 'flex', flexDirection: 'column' }}>
+      <div
+        className="flex flex-col"
+        style={{ height: `${ITEM_HEIGHT * PAGE_SIZE}px` }}
+      >
         {posts.length === 0 ? (
-          <div
-            style={{
-              flex: 1,
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '10px',
-            }}
-          >
-            <div style={{ fontSize: '32px', opacity: 0.2 }}>📢</div>
-            <p style={{ fontSize: '11px', textAlign: 'center', padding: '0 16px', lineHeight: 1.6, color: 'var(--color-text-disabled)' }}>
-              이 곳에 광고를<br />게재해보세요
+          <div className="flex-1 flex flex-col items-center justify-center gap-2.5">
+            <div className="text-[32px] opacity-20">📢</div>
+            <p
+              className="text-[11px] text-center px-4 leading-[1.6]"
+              style={{ color: 'var(--color-text-disabled)' }}
+            >
+              이 곳에 광고를
+              <br />
+              게재해보세요
             </p>
           </div>
         ) : (
           slots.map((post, idx) => (
             <div
               key={idx}
+              className="shrink-0 overflow-hidden"
               style={{
                 height: `${ITEM_HEIGHT}px`,
-                flexShrink: 0,
-                borderBottom: idx < PAGE_SIZE - 1 ? '1px solid var(--color-bg-tint)' : 'none',
-                overflow: 'hidden',
+                borderBottomWidth: idx < PAGE_SIZE - 1 ? '1px' : '0px',
+                borderBottomStyle: 'solid',
+                borderBottomColor:
+                  idx < PAGE_SIZE - 1 ? 'var(--color-bg-tint)' : 'transparent',
               }}
             >
               {post ? (
                 <Link
                   href={buildPostUrl(post.title, post.id)}
-                  style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'center',
-                    height: '100%',
-                    padding: '0 14px',
-                    textDecoration: 'none',
-                    transition: 'background 0.12s',
-                  }}
+                  className="flex flex-col justify-center h-full px-3.5 no-underline transition-colors duration-150"
                   onMouseEnter={(e) => {
-                    (e.currentTarget as HTMLElement).style.background = 'var(--color-bg-tint)';
+                    (e.currentTarget as HTMLElement).style.background =
+                      'var(--color-bg-tint)';
                   }}
                   onMouseLeave={(e) => {
-                    (e.currentTarget as HTMLElement).style.background = 'transparent';
+                    (e.currentTarget as HTMLElement).style.background =
+                      'transparent';
                   }}
                 >
                   {post.nickname && (
                     <p
-                      style={{
-                        fontSize: '10px',
-                        color: 'var(--color-text-secondary)',
-                        marginBottom: '2px',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap',
-                      }}
+                      className="text-[10px] mb-0.5 truncate"
+                      style={{ color: 'var(--color-text-secondary)' }}
                     >
                       {post.nickname}
                     </p>
                   )}
                   <p
-                    style={{
-                      fontSize: '12.5px',
-                      fontWeight: 600,
-                      color: 'var(--color-text-primary)',
-                      lineHeight: 1.35,
-                      display: '-webkit-box',
-                      WebkitLineClamp: 2,
-                      WebkitBoxOrient: 'vertical',
-                      overflow: 'hidden',
-                      marginBottom: '2px',
-                    }}
+                    className="text-[12.5px] font-semibold leading-[1.35] line-clamp-2 mb-0.5"
+                    style={{ color: 'var(--color-text-primary)' }}
                   >
                     {post.title}
                   </p>
                   <p
-                    style={{
-                      fontSize: '10.5px',
-                      color: 'var(--color-text-secondary)',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                      whiteSpace: 'nowrap',
-                    }}
+                    className="text-[10.5px] truncate"
+                    style={{ color: 'var(--color-text-secondary)' }}
                   >
                     {post.content.slice(0, 40)}
                   </p>
                 </Link>
               ) : (
                 // 빈 슬롯 — 높이만 차지
-                <div style={{ height: '100%' }} />
+                <div className="h-full" />
               )}
             </div>
           ))
@@ -145,44 +121,38 @@ export default function PromoAdSidebar() {
 
       {/* 도트 인디케이터 — 항상 고정 높이 유지 */}
       <div
+        className="flex items-center justify-center gap-[5px]"
         style={{
           height: `${DOTS_HEIGHT}px`,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: '5px',
-          borderTop: '1px solid var(--color-bg-tint)',
+          borderTopWidth: '1px',
+          borderTopStyle: 'solid',
+          borderTopColor: 'var(--color-bg-tint)',
         }}
       >
         {hasMultiplePages &&
-          Array.from({ length: totalPages }).map((_, i) => (
-            <button
-              key={i}
-              type="button"
-              onClick={() => setPage(i)}
-              aria-label={`${i + 1}페이지`}
-              style={{
-                padding: '8px 5px',
-                background: 'none',
-                border: 'none',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <span
-                style={{
-                  display: 'block',
-                  width: i === page ? '16px' : '6px',
-                  height: '6px',
-                  borderRadius: '3px',
-                  background: i === page ? '#2563eb' : 'var(--color-text-disabled)',
-                  transition: 'all 0.3s',
-                }}
-              />
-            </button>
-          ))}
+          Array.from({ length: totalPages }).map((_, i) => {
+            const isActive = i === page;
+            return (
+              <button
+                key={i}
+                type="button"
+                onClick={() => setPage(i)}
+                aria-label={`${i + 1}페이지`}
+                className="px-[5px] py-2 bg-transparent border-none cursor-pointer flex items-center justify-center"
+              >
+                <span
+                  className={`block h-1.5 rounded-[3px] transition-all duration-300 ${
+                    isActive ? 'w-4' : 'w-1.5'
+                  }`}
+                  style={{
+                    background: isActive
+                      ? '#2563eb'
+                      : 'var(--color-text-disabled)',
+                  }}
+                />
+              </button>
+            );
+          })}
       </div>
     </>
   );

@@ -71,7 +71,9 @@ export default function CompetitionDetailClient({
         className="w-fit flex items-center gap-2 px-2.5 py-2 text-sm font-medium rounded-xl transition-colors duration-200 cursor-pointer"
         style={{
           background: 'var(--color-border-medium)',
-          border: '1px solid var(--color-border-strong)',
+          borderWidth: '1px',
+          borderStyle: 'solid',
+          borderColor: 'var(--color-border-strong)',
           color: 'var(--color-text-high)',
         }}
       >

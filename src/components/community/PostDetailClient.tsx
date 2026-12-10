@@ -284,7 +284,9 @@ export default function PostDetailClient({
         className="flex items-center gap-2 px-2.5 py-2 text-sm font-medium rounded-xl transition-colors duration-200 cursor-pointer"
         style={{
           background: 'var(--color-border-medium)',
-          border: '1px solid var(--color-border-strong)',
+          borderWidth: '1px',
+          borderStyle: 'solid',
+          borderColor: 'var(--color-border-strong)',
           color: 'var(--color-text-high)',
         }}
       >
@@ -378,12 +380,18 @@ export default function PostDetailClient({
         className="rounded-2xl"
         style={{
           background: 'var(--color-bg-surface)',
-          border: '1px solid var(--color-border)',
+          borderWidth: '1px',
+          borderStyle: 'solid',
+          borderColor: 'var(--color-border)',
         }}
       >
         <div
           className="px-5 pt-5 pb-3 flex items-center gap-2"
-          style={{ borderBottom: '1px solid var(--color-border)' }}
+          style={{
+            borderBottomWidth: '1px',
+            borderBottomStyle: 'solid',
+            borderBottomColor: 'var(--color-border)',
+          }}
         >
           <Image
             src="/postComment.svg"
@@ -445,7 +453,11 @@ export default function PostDetailClient({
               {index > 0 && (
                 <div
                   className="mb-4"
-                  style={{ borderTop: '1px solid var(--color-border)' }}
+                  style={{
+                    borderTopWidth: '1px',
+                    borderTopStyle: 'solid',
+                    borderTopColor: 'var(--color-border)',
+                  }}
                 />
               )}
               <div className="flex gap-3">

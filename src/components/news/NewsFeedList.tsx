@@ -130,11 +130,7 @@ export function NewsFeedList({ items, isError = false }: NewsFeedListProps) {
           src="/images/bjj-2.webp"
           alt=""
           aria-hidden="true"
-          style={{
-            objectFit: 'cover',
-            opacity: 0.38,
-            filter: 'grayscale(10%)',
-          }}
+          className="object-cover opacity-[0.38] [filter:grayscale(10%)]"
           priority
           sizes="100vw"
         />
@@ -146,18 +142,8 @@ export function NewsFeedList({ items, isError = false }: NewsFeedListProps) {
           }}
         />
         <div
-          style={{
-            position: 'absolute',
-            bottom: '-10px',
-            right: '-8px',
-            fontSize: '100px',
-            fontWeight: 800,
-            lineHeight: 1,
-            color: 'rgba(255,255,255,0.055)',
-            letterSpacing: '-0.03em',
-            userSelect: 'none',
-            pointerEvents: 'none',
-          }}
+          className="hidden sm:block absolute -bottom-2.5 -right-2 text-[100px] font-extrabold leading-none tracking-[-0.03em] select-none pointer-events-none"
+          style={{ color: 'rgba(255,255,255,0.055)' }}
           aria-hidden="true"
         >
           NEWS
@@ -165,14 +151,8 @@ export function NewsFeedList({ items, isError = false }: NewsFeedListProps) {
 
         <div className="relative z-10 px-6 pb-6 md:px-12 md:pb-8">
           <p
-            style={{
-              fontSize: '10.5px',
-              fontWeight: 600,
-              letterSpacing: '0.18em',
-              textTransform: 'uppercase',
-              color: 'var(--color-text-secondary)',
-              marginBottom: '10px',
-            }}
+            className="text-[10.5px] font-semibold tracking-[0.18em] uppercase mb-2.5"
+            style={{ color: 'var(--color-text-secondary)' }}
           >
             NEWS FEED
           </p>
@@ -180,11 +160,8 @@ export function NewsFeedList({ items, isError = false }: NewsFeedListProps) {
             뉴스
           </h1>
           <p
-            style={{
-              fontSize: '13px',
-              color: 'var(--color-text-secondary)',
-              marginTop: '10px',
-            }}
+            className="text-[13px] mt-2.5"
+            style={{ color: 'var(--color-text-secondary)' }}
           >
             유도, 주짓수, 레슬링, 복싱, 태권도, MMA 소식을 원문 링크로
             확인하세요.
@@ -196,15 +173,12 @@ export function NewsFeedList({ items, isError = false }: NewsFeedListProps) {
       <div className="max-w-[1200px] mx-auto px-4 py-6 flex gap-5 items-start">
         {/* Left sidebar: Promo Ad */}
         <aside
-          className="hidden lg:flex flex-col shrink-0"
+          className="hidden lg:flex flex-col shrink-0 w-[220px] sticky top-20 rounded-xl overflow-hidden"
           style={{
-            width: '220px',
-            position: 'sticky',
-            top: '80px',
             background: 'var(--color-bg-surface)',
-            border: '1px solid var(--color-border-medium)',
-            borderRadius: '12px',
-            overflow: 'hidden',
+            borderWidth: '1px',
+            borderStyle: 'solid',
+            borderColor: 'var(--color-border-medium)',
           }}
         >
           <PromoAdSidebar />
@@ -213,15 +187,8 @@ export function NewsFeedList({ items, isError = false }: NewsFeedListProps) {
         {/* Center: Search + News list */}
         <section className="flex-1 min-w-0">
           <div
-            className="flex items-center gap-3 mb-4"
-            style={{
-              position: 'sticky',
-              top: '64px',
-              zIndex: 10,
-              background: 'var(--color-bg-page)',
-              padding: '10px 0',
-              marginTop: '-10px',
-            }}
+            className="flex items-center gap-3 mb-4 sticky top-16 z-10 py-2.5 -mt-2.5"
+            style={{ background: 'var(--color-bg-page)' }}
           >
             {/* Mobile sidebar trigger */}
             <button
@@ -233,7 +200,9 @@ export function NewsFeedList({ items, isError = false }: NewsFeedListProps) {
               aria-label="종목 필터 메뉴 열기"
               style={{
                 background: 'var(--color-bg-tint)',
-                border: '1px solid var(--color-border-medium)',
+                borderWidth: '1px',
+                borderStyle: 'solid',
+                borderColor: 'var(--color-border-medium)',
                 color: 'var(--color-text-primary)',
               }}
             >
@@ -241,17 +210,17 @@ export function NewsFeedList({ items, isError = false }: NewsFeedListProps) {
             </button>
 
             <div
-              className="flex items-center gap-2 flex-1 h-10"
+              className="flex items-center gap-2 flex-1 h-10 rounded-full px-4"
               style={{
                 background: 'var(--color-bg-tint)',
-                border: '1px solid var(--color-border-medium)',
-                borderRadius: '999px',
-                padding: '0 16px',
+                borderWidth: '1px',
+                borderStyle: 'solid',
+                borderColor: 'var(--color-border-medium)',
               }}
             >
               <Search
                 size={14}
-                style={{ opacity: 0.4, flexShrink: 0 }}
+                className="opacity-40 shrink-0"
                 aria-hidden="true"
               />
               <input
@@ -260,8 +229,7 @@ export function NewsFeedList({ items, isError = false }: NewsFeedListProps) {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="뉴스 제목 또는 언론사 검색..."
                 aria-label="뉴스 제목 또는 언론사 검색"
-                className="flex-1 bg-transparent border-none outline-none text-text-primary min-w-0"
-                style={{ fontSize: '13.5px' }}
+                className="flex-1 bg-transparent border-none outline-none text-text-primary min-w-0 text-[13.5px]"
               />
             </div>
           </div>
@@ -270,42 +238,32 @@ export function NewsFeedList({ items, isError = false }: NewsFeedListProps) {
 
           {isError ? (
             <div
-              className="flex flex-col items-center justify-center py-24 px-4 text-center"
+              className="flex flex-col items-center justify-center py-24 px-4 text-center rounded-xl text-[14px]"
               aria-live="polite"
               style={{
                 background: 'var(--color-bg-surface)',
-                border: '1px solid var(--color-border-medium)',
-                borderRadius: '12px',
+                borderWidth: '1px',
+                borderStyle: 'solid',
+                borderColor: 'var(--color-border-medium)',
                 color: 'var(--color-text-secondary)',
-                fontSize: '14px',
               }}
             >
               뉴스 목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.
             </div>
           ) : filteredItems.length > 0 ? (
-            <ul
-              style={{
-                listStyle: 'none',
-                padding: 0,
-                margin: 0,
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '10px',
-              }}
-            >
+            <ul className="list-none p-0 m-0 flex flex-col gap-2.5">
               {filteredItems.map((item) => (
                 <li key={item.id}>
                   <a
                     href={item.originalUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="block transition-colors"
+                    className="block rounded-xl px-5 py-4 no-underline transition-colors duration-150"
                     style={{
                       background: 'var(--color-bg-surface)',
-                      border: '1px solid var(--color-border-medium)',
-                      borderRadius: '12px',
-                      padding: '16px 20px',
-                      textDecoration: 'none',
+                      borderWidth: '1px',
+                      borderStyle: 'solid',
+                      borderColor: 'var(--color-border-medium)',
                     }}
                     onMouseEnter={(e) => {
                       (e.currentTarget as HTMLElement).style.background =
@@ -317,59 +275,45 @@ export function NewsFeedList({ items, isError = false }: NewsFeedListProps) {
                     }}
                   >
                     <div
-                      className="flex items-center justify-between gap-2 mb-2"
-                      style={{
-                        fontSize: '11.5px',
-                        color: 'var(--color-text-hint)',
-                      }}
+                      className="flex items-center justify-between gap-2 mb-2 text-[11.5px]"
+                      style={{ color: 'var(--color-text-hint)' }}
                     >
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
                         <span
+                          className="text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0"
                           style={{
-                            fontSize: '11px',
-                            fontWeight: 700,
                             color: '#60a5fa',
                             background: 'rgba(37,99,235,0.16)',
-                            border: '1px solid rgba(37,99,235,0.3)',
-                            padding: '2px 8px',
-                            borderRadius: '999px',
+                            borderWidth: '1px',
+                            borderStyle: 'solid',
+                            borderColor: 'rgba(37,99,235,0.3)',
                           }}
                         >
                           {item.category}
                         </span>
                         <span
-                          style={{
-                            color: 'var(--color-text-tertiary)',
-                            fontWeight: 500,
-                          }}
+                          className="truncate font-medium"
+                          style={{ color: 'var(--color-text-tertiary)' }}
                         >
                           {item.source}
                         </span>
                       </div>
-                      <time dateTime={item.publishedAt}>
+                      <time dateTime={item.publishedAt} className="shrink-0">
                         {formatDate(item.publishedAt)}
                       </time>
                     </div>
 
                     <div className="flex items-start justify-between gap-4">
                       <h2
-                        style={{
-                          fontSize: '15px',
-                          fontWeight: 700,
-                          color: 'var(--color-text-primary)',
-                          lineHeight: 1.45,
-                        }}
+                        className="text-[15px] font-bold leading-[1.45]"
+                        style={{ color: 'var(--color-text-primary)' }}
                       >
                         {item.title}
                       </h2>
                       <span
                         aria-hidden="true"
-                        style={{
-                          fontSize: '13px',
-                          color: 'var(--color-text-disabled)',
-                          flexShrink: 0,
-                          marginTop: '2px',
-                        }}
+                        className="text-[13px] shrink-0 mt-0.5"
+                        style={{ color: 'var(--color-text-disabled)' }}
                       >
                         ↗
                       </span>
@@ -380,15 +324,15 @@ export function NewsFeedList({ items, isError = false }: NewsFeedListProps) {
             </ul>
           ) : (
             <div
-              className="flex flex-col items-center justify-center py-28"
+              className="flex flex-col items-center justify-center py-28 rounded-xl text-[15px]"
               aria-live="polite"
               aria-atomic="true"
               style={{
                 background: 'var(--color-bg-surface)',
-                border: '1px solid var(--color-border-medium)',
-                borderRadius: '12px',
+                borderWidth: '1px',
+                borderStyle: 'solid',
+                borderColor: 'var(--color-border-medium)',
                 color: 'var(--color-text-secondary)',
-                fontSize: '15px',
               }}
             >
               조건에 맞는 뉴스가 없습니다.
@@ -398,86 +342,63 @@ export function NewsFeedList({ items, isError = false }: NewsFeedListProps) {
 
         {/* Right sidebar: 커뮤니티 우측 필터 스타일 ('공지' -> '전체') */}
         <aside
-          className="hidden lg:flex flex-col shrink-0"
+          className="hidden lg:flex flex-col shrink-0 w-[260px] sticky top-20 rounded-xl overflow-hidden"
           style={{
-            width: '260px',
-            position: 'sticky',
-            top: '80px',
             background: 'var(--color-bg-surface)',
-            border: '1px solid var(--color-border-medium)',
-            borderRadius: '12px',
-            overflow: 'hidden',
+            borderWidth: '1px',
+            borderStyle: 'solid',
+            borderColor: 'var(--color-border-medium)',
           }}
         >
           <div
+            className="px-4 py-3 text-[11px] font-bold tracking-[0.08em] uppercase"
             style={{
-              padding: '12px 16px',
-              borderBottom: '1px solid var(--color-border)',
-              fontSize: '11px',
-              fontWeight: 700,
-              letterSpacing: '0.08em',
+              borderBottomWidth: '1px',
+              borderBottomStyle: 'solid',
+              borderBottomColor: 'var(--color-border)',
               color: 'var(--color-text-secondary)',
-              textTransform: 'uppercase',
             }}
           >
             종목 필터
           </div>
 
-          <div style={{ padding: '6px 0' }}>
+          <div className="py-1.5">
             <button
               type="button"
               onClick={() => handleSelectCategory('전체')}
-              className="w-full flex items-center gap-3 cursor-pointer text-left"
+              className="w-full flex items-center gap-3 px-4 py-2.5 cursor-pointer text-left border-none transition-colors duration-150"
               style={{
-                padding: '10px 16px',
                 background:
                   selectedCategory === '전체'
                     ? 'var(--color-btn-basic)'
                     : 'transparent',
-                border: 'none',
-                borderLeft:
-                  selectedCategory === '전체'
-                    ? '3px solid #2563eb'
-                    : '3px solid transparent',
-                fontFamily: 'inherit',
-                transition: 'background 0.15s',
+                borderLeftWidth: '3px',
+                borderLeftStyle: 'solid',
+                borderLeftColor:
+                  selectedCategory === '전체' ? '#2563eb' : 'transparent',
               }}
             >
               <div
+                className="w-[34px] h-[34px] rounded-full flex items-center justify-center text-[16px] shrink-0"
                 style={{
-                  width: '34px',
-                  height: '34px',
-                  borderRadius: '50%',
                   background: 'rgba(37,99,235,0.15)',
-                  border: '1.5px solid rgba(37,99,235,0.4)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: '16px',
-                  flexShrink: 0,
+                  borderWidth: '1.5px',
+                  borderStyle: 'solid',
+                  borderColor: 'rgba(37,99,235,0.4)',
                 }}
               >
                 📰
               </div>
               <span
-                style={{
-                  fontSize: '13px',
-                  fontWeight: 700,
-                  color: 'var(--color-text-primary)',
-                }}
+                className="text-[13px] font-bold"
+                style={{ color: 'var(--color-text-primary)' }}
               >
                 전체
               </span>
               {selectedCategory === '전체' && (
                 <div
-                  style={{
-                    width: '7px',
-                    height: '7px',
-                    borderRadius: '50%',
-                    background: '#2563eb',
-                    marginLeft: 'auto',
-                    flexShrink: 0,
-                  }}
+                  className="w-[7px] h-[7px] rounded-full ml-auto shrink-0"
+                  style={{ background: '#2563eb' }}
                 />
               )}
             </button>
@@ -494,41 +415,37 @@ export function NewsFeedList({ items, isError = false }: NewsFeedListProps) {
                   }
                   onMouseEnter={() => setHoveredCategory(category)}
                   onMouseLeave={() => setHoveredCategory(null)}
-                  className="w-full flex items-center gap-3 cursor-pointer text-left"
+                  className="w-full flex items-center gap-3 px-4 py-2.5 cursor-pointer text-left border-none transition-colors duration-150"
                   style={{
-                    padding: '10px 16px',
                     background: isSelected
                       ? 'var(--color-btn-basic)'
                       : isHovered
                         ? 'var(--color-bg-tint)'
                         : 'transparent',
-                    border: 'none',
-                    borderLeft: isSelected
-                      ? '3px solid #2563eb'
-                      : `3px solid ${isHovered ? color : 'transparent'}`,
-                    fontFamily: 'inherit',
-                    transition: 'background 0.15s',
+                    borderLeftWidth: '3px',
+                    borderLeftStyle: 'solid',
+                    borderLeftColor: isSelected
+                      ? '#2563eb'
+                      : isHovered
+                        ? color
+                        : 'transparent',
                   }}
                 >
                   <div
+                    className="w-[34px] h-[34px] rounded-full flex items-center justify-center shrink-0"
                     style={{
-                      width: '34px',
-                      height: '34px',
-                      borderRadius: '50%',
                       background: color + '33',
-                      border: `1.5px solid ${color}66`,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
+                      borderWidth: '1.5px',
+                      borderStyle: 'solid',
+                      borderColor: `${color}66`,
                       fontSize: iconSize,
-                      flexShrink: 0,
                     }}
                   >
                     {icon}
                   </div>
                   <span
+                    className="text-[13px]"
                     style={{
-                      fontSize: '13px',
                       fontWeight: isSelected ? 700 : 600,
                       color: 'var(--color-text-high)',
                     }}
@@ -537,14 +454,8 @@ export function NewsFeedList({ items, isError = false }: NewsFeedListProps) {
                   </span>
                   {isSelected && (
                     <div
-                      style={{
-                        width: '7px',
-                        height: '7px',
-                        borderRadius: '50%',
-                        background: '#2563eb',
-                        marginLeft: 'auto',
-                        flexShrink: 0,
-                      }}
+                      className="w-[7px] h-[7px] rounded-full ml-auto shrink-0"
+                      style={{ background: '#2563eb' }}
                     />
                   )}
                 </button>
@@ -554,7 +465,7 @@ export function NewsFeedList({ items, isError = false }: NewsFeedListProps) {
         </aside>
       </div>
 
-      <div style={{ paddingBottom: '64px' }} />
+      <div className="pb-16" />
 
       {/* ── Mobile drawer (lg 미만에서만 렌더) ── */}
       {drawerOpen && (
@@ -566,36 +477,26 @@ export function NewsFeedList({ items, isError = false }: NewsFeedListProps) {
           className="lg:hidden fixed inset-0 z-50 flex"
         >
           <div
+            className="w-[300px] h-full overflow-y-auto flex flex-col shrink-0"
             style={{
-              width: '300px',
-              height: '100%',
-              overflowY: 'auto',
               background: 'var(--color-bg-surface)',
-              borderRight: '1px solid var(--color-border-medium)',
-              display: 'flex',
-              flexDirection: 'column',
-              flexShrink: 0,
+              borderRightWidth: '1px',
+              borderRightStyle: 'solid',
+              borderRightColor: 'var(--color-border-medium)',
             }}
           >
             <div
+              className="px-4 py-3.5 flex items-center justify-between sticky top-0 z-[1]"
               style={{
-                padding: '14px 16px',
-                borderBottom: '1px solid var(--color-border-medium)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                position: 'sticky',
-                top: 0,
-                zIndex: 1,
+                borderBottomWidth: '1px',
+                borderBottomStyle: 'solid',
+                borderBottomColor: 'var(--color-border-medium)',
                 background: 'var(--color-bg-surface)',
               }}
             >
               <span
-                style={{
-                  fontSize: '13.5px',
-                  fontWeight: 700,
-                  color: 'var(--color-text-primary)',
-                }}
+                className="text-[13.5px] font-bold"
+                style={{ color: 'var(--color-text-primary)' }}
               >
                 뉴스 메뉴
               </span>
@@ -603,15 +504,8 @@ export function NewsFeedList({ items, isError = false }: NewsFeedListProps) {
                 type="button"
                 onClick={closeDrawer}
                 aria-label="메뉴 닫기"
-                style={{
-                  padding: '6px',
-                  background: 'none',
-                  border: 'none',
-                  cursor: 'pointer',
-                  color: 'var(--color-text-tertiary)',
-                  display: 'flex',
-                  alignItems: 'center',
-                }}
+                className="p-1.5 bg-transparent border-none cursor-pointer flex items-center"
+                style={{ color: 'var(--color-text-tertiary)' }}
               >
                 <X size={18} aria-hidden="true" />
               </button>
@@ -619,73 +513,54 @@ export function NewsFeedList({ items, isError = false }: NewsFeedListProps) {
 
             <div>
               <div
+                className="px-4 py-3 text-[11px] font-bold tracking-[0.08em] uppercase"
                 style={{
-                  padding: '12px 16px',
-                  borderBottom: '1px solid var(--color-border)',
-                  fontSize: '11px',
-                  fontWeight: 700,
-                  letterSpacing: '0.08em',
+                  borderBottomWidth: '1px',
+                  borderBottomStyle: 'solid',
+                  borderBottomColor: 'var(--color-border)',
                   color: 'var(--color-text-secondary)',
-                  textTransform: 'uppercase',
                 }}
               >
                 종목 필터
               </div>
 
-              <div style={{ padding: '6px 0' }}>
+              <div className="py-1.5">
                 <button
                   type="button"
                   onClick={() => handleSelectCategory('전체')}
-                  className="w-full flex items-center gap-3 cursor-pointer text-left"
+                  className="w-full flex items-center gap-3 px-4 py-2.5 cursor-pointer text-left border-none"
                   style={{
-                    padding: '10px 16px',
                     background:
                       selectedCategory === '전체'
                         ? 'var(--color-btn-basic)'
                         : 'transparent',
-                    border: 'none',
-                    borderLeft:
-                      selectedCategory === '전체'
-                        ? '3px solid #2563eb'
-                        : '3px solid transparent',
-                    fontFamily: 'inherit',
+                    borderLeftWidth: '3px',
+                    borderLeftStyle: 'solid',
+                    borderLeftColor:
+                      selectedCategory === '전체' ? '#2563eb' : 'transparent',
                   }}
                 >
                   <div
+                    className="w-[34px] h-[34px] rounded-full flex items-center justify-center text-[16px] shrink-0"
                     style={{
-                      width: '34px',
-                      height: '34px',
-                      borderRadius: '50%',
                       background: 'rgba(37,99,235,0.15)',
-                      border: '1.5px solid rgba(37,99,235,0.4)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      fontSize: '16px',
-                      flexShrink: 0,
+                      borderWidth: '1.5px',
+                      borderStyle: 'solid',
+                      borderColor: 'rgba(37,99,235,0.4)',
                     }}
                   >
                     📰
                   </div>
                   <span
-                    style={{
-                      fontSize: '13px',
-                      fontWeight: 700,
-                      color: 'var(--color-text-primary)',
-                    }}
+                    className="text-[13px] font-bold"
+                    style={{ color: 'var(--color-text-primary)' }}
                   >
                     전체
                   </span>
                   {selectedCategory === '전체' && (
                     <div
-                      style={{
-                        width: '7px',
-                        height: '7px',
-                        borderRadius: '50%',
-                        background: '#2563eb',
-                        marginLeft: 'auto',
-                        flexShrink: 0,
-                      }}
+                      className="w-[7px] h-[7px] rounded-full ml-auto shrink-0"
+                      style={{ background: '#2563eb' }}
                     />
                   )}
                 </button>
@@ -700,18 +575,16 @@ export function NewsFeedList({ items, isError = false }: NewsFeedListProps) {
                         onClick={() =>
                           handleSelectCategory(isSelected ? '전체' : category)
                         }
-                        className="w-full flex items-center gap-3 cursor-pointer text-left"
+                        className="w-full flex items-center gap-3 px-4 py-2.5 cursor-pointer text-left border-none transition-colors duration-150"
                         style={{
-                          padding: '10px 16px',
                           background: isSelected
                             ? 'var(--color-btn-basic)'
                             : 'transparent',
-                          border: 'none',
-                          borderLeft: isSelected
-                            ? '3px solid #2563eb'
-                            : '3px solid transparent',
-                          fontFamily: 'inherit',
-                          transition: 'background 0.15s',
+                          borderLeftWidth: '3px',
+                          borderLeftStyle: 'solid',
+                          borderLeftColor: isSelected
+                            ? '#2563eb'
+                            : 'transparent',
                         }}
                         onMouseEnter={(e) => {
                           if (!isSelected) {
@@ -729,24 +602,20 @@ export function NewsFeedList({ items, isError = false }: NewsFeedListProps) {
                         }}
                       >
                         <div
+                          className="w-[34px] h-[34px] rounded-full flex items-center justify-center shrink-0"
                           style={{
-                            width: '34px',
-                            height: '34px',
-                            borderRadius: '50%',
                             background: color + '33',
-                            border: `1.5px solid ${color}66`,
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
+                            borderWidth: '1.5px',
+                            borderStyle: 'solid',
+                            borderColor: `${color}66`,
                             fontSize: iconSize,
-                            flexShrink: 0,
                           }}
                         >
                           {icon}
                         </div>
                         <span
+                          className="text-[13px]"
                           style={{
-                            fontSize: '13px',
                             fontWeight: isSelected ? 700 : 600,
                             color: 'var(--color-text-high)',
                           }}
@@ -755,14 +624,8 @@ export function NewsFeedList({ items, isError = false }: NewsFeedListProps) {
                         </span>
                         {isSelected && (
                           <div
-                            style={{
-                              width: '7px',
-                              height: '7px',
-                              borderRadius: '50%',
-                              background: '#2563eb',
-                              marginLeft: 'auto',
-                              flexShrink: 0,
-                            }}
+                            className="w-[7px] h-[7px] rounded-full ml-auto shrink-0"
+                            style={{ background: '#2563eb' }}
                           />
                         )}
                       </button>
@@ -774,7 +637,8 @@ export function NewsFeedList({ items, isError = false }: NewsFeedListProps) {
           </div>
 
           <div
-            style={{ flex: 1, background: 'rgba(0,0,0,0.5)' }}
+            className="flex-1"
+            style={{ background: 'rgba(0,0,0,0.5)' }}
             onClick={closeDrawer}
             aria-hidden="true"
           />

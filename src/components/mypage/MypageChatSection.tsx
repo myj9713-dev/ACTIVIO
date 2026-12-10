@@ -326,7 +326,9 @@ export function MypageChatSection({
                             style={{
                               background: 'var(--color-bg-surface-alt)',
                               color: 'var(--color-text-secondary)',
-                              border: '1px solid var(--color-border)',
+                              borderWidth: '1px',
+                              borderStyle: 'solid',
+                              borderColor: 'var(--color-border)',
                             }}
                           >
                             {room.peer.badgeText}
@@ -756,7 +758,9 @@ function MessageBubble({
               style={{
                 background: 'var(--color-bg-surface-alt)',
                 color: 'var(--color-text-secondary)',
-                border: '1px solid var(--color-border)',
+                borderWidth: '1px',
+                borderStyle: 'solid',
+                borderColor: 'var(--color-border)',
               }}
             >
               {initial}

@@ -131,11 +131,7 @@ export default function CommunityClient({
           src="/images/bjj-2.webp"
           alt=""
           aria-hidden="true"
-          style={{
-            objectFit: 'cover',
-            opacity: 0.38,
-            filter: 'grayscale(10%)',
-          }}
+          className="object-cover opacity-[0.38] [filter:grayscale(10%)]"
           priority
           sizes="100vw"
         />
@@ -148,14 +144,8 @@ export default function CommunityClient({
         />
         <div className="relative z-10 px-6 pb-6 md:px-12 md:pb-8">
           <p
-            style={{
-              fontSize: '10.5px',
-              fontWeight: 600,
-              letterSpacing: '0.18em',
-              textTransform: 'uppercase',
-              color: 'var(--color-text-secondary)',
-              marginBottom: '10px',
-            }}
+            className="text-[10.5px] font-semibold tracking-[0.18em] uppercase mb-2.5"
+            style={{ color: 'var(--color-text-secondary)' }}
           >
             COMMUNITY
           </p>
@@ -163,11 +153,8 @@ export default function CommunityClient({
             공지
           </h1>
           <p
-            style={{
-              fontSize: '13px',
-              color: 'var(--color-text-secondary)',
-              marginTop: '10px',
-            }}
+            className="text-[13px] mt-2.5"
+            style={{ color: 'var(--color-text-secondary)' }}
           >
             ACTIVIO 주요 공지사항과 종목별 커뮤니티 소식을 확인하세요.
           </p>
@@ -178,15 +165,12 @@ export default function CommunityClient({
       <div className="max-w-[1200px] mx-auto px-4 py-6 flex gap-5 items-start">
         {/* ── Left sidebar: Promo Ad ── */}
         <aside
-          className="hidden lg:flex flex-col shrink-0"
+          className="hidden lg:flex flex-col shrink-0 w-[220px] sticky top-20 rounded-xl overflow-hidden"
           style={{
-            width: '220px',
-            position: 'sticky',
-            top: '80px',
             background: 'var(--color-bg-surface)',
-            border: '1px solid var(--color-border-medium)',
-            borderRadius: '12px',
-            overflow: 'hidden',
+            borderWidth: '1px',
+            borderStyle: 'solid',
+            borderColor: 'var(--color-border-medium)',
           }}
         >
           <PromoAdSidebar />
@@ -196,15 +180,8 @@ export default function CommunityClient({
         <section className="flex-1 min-w-0">
           {/* Search + write */}
           <div
-            className="flex items-center gap-3 mb-4"
-            style={{
-              position: 'sticky',
-              top: '64px',
-              zIndex: 10,
-              background: 'var(--color-bg-page)',
-              padding: '10px 0',
-              marginTop: '-10px',
-            }}
+            className="flex items-center gap-3 mb-4 sticky top-16 z-10 py-2.5 -mt-2.5"
+            style={{ background: 'var(--color-bg-page)' }}
           >
             {/* Mobile sidebar trigger */}
             <button
@@ -215,24 +192,26 @@ export default function CommunityClient({
               aria-label="사이드바 열기"
               style={{
                 background: 'var(--color-bg-tint)',
-                border: '1px solid var(--color-border-medium)',
+                borderWidth: '1px',
+                borderStyle: 'solid',
+                borderColor: 'var(--color-border-medium)',
               }}
             >
               <Menu size={16} aria-hidden="true" />
             </button>
 
             <div
-              className="flex items-center gap-2 flex-1 h-10"
+              className="flex items-center gap-2 flex-1 h-10 rounded-full px-4"
               style={{
                 background: 'var(--color-bg-tint)',
-                border: '1px solid var(--color-border-medium)',
-                borderRadius: '999px',
-                padding: '0 16px',
+                borderWidth: '1px',
+                borderStyle: 'solid',
+                borderColor: 'var(--color-border-medium)',
               }}
             >
               <Search
                 size={14}
-                style={{ opacity: 0.4, flexShrink: 0 }}
+                className="opacity-40 shrink-0"
                 aria-hidden="true"
               />
               <input
@@ -241,16 +220,15 @@ export default function CommunityClient({
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="공지 검색..."
                 aria-label="공지 검색"
-                className="flex-1 bg-transparent border-none outline-none text-text-primary min-w-0"
-                style={{ fontSize: '13.5px' }}
+                className="flex-1 bg-transparent border-none outline-none text-text-primary min-w-0 text-[13.5px]"
               />
             </div>
 
             {!loading && isAdmin && (
               <Link
                 href="/community/write"
-                className="shrink-0 h-10 flex items-center rounded-full text-white text-[13px] font-semibold whitespace-nowrap transition-colors"
-                style={{ background: '#2563eb', padding: '0 20px' }}
+                className="shrink-0 h-10 flex items-center rounded-full text-white text-[13px] font-semibold whitespace-nowrap px-5 transition-colors"
+                style={{ background: '#2563eb' }}
                 onMouseEnter={(e) =>
                   ((e.currentTarget as HTMLElement).style.background =
                     '#1d4ed8')
@@ -277,14 +255,8 @@ export default function CommunityClient({
             <div
               role="list"
               aria-label="공지 목록"
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '1px',
-                background: 'var(--color-bg-tint)',
-                borderRadius: '12px',
-                overflow: 'hidden',
-              }}
+              className="flex flex-col gap-[1px] rounded-xl overflow-hidden"
+              style={{ background: 'var(--color-bg-tint)' }}
             >
               {filteredPosts.map((post) => (
                 <div
@@ -313,7 +285,7 @@ export default function CommunityClient({
               aria-atomic="true"
               style={{ color: 'var(--color-text-secondary)' }}
             >
-              <p style={{ fontSize: '15px' }}>등록된 공지가 없습니다</p>
+              <p className="text-[15px]">등록된 공지가 없습니다</p>
             </div>
           )}
 
@@ -344,75 +316,57 @@ export default function CommunityClient({
 
         {/* ── Right sidebar: Sport filters ── */}
         <aside
-          className="hidden lg:flex flex-col shrink-0"
+          className="hidden lg:flex flex-col shrink-0 w-[260px] sticky top-20 rounded-xl overflow-hidden"
           style={{
-            width: '260px',
-            position: 'sticky',
-            top: '80px',
             background: 'var(--color-bg-surface)',
-            border: '1px solid var(--color-border-medium)',
-            borderRadius: '12px',
-            overflow: 'hidden',
+            borderWidth: '1px',
+            borderStyle: 'solid',
+            borderColor: 'var(--color-border-medium)',
           }}
         >
           <div
+            className="px-4 py-3 text-[11px] font-bold tracking-[0.08em] uppercase"
             style={{
-              padding: '12px 16px',
-              borderBottom: '1px solid var(--color-border)',
-              fontSize: '11px',
-              fontWeight: 700,
-              letterSpacing: '0.08em',
+              borderBottomWidth: '1px',
+              borderBottomStyle: 'solid',
+              borderBottomColor: 'var(--color-border)',
               color: 'var(--color-text-secondary)',
-              textTransform: 'uppercase',
             }}
           >
             스포츠 커뮤니티
           </div>
 
-          <div style={{ padding: '6px 0' }}>
+          <div className="py-1.5">
             {/* 공지 — 현재 활성 */}
             <div
-              className="flex items-center gap-3"
+              className="flex items-center gap-3 px-4 py-2.5"
               style={{
-                padding: '10px 16px',
                 background: 'var(--color-btn-basic)',
-                borderLeft: '3px solid #2563eb',
+                borderLeftWidth: '3px',
+                borderLeftStyle: 'solid',
+                borderLeftColor: '#2563eb',
               }}
             >
               <div
+                className="w-[34px] h-[34px] rounded-full flex items-center justify-center text-[17px] shrink-0"
                 style={{
-                  width: '34px',
-                  height: '34px',
-                  borderRadius: '50%',
                   background: 'rgba(37,99,235,0.15)',
-                  border: '1.5px solid rgba(37,99,235,0.4)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: '17px',
-                  flexShrink: 0,
+                  borderWidth: '1.5px',
+                  borderStyle: 'solid',
+                  borderColor: 'rgba(37,99,235,0.4)',
                 }}
               >
                 📢
               </div>
               <span
-                style={{
-                  fontSize: '13px',
-                  fontWeight: 700,
-                  color: 'var(--color-text-primary)',
-                }}
+                className="text-[13px] font-bold"
+                style={{ color: 'var(--color-text-primary)' }}
               >
                 공지
               </span>
               <div
-                style={{
-                  width: '7px',
-                  height: '7px',
-                  borderRadius: '50%',
-                  background: '#2563eb',
-                  marginLeft: 'auto',
-                  flexShrink: 0,
-                }}
+                className="w-[7px] h-[7px] rounded-full ml-auto shrink-0"
+                style={{ background: '#2563eb' }}
               />
             </div>
 
@@ -420,44 +374,34 @@ export default function CommunityClient({
               <Link
                 key={slug}
                 href={`/community/sport/${slug}`}
+                className="flex items-center gap-3 px-4 py-2.5 no-underline transition-colors duration-150"
                 style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '12px',
-                  padding: '10px 16px',
                   background:
                     hoveredSlug === slug
                       ? 'var(--color-bg-tint)'
                       : 'transparent',
-                  borderLeft: `3px solid ${hoveredSlug === slug ? color : 'transparent'}`,
-                  textDecoration: 'none',
-                  transition: 'background 0.15s',
+                  borderLeftWidth: '3px',
+                  borderLeftStyle: 'solid',
+                  borderLeftColor: hoveredSlug === slug ? color : 'transparent',
                 }}
                 onMouseEnter={() => setHoveredSlug(slug)}
                 onMouseLeave={() => setHoveredSlug(null)}
               >
                 <div
+                  className="w-[34px] h-[34px] rounded-full flex items-center justify-center shrink-0"
                   style={{
-                    width: '34px',
-                    height: '34px',
-                    borderRadius: '50%',
                     background: color + '33',
-                    border: `1.5px solid ${color}66`,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
+                    borderWidth: '1.5px',
+                    borderStyle: 'solid',
+                    borderColor: `${color}66`,
                     fontSize: iconSize,
-                    flexShrink: 0,
                   }}
                 >
                   {icon}
                 </div>
                 <span
-                  style={{
-                    fontSize: '13px',
-                    fontWeight: 600,
-                    color: 'var(--color-text-high)',
-                  }}
+                  className="text-[13px] font-semibold"
+                  style={{ color: 'var(--color-text-high)' }}
                 >
                   {name}
                 </span>
@@ -467,7 +411,7 @@ export default function CommunityClient({
         </aside>
       </div>
 
-      <div style={{ paddingBottom: '64px' }} />
+      <div className="pb-16" />
 
       {/* ── Mobile drawer (lg 미만에서만 렌더) ── */}
       {drawerOpen && (
@@ -480,52 +424,36 @@ export default function CommunityClient({
         >
           {/* Panel */}
           <div
+            className="w-[300px] h-full overflow-y-auto flex flex-col shrink-0"
             style={{
-              width: '300px',
-              height: '100%',
-              overflowY: 'auto',
               background: 'var(--color-bg-surface)',
-              borderRight: '1px solid var(--color-border-medium)',
-              display: 'flex',
-              flexDirection: 'column',
-              flexShrink: 0,
+              borderRightWidth: '1px',
+              borderRightStyle: 'solid',
+              borderRightColor: 'var(--color-border-medium)',
             }}
           >
             {/* Header */}
             <div
+              className="px-4 py-3.5 flex items-center justify-between sticky top-0 z-[1]"
               style={{
-                padding: '14px 16px',
-                borderBottom: '1px solid var(--color-border-medium)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                position: 'sticky',
-                top: 0,
-                zIndex: 1,
+                borderBottomWidth: '1px',
+                borderBottomStyle: 'solid',
+                borderBottomColor: 'var(--color-border-medium)',
                 background: 'var(--color-bg-surface)',
               }}
             >
               <span
-                style={{
-                  fontSize: '13.5px',
-                  fontWeight: 700,
-                  color: 'var(--color-text-primary)',
-                }}
+                className="text-[13.5px] font-bold"
+                style={{ color: 'var(--color-text-primary)' }}
               >
                 커뮤니티 메뉴
               </span>
               <button
+                type="button"
                 onClick={closeDrawer}
                 aria-label="메뉴 닫기"
-                style={{
-                  padding: '6px',
-                  background: 'none',
-                  border: 'none',
-                  cursor: 'pointer',
-                  color: 'var(--color-text-tertiary)',
-                  display: 'flex',
-                  alignItems: 'center',
-                }}
+                className="p-1.5 bg-transparent border-none cursor-pointer flex items-center"
+                style={{ color: 'var(--color-text-tertiary)' }}
               >
                 <X size={18} aria-hidden="true" />
               </button>
@@ -534,62 +462,47 @@ export default function CommunityClient({
             {/* Sports nav */}
             <div>
               <div
+                className="px-4 py-3 text-[11px] font-bold tracking-[0.08em] uppercase"
                 style={{
-                  padding: '12px 16px',
-                  borderBottom: '1px solid var(--color-border)',
-                  fontSize: '11px',
-                  fontWeight: 700,
-                  letterSpacing: '0.08em',
+                  borderBottomWidth: '1px',
+                  borderBottomStyle: 'solid',
+                  borderBottomColor: 'var(--color-border)',
                   color: 'var(--color-text-secondary)',
-                  textTransform: 'uppercase',
                 }}
               >
                 스포츠 커뮤니티
               </div>
-              <div style={{ padding: '6px 0' }}>
+              <div className="py-1.5">
                 {/* 공지 — 현재 활성 */}
                 <div
-                  className="flex items-center gap-3"
+                  className="flex items-center gap-3 px-4 py-2.5"
                   style={{
-                    padding: '10px 16px',
                     background: 'var(--color-btn-basic)',
-                    borderLeft: '3px solid #2563eb',
+                    borderLeftWidth: '3px',
+                    borderLeftStyle: 'solid',
+                    borderLeftColor: '#2563eb',
                   }}
                 >
                   <div
+                    className="w-[34px] h-[34px] rounded-full flex items-center justify-center text-[17px] shrink-0"
                     style={{
-                      width: '34px',
-                      height: '34px',
-                      borderRadius: '50%',
                       background: 'rgba(37,99,235,0.15)',
-                      border: '1.5px solid rgba(37,99,235,0.4)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      fontSize: '17px',
-                      flexShrink: 0,
+                      borderWidth: '1.5px',
+                      borderStyle: 'solid',
+                      borderColor: 'rgba(37,99,235,0.4)',
                     }}
                   >
                     📢
                   </div>
                   <span
-                    style={{
-                      fontSize: '13px',
-                      fontWeight: 700,
-                      color: 'var(--color-text-primary)',
-                    }}
+                    className="text-[13px] font-bold"
+                    style={{ color: 'var(--color-text-primary)' }}
                   >
                     공지
                   </span>
                   <div
-                    style={{
-                      width: '7px',
-                      height: '7px',
-                      borderRadius: '50%',
-                      background: '#2563eb',
-                      marginLeft: 'auto',
-                      flexShrink: 0,
-                    }}
+                    className="w-[7px] h-[7px] rounded-full ml-auto shrink-0"
+                    style={{ background: '#2563eb' }}
                   />
                 </div>
                 {SPORTS.map(({ slug, name, icon, iconSize, color }) => (
@@ -597,14 +510,11 @@ export default function CommunityClient({
                     key={slug}
                     href={`/community/sport/${slug}`}
                     onClick={closeDrawer}
+                    className="flex items-center gap-3 px-4 py-2.5 no-underline transition-colors duration-150"
                     style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '12px',
-                      padding: '10px 16px',
-                      textDecoration: 'none',
-                      transition: 'background 0.15s',
-                      borderLeft: '3px solid transparent',
+                      borderLeftWidth: '3px',
+                      borderLeftStyle: 'solid',
+                      borderLeftColor: 'transparent',
                     }}
                     onMouseEnter={(e) => {
                       const el = e.currentTarget as HTMLElement;
@@ -618,27 +528,20 @@ export default function CommunityClient({
                     }}
                   >
                     <div
+                      className="w-[34px] h-[34px] rounded-full flex items-center justify-center shrink-0"
                       style={{
-                        width: '34px',
-                        height: '34px',
-                        borderRadius: '50%',
                         background: color + '33',
-                        border: `1.5px solid ${color}66`,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
+                        borderWidth: '1.5px',
+                        borderStyle: 'solid',
+                        borderColor: `${color}66`,
                         fontSize: iconSize,
-                        flexShrink: 0,
                       }}
                     >
                       {icon}
                     </div>
                     <span
-                      style={{
-                        fontSize: '13px',
-                        fontWeight: 600,
-                        color: 'var(--color-text-high)',
-                      }}
+                      className="text-[13px] font-semibold"
+                      style={{ color: 'var(--color-text-high)' }}
                     >
                       {name}
                     </span>
@@ -650,7 +553,8 @@ export default function CommunityClient({
 
           {/* Backdrop */}
           <div
-            style={{ flex: 1, background: 'rgba(0,0,0,0.5)' }}
+            className="flex-1"
+            style={{ background: 'rgba(0,0,0,0.5)' }}
             onClick={closeDrawer}
             aria-hidden="true"
           />

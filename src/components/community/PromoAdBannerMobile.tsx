@@ -60,146 +60,84 @@ export default function PromoAdBannerMobile() {
         ref={scrollRef}
         role="region"
         aria-label="홍보 게시글 슬라이더"
-        style={{
-          display: 'flex',
-          overflowX: 'auto',
-          scrollSnapType: 'x mandatory',
-          scrollbarWidth: 'none',
-          paddingBottom: '4px',
-        }}
+        className="flex overflow-x-auto snap-x snap-mandatory [scrollbar-width:none] pb-1"
         onScroll={handleScroll}
       >
         {groups.map((group: PromoPostItem[], groupIdx: number) => (
-          <div
-            key={groupIdx}
-            style={{
-              flex: '0 0 100%',
-              scrollSnapAlign: 'start',
-              display: 'flex',
-              gap: '12px',
-            }}
-          >
+          <div key={groupIdx} className="flex-[0_0_100%] snap-start flex gap-3">
             {group.map((post: PromoPostItem) => (
               <Link
                 key={post.id}
                 href={buildPostUrl(post.title, post.id)}
+                className="flex-1 min-w-0 flex flex-col gap-[3px] rounded-[10px] px-3.5 py-3 no-underline transition-opacity duration-150 hover:opacity-85"
                 style={{
-                  flex: 1,
-                  minWidth: 0,
-                  textDecoration: 'none',
                   background: 'var(--color-bg-surface)',
-                  border: '1px solid var(--color-border-medium)',
-                  borderRadius: '10px',
-                  padding: '12px 14px',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '3px',
-                  transition: 'opacity 0.12s',
-                }}
-                onMouseEnter={(e) => {
-                  (e.currentTarget as HTMLElement).style.opacity = '0.85';
-                }}
-                onMouseLeave={(e) => {
-                  (e.currentTarget as HTMLElement).style.opacity = '1';
+                  borderWidth: '1px',
+                  borderStyle: 'solid',
+                  borderColor: 'var(--color-border-medium)',
                 }}
               >
                 <p
-                  style={{
-                    fontSize: '9px',
-                    fontWeight: 700,
-                    letterSpacing: '0.1em',
-                    textTransform: 'uppercase',
-                    color: 'var(--color-text-disabled)',
-                    marginBottom: '2px',
-                  }}
+                  className="text-[9px] font-bold tracking-[0.1em] uppercase mb-0.5"
+                  style={{ color: 'var(--color-text-disabled)' }}
                 >
                   홍보
                 </p>
                 {post.nickname && (
                   <p
-                    style={{
-                      fontSize: '10px',
-                      color: 'var(--color-text-hint)',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                      whiteSpace: 'nowrap',
-                    }}
+                    className="text-[10px] truncate"
+                    style={{ color: 'var(--color-text-hint)' }}
                   >
                     {post.nickname}
                   </p>
                 )}
                 <p
-                  style={{
-                    fontSize: '12.5px',
-                    fontWeight: 600,
-                    color: 'var(--color-text-high)',
-                    lineHeight: 1.35,
-                    display: '-webkit-box',
-                    WebkitLineClamp: 2,
-                    WebkitBoxOrient: 'vertical',
-                    overflow: 'hidden',
-                  }}
+                  className="text-[12.5px] font-semibold leading-[1.35] line-clamp-2"
+                  style={{ color: 'var(--color-text-high)' }}
                 >
                   {post.title}
                 </p>
                 <p
-                  style={{
-                    fontSize: '10.5px',
-                    color: 'var(--color-text-disabled)',
-                    marginTop: '2px',
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    whiteSpace: 'nowrap',
-                  }}
+                  className="text-[10.5px] mt-0.5 truncate"
+                  style={{ color: 'var(--color-text-disabled)' }}
                 >
                   {post.content.slice(0, 35)}
                 </p>
               </Link>
             ))}
             {/* 마지막 그룹 홀수인 경우 빈 슬롯으로 레이아웃 유지 */}
-            {group.length < 2 && <div style={{ flex: 1, minWidth: 0 }} />}
+            {group.length < 2 && <div className="flex-1 min-w-0" />}
           </div>
         ))}
       </div>
 
       {/* 점 인디케이터 */}
       {totalGroups > 1 && (
-        <div
-          className="flex items-center justify-center"
-          style={{ gap: '5px', marginTop: '8px' }}
-        >
-          {groups.map((_, i) => (
-            <button
-              key={i}
-              type="button"
-              onClick={() => scrollToGroup(i)}
-              aria-label={`${i + 1}번째 그룹으로 이동`}
-              aria-current={i === activeGroup ? 'true' : undefined}
-              style={{
-                padding: '6px 4px',
-                background: 'none',
-                border: 'none',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <span
-                style={{
-                  display: 'block',
-                  width: i === activeGroup ? '16px' : '6px',
-                  height: '6px',
-                  borderRadius: '3px',
-                  background:
-                    i === activeGroup
+        <div className="flex items-center justify-center gap-[5px] mt-2">
+          {groups.map((_, i) => {
+            const isCurrent = i === activeGroup;
+            return (
+              <button
+                key={i}
+                type="button"
+                onClick={() => scrollToGroup(i)}
+                aria-label={`${i + 1}번째 그룹으로 이동`}
+                aria-current={isCurrent ? 'true' : undefined}
+                className="px-1 py-1.5 bg-transparent border-none cursor-pointer flex items-center justify-center"
+              >
+                <span
+                  className={`block h-1.5 rounded-[3px] transition-all duration-300 ${
+                    isCurrent ? 'w-4' : 'w-1.5'
+                  }`}
+                  style={{
+                    background: isCurrent
                       ? '#2563eb'
                       : 'var(--color-text-disabled)',
-                  transition: 'all 0.3s',
-                }}
-              />
-            </button>
-          ))}
+                  }}
+                />
+              </button>
+            );
+          })}
         </div>
       )}
     </div>

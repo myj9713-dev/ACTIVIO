@@ -14,10 +14,13 @@ interface AdminDashboardCardsProps {
 }
 
 const iconToneClassMap: Record<DashboardCardTone, string> = {
-  slate: 'bg-white/[0.08] text-white/70 ring-white/[0.06] light:bg-gray-100 light:text-gray-600 light:ring-gray-200',
+  slate:
+    'bg-white/[0.08] text-white/70 ring-white/[0.06] light:bg-gray-100 light:text-gray-600 light:ring-gray-200',
   blue: 'bg-blue-500/[0.15] text-blue-400 ring-blue-500/[0.1] light:text-blue-600',
-  green: 'bg-emerald-500/[0.15] text-emerald-400 ring-emerald-500/[0.1] light:text-emerald-600',
-  amber: 'bg-amber-500/[0.15] text-amber-400 ring-amber-500/[0.1] light:text-amber-600',
+  green:
+    'bg-emerald-500/[0.15] text-emerald-400 ring-emerald-500/[0.1] light:text-emerald-600',
+  amber:
+    'bg-amber-500/[0.15] text-amber-400 ring-amber-500/[0.1] light:text-amber-600',
   red: 'bg-red-500/[0.15] text-red-400 ring-red-500/[0.1] light:text-red-600',
 };
 
@@ -46,7 +49,12 @@ function DashboardMetricCard({
   const cardContent = (
     <article
       className={cardClassName}
-      style={{ background: 'var(--color-bg-surface)', border: '1px solid var(--color-border)' }}
+      style={{
+        background: 'var(--color-bg-surface)',
+        borderWidth: '1px',
+        borderStyle: 'solid',
+        borderColor: 'var(--color-border)',
+      }}
     >
       <div
         className={cn(
@@ -59,14 +67,25 @@ function DashboardMetricCard({
 
       <div className="space-y-3">
         <div className="space-y-1">
-          <p className="text-sm font-medium" style={{ color: 'var(--color-text-tertiary)' }}>{config.label}</p>
+          <p
+            className="text-sm font-medium"
+            style={{ color: 'var(--color-text-tertiary)' }}
+          >
+            {config.label}
+          </p>
         </div>
 
         <div className="flex items-end gap-2">
-          <strong className="text-4xl font-semibold tracking-tight" style={{ color: 'var(--color-text-high)' }}>
+          <strong
+            className="text-4xl font-semibold tracking-tight"
+            style={{ color: 'var(--color-text-high)' }}
+          >
             {numberFormatter.format(value)}
           </strong>
-          <span className="pb-1 text-sm font-medium" style={{ color: 'var(--color-text-hint)' }}>
+          <span
+            className="pb-1 text-sm font-medium"
+            style={{ color: 'var(--color-text-hint)' }}
+          >
             {config.suffix}
           </span>
         </div>
@@ -104,10 +123,15 @@ function DashboardSection({
   return (
     <section className="space-y-5">
       <div className="space-y-1 px-1">
-        <h2 className="text-xl font-semibold tracking-tight" style={{ color: 'var(--color-text-secondary)' }}>
+        <h2
+          className="text-xl font-semibold tracking-tight"
+          style={{ color: 'var(--color-text-secondary)' }}
+        >
           {title}
         </h2>
-        <p className="text-sm" style={{ color: 'var(--color-text-hint)' }}>{description}</p>
+        <p className="text-sm" style={{ color: 'var(--color-text-hint)' }}>
+          {description}
+        </p>
       </div>
 
       <div className={cn('grid gap-4', columnsClassName)}>
