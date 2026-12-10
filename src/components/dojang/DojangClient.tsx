@@ -26,7 +26,8 @@ function parseTags(categoryName: string, placeName: string): string[] {
   if (lower.includes('복싱') || lower.includes('boxing')) tags.push('복싱');
   if (lower.includes('태권도')) tags.push('태권도');
   if (lower.includes('mma') || lower.includes('종합격투')) tags.push('MMA');
-  if (lower.includes('무에타이') || lower.includes('킥복싱')) tags.push('무에타이');
+  if (lower.includes('무에타이') || lower.includes('킥복싱'))
+    tags.push('무에타이');
   if (tags.length === 0) tags.push('도장');
   return tags.slice(0, 3);
 }
@@ -58,9 +59,15 @@ export default function DojangClient() {
   const debouncedSearch = useDebounce(searchQuery, 500);
 
   const buildInfoWindowHTML = useCallback((place: KakaoPlace): string => {
-    const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const esc = (s: string) =>
+      s
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     const dist = formatDistance(place.distance);
-    const kakaoUrl = place.place_url || `https://place.map.kakao.com/${place.id}`;
+    const kakaoUrl =
+      place.place_url || `https://place.map.kakao.com/${place.id}`;
     // 이 InfoWindow는 의도적으로 다크 고정 — CSS 변수 불가(JS template literal)
     return `<div style="background:#1e1e1e;border:1px solid rgba(255,255,255,0.12);border-radius:12px;padding:14px 16px;min-width:180px;max-width:240px;box-shadow:0 8px 24px rgba(0,0,0,0.45);position:relative;font-family:inherit;">
       <button onclick="if(window.__closeIW)window.__closeIW();" style="position:absolute;top:8px;right:8px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.1);border-radius:50%;width:20px;height:20px;color:rgba(255,255,255,0.5);cursor:pointer;font-size:11px;line-height:20px;padding:0;">✕</button>
@@ -89,7 +96,10 @@ export default function DojangClient() {
 
       places.forEach((place) => {
         const marker = new window.naver.maps.Marker({
-          position: new window.naver.maps.LatLng(Number(place.y), Number(place.x)),
+          position: new window.naver.maps.LatLng(
+            Number(place.y),
+            Number(place.x),
+          ),
           map: mapInstance.current,
           title: place.place_name,
         });
@@ -105,7 +115,8 @@ export default function DojangClient() {
             backgroundColor: 'transparent',
             pixelOffset: new NaverMaps.Point(0, -6),
           });
-          (window as typeof window & { __closeIW?: () => void }).__closeIW = () => iw.close();
+          (window as typeof window & { __closeIW?: () => void }).__closeIW =
+            () => iw.close();
           iw.open(mapInstance.current!, marker);
           infoWindowRef.current = iw;
           setSelectedId(place.id);
@@ -121,7 +132,9 @@ export default function DojangClient() {
 
   const fetchKakaoKeywords = useCallback(
     async (keywords: string[], extraParams = '') => {
-      const headers = { Authorization: `KakaoAK ${process.env.NEXT_PUBLIC_KAKAO_LOCAL_API_KEY}` };
+      const headers = {
+        Authorization: `KakaoAK ${process.env.NEXT_PUBLIC_KAKAO_LOCAL_API_KEY}`,
+      };
       const results = await Promise.allSettled(
         keywords.map((kw) =>
           fetch(
@@ -131,14 +144,16 @@ export default function DojangClient() {
         ),
       );
       const seen = new Set<string>();
-      return results.flatMap((r) => {
-        if (r.status !== 'fulfilled') return [];
-        return (r.value.documents ?? []) as KakaoPlace[];
-      }).filter((doc) => {
-        if (seen.has(doc.id)) return false;
-        seen.add(doc.id);
-        return true;
-      });
+      return results
+        .flatMap((r) => {
+          if (r.status !== 'fulfilled') return [];
+          return (r.value.documents ?? []) as KakaoPlace[];
+        })
+        .filter((doc) => {
+          if (seen.has(doc.id)) return false;
+          seen.add(doc.id);
+          return true;
+        });
     },
     [],
   );
@@ -187,10 +202,14 @@ export default function DojangClient() {
       zoom: 12,
     });
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    window.naver.maps.Event.addListener(mapInstance.current as any, 'click', () => {
-      if (infoWindowRef.current) infoWindowRef.current.close();
-      setSelectedId(null);
-    });
+    window.naver.maps.Event.addListener(
+      mapInstance.current as any,
+      'click',
+      () => {
+        if (infoWindowRef.current) infoWindowRef.current.close();
+        setSelectedId(null);
+      },
+    );
     setMapLoaded(true);
 
     // 기본 목록 먼저 표시
@@ -200,7 +219,9 @@ export default function DojangClient() {
     setIsLocating(true);
     navigator.geolocation.getCurrentPosition(
       ({ coords: { latitude, longitude } }) => {
-        mapInstance.current?.setCenter(new window.naver.maps.LatLng(latitude, longitude));
+        mapInstance.current?.setCenter(
+          new window.naver.maps.LatLng(latitude, longitude),
+        );
         fetchByLocation(latitude, longitude);
       },
       () => {
@@ -215,7 +236,9 @@ export default function DojangClient() {
     setLocationDenied(false);
     navigator.geolocation.getCurrentPosition(
       ({ coords: { latitude, longitude } }) => {
-        mapInstance.current?.setCenter(new window.naver.maps.LatLng(latitude, longitude));
+        mapInstance.current?.setCenter(
+          new window.naver.maps.LatLng(latitude, longitude),
+        );
         fetchByLocation(latitude, longitude);
       },
       () => {
@@ -259,12 +282,8 @@ export default function DojangClient() {
       />
 
       <div
-        style={{
-          height: 'calc(100vh - 64px)',
-          display: 'flex',
-          flexDirection: 'column',
-          background: 'var(--color-bg-page)',
-        }}
+        className="h-[calc(100vh-64px)] flex flex-col"
+        style={{ background: 'var(--color-bg-page)' }}
       >
         {/* ── Header bar ── */}
         <div
@@ -275,56 +294,45 @@ export default function DojangClient() {
           }}
         >
           <h1
-            style={{
-              fontSize: '17px',
-              fontWeight: 700,
-              color: 'var(--color-text-primary)',
-              letterSpacing: '-0.02em',
-              whiteSpace: 'nowrap',
-            }}
+            className="text-[17px] font-bold tracking-[-0.02em] whitespace-nowrap"
+            style={{ color: 'var(--color-text-primary)' }}
           >
             도장 찾기
           </h1>
 
-          <div style={{ flex: 1 }} />
+          <div className="flex-1" />
 
           {/* Search double-bezel */}
           <div
+            className="rounded-xl p-[2px]"
             style={{
               background: 'var(--color-bg-tint)',
               border: '1px solid var(--color-border-medium)',
-              borderRadius: '12px',
-              padding: '2px',
             }}
           >
             <div
+              className="flex items-center gap-2 rounded-[10px] px-3 py-2 w-[clamp(120px,35vw,260px)]"
               style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px',
                 background: 'var(--color-bg-surface)',
-                borderRadius: '10px',
-                padding: '8px 12px',
                 boxShadow: 'inset 0 1px 2px rgba(0,0,0,0.04)',
-                width: 'clamp(120px, 35vw, 260px)',
               }}
             >
-              <Search size={13} style={{ color: 'var(--color-text-tertiary)', flexShrink: 0 }} aria-hidden="true" />
+              <Search
+                size={13}
+                className="shrink-0"
+                style={{ color: 'var(--color-text-tertiary)' }}
+                aria-hidden="true"
+              />
               <input
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={isLocating ? '현재 위치 확인 중...' : '지역 / 도장명 검색...'}
+                placeholder={
+                  isLocating ? '현재 위치 확인 중...' : '지역 / 도장명 검색...'
+                }
                 aria-label="도장 검색"
-                style={{
-                  flex: 1,
-                  background: 'transparent',
-                  border: 'none',
-                  outline: 'none',
-                  fontSize: '14px',
-                  color: 'var(--color-text-primary)',
-                  fontFamily: 'inherit',
-                }}
+                className="flex-1 min-w-0 bg-transparent border-none outline-none text-[14px]"
+                style={{ color: 'var(--color-text-primary)' }}
               />
             </div>
           </div>
@@ -334,21 +342,14 @@ export default function DojangClient() {
             type="button"
             onClick={handleUseMyLocation}
             disabled={isLocating}
+            className="flex items-center gap-1.5 rounded-full px-4 py-[7px] text-[12px] font-medium whitespace-nowrap transition-all duration-200"
             style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              background: isLocating ? 'rgba(37,99,235,0.1)' : 'var(--color-bg-tint)',
+              background: isLocating
+                ? 'rgba(37,99,235,0.1)'
+                : 'var(--color-bg-tint)',
               border: `1px solid ${isLocating ? 'rgba(37,99,235,0.3)' : 'var(--color-border-medium)'}`,
-              borderRadius: '999px',
-              padding: '7px 16px',
-              fontSize: '12px',
-              fontWeight: 500,
               color: isLocating ? '#60a5fa' : 'var(--color-text-secondary)',
               cursor: isLocating ? 'default' : 'pointer',
-              fontFamily: 'inherit',
-              whiteSpace: 'nowrap',
-              transition: 'all 0.2s',
             }}
           >
             <MapPin size={13} aria-hidden="true" />
@@ -360,161 +361,152 @@ export default function DojangClient() {
 
         {/* ── Body: left list + right map ── */}
         <div className="dojang-body">
-
           {/* Left panel */}
-          <div
-            ref={cardListRef}
-            className="dojang-panel"
-          >
+          <div ref={cardListRef} className="dojang-panel">
             {/* ── Detail view ── */}
-            {showDetail && selectedDojang ? (() => {
-              const tags = parseTags(selectedDojang.category_name, selectedDojang.place_name);
-              const dist = formatDistance(selectedDojang.distance);
-              const kakaoUrl = selectedDojang.place_url;
-              return (
-                <div>
-                  <button
-                    type="button"
-                    onClick={() => { setShowDetail(false); setSelectedId(null); }}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '5px',
-                      background: 'none',
-                      border: 'none',
-                      color: 'var(--color-text-tertiary)',
-                      fontSize: '12px',
-                      cursor: 'pointer',
-                      fontFamily: 'inherit',
-                      marginBottom: '14px',
-                      padding: '4px 0',
-                    }}
-                  >
-                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
-                      <path d="M10 12L6 8L10 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                    </svg>
-                    목록으로
-                  </button>
+            {showDetail && selectedDojang ? (
+              (() => {
+                const tags = parseTags(
+                  selectedDojang.category_name,
+                  selectedDojang.place_name,
+                );
+                const dist = formatDistance(selectedDojang.distance);
+                const kakaoUrl = selectedDojang.place_url;
+                return (
+                  <div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowDetail(false);
+                        setSelectedId(null);
+                      }}
+                      className="flex items-center gap-[5px] bg-transparent border-none text-[12px] cursor-pointer mb-3.5 py-1 px-0"
+                      style={{ color: 'var(--color-text-tertiary)' }}
+                    >
+                      <svg
+                        width="14"
+                        height="14"
+                        viewBox="0 0 16 16"
+                        fill="none"
+                      >
+                        <path
+                          d="M10 12L6 8L10 4"
+                          stroke="currentColor"
+                          strokeWidth="1.5"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                      목록으로
+                    </button>
 
-                  <div
-                    style={{
-                      background: 'var(--color-bg-tint)',
-                      border: '1px solid var(--color-border-medium)',
-                      borderRadius: '16px',
-                      padding: '2px',
-                    }}
-                  >
                     <div
+                      className="rounded-2xl p-[2px]"
                       style={{
-                        background: 'var(--color-bg-surface)',
-                        borderRadius: '14px',
-                        padding: '18px 16px',
-                        boxShadow: 'inset 0 1px 0 var(--color-highlight-shadow)',
+                        background: 'var(--color-bg-tint)',
+                        border: '1px solid var(--color-border-medium)',
                       }}
                     >
-                      <h2
-                        style={{
-                          fontSize: '16px',
-                          fontWeight: 700,
-                          color: 'var(--color-text-primary)',
-                          marginBottom: '8px',
-                          letterSpacing: '-0.02em',
-                        }}
-                      >
-                        {selectedDojang.place_name}
-                      </h2>
-
-                      <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap', marginBottom: '16px' }}>
-                        {tags.map((tag) => (
-                          <span
-                            key={tag}
-                            style={{
-                              background: 'rgba(37,99,235,0.12)',
-                              border: '1px solid rgba(37,99,235,0.25)',
-                              color: '#93c5fd',
-                              fontSize: '10px',
-                              fontWeight: 600,
-                              padding: '3px 9px',
-                              borderRadius: '5px',
-                            }}
-                          >
-                            {tag}
-                          </span>
-                        ))}
-                      </div>
-
                       <div
+                        className="rounded-[14px] px-4 py-[18px]"
                         style={{
-                          borderTop: '1px solid var(--color-border)',
-                          paddingTop: '14px',
-                          display: 'flex',
-                          flexDirection: 'column',
-                          gap: '10px',
+                          background: 'var(--color-bg-surface)',
+                          boxShadow:
+                            'inset 0 1px 0 var(--color-highlight-shadow)',
                         }}
                       >
-                        <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-start' }}>
-                          <span style={{ fontSize: '13px', flexShrink: 0 }}>📍</span>
-                          <span style={{ fontSize: '11.5px', color: 'var(--color-text-secondary)', lineHeight: 1.5 }}>
-                            {selectedDojang.address_name}
-                          </span>
-                        </div>
-                        <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-                          <span style={{ fontSize: '13px', flexShrink: 0 }}>📞</span>
-                          <span style={{ fontSize: '11.5px', color: 'var(--color-text-secondary)' }}>
-                            {selectedDojang.phone || '정보 없음'}
-                          </span>
-                        </div>
-                        {dist && (
-                          <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-                            <span style={{ fontSize: '13px', flexShrink: 0 }}>📏</span>
-                            <span style={{ fontSize: '11.5px', color: '#60a5fa', fontWeight: 700 }}>{dist}</span>
-                          </div>
-                        )}
-                      </div>
+                        <h2
+                          className="text-[16px] font-bold mb-2 tracking-[-0.02em]"
+                          style={{ color: 'var(--color-text-primary)' }}
+                        >
+                          {selectedDojang.place_name}
+                        </h2>
 
-                      <a
-                        href={kakaoUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          gap: '6px',
-                          marginTop: '18px',
-                          background: '#2563eb',
-                          color: '#fff',
-                          borderRadius: '10px',
-                          padding: '11px 0',
-                          fontSize: '12.5px',
-                          fontWeight: 600,
-                          textDecoration: 'none',
-                          boxShadow: '0 4px 12px rgba(37,99,235,0.3)',
-                          transition: 'background 0.2s',
-                        }}
-                        onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.background = '#1d4ed8')}
-                        onMouseLeave={(e) => ((e.currentTarget as HTMLElement).style.background = '#2563eb')}
-                      >
-                        카카오맵에서 보기
-                        <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-                          <path d="M2.5 9.5L9.5 2.5M9.5 2.5H4.5M9.5 2.5V7.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                        </svg>
-                      </a>
+                        <div className="flex gap-1 flex-wrap mb-4">
+                          {tags.map((tag) => (
+                            <span
+                              key={tag}
+                              className="text-[10px] font-semibold px-[9px] py-[3px] rounded-[5px]"
+                              style={{
+                                background: 'rgba(37,99,235,0.12)',
+                                border: '1px solid rgba(37,99,235,0.25)',
+                                color: '#93c5fd',
+                              }}
+                            >
+                              {tag}
+                            </span>
+                          ))}
+                        </div>
+
+                        <div
+                          className="pt-3.5 flex flex-col gap-2.5"
+                          style={{ borderTop: '1px solid var(--color-border)' }}
+                        >
+                          <div className="flex gap-2.5 items-start">
+                            <span className="text-[13px] shrink-0">📍</span>
+                            <span
+                              className="text-[11.5px] leading-[1.5]"
+                              style={{ color: 'var(--color-text-secondary)' }}
+                            >
+                              {selectedDojang.address_name}
+                            </span>
+                          </div>
+                          <div className="flex gap-2.5 items-center">
+                            <span className="text-[13px] shrink-0">📞</span>
+                            <span
+                              className="text-[11.5px]"
+                              style={{ color: 'var(--color-text-secondary)' }}
+                            >
+                              {selectedDojang.phone || '정보 없음'}
+                            </span>
+                          </div>
+                          {dist && (
+                            <div className="flex gap-2.5 items-center">
+                              <span className="text-[13px] shrink-0">📏</span>
+                              <span className="text-[11.5px] text-[#60a5fa] font-bold">
+                                {dist}
+                              </span>
+                            </div>
+                          )}
+                        </div>
+
+                        <a
+                          href={kakaoUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center justify-center gap-1.5 mt-[18px] bg-[#2563eb] text-white rounded-[10px] py-[11px] text-[12.5px] font-semibold no-underline transition-colors duration-200 hover:bg-[#1d4ed8]"
+                          style={{
+                            boxShadow: '0 4px 12px rgba(37,99,235,0.3)',
+                          }}
+                        >
+                          카카오맵에서 보기
+                          <svg
+                            width="12"
+                            height="12"
+                            viewBox="0 0 12 12"
+                            fill="none"
+                          >
+                            <path
+                              d="M2.5 9.5L9.5 2.5M9.5 2.5H4.5M9.5 2.5V7.5"
+                              stroke="currentColor"
+                              strokeWidth="1.5"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            />
+                          </svg>
+                        </a>
+                      </div>
                     </div>
                   </div>
-                </div>
-              );
-            })() : (
+                );
+              })()
+            ) : (
               <>
                 {/* Count */}
                 {dojangs.length > 0 && (
                   <p
-                    style={{
-                      fontSize: '10.5px',
-                      color: 'var(--color-text-tertiary)',
-                      marginBottom: '10px',
-                      fontWeight: 500,
-                    }}
+                    className="text-[10.5px] mb-2.5 font-medium"
+                    style={{ color: 'var(--color-text-tertiary)' }}
                   >
                     내 위치 5km 이내 도장 {dojangs.length}곳
                   </p>
@@ -522,36 +514,42 @@ export default function DojangClient() {
 
                 {/* States */}
                 {isLoading ? (
-                  <div
-                    style={{ display: 'flex', justifyContent: 'center', paddingTop: '60px' }}
-                  >
+                  <div className="flex justify-center pt-[60px]">
                     <div
+                      className="w-7 h-7 border-[3px] rounded-full animate-spin"
                       style={{
-                        width: '28px',
-                        height: '28px',
-                        border: '3px solid var(--color-border-medium)',
+                        borderColor: 'var(--color-border-medium)',
                         borderTopColor: '#2563eb',
-                        borderRadius: '50%',
-                        animation: 'spin 0.8s linear infinite',
                       }}
                       aria-label="검색 중"
                     />
                   </div>
                 ) : locationDenied && dojangs.length === 0 ? (
-                  <div style={{ padding: '24px 8px', color: 'var(--color-text-tertiary)', fontSize: '12px', textAlign: 'center' }}>
-                    <MapPin size={24} style={{ margin: '0 auto 8px', opacity: 0.4 }} />
+                  <div
+                    className="px-2 py-6 text-[12px] text-center"
+                    style={{ color: 'var(--color-text-tertiary)' }}
+                  >
+                    <MapPin size={24} className="mx-auto mb-2 opacity-40" />
                     <p>위치 접근이 거부되었습니다</p>
-                    <p style={{ marginTop: '4px', fontSize: '11px', opacity: 0.7 }}>검색어를 입력해주세요</p>
+                    <p className="mt-1 text-[11px] opacity-70">
+                      검색어를 입력해주세요
+                    </p>
                   </div>
                 ) : dojangs.length === 0 && !isLocating ? (
-                  <div style={{ padding: '24px 8px', color: 'var(--color-text-tertiary)', fontSize: '12px', textAlign: 'center' }}>
-                    <MapPin size={24} style={{ margin: '0 auto 8px', opacity: 0.4 }} />
+                  <div
+                    className="px-2 py-6 text-[12px] text-center"
+                    style={{ color: 'var(--color-text-tertiary)' }}
+                  >
+                    <MapPin size={24} className="mx-auto mb-2 opacity-40" />
                     <p>검색 결과가 없습니다</p>
                   </div>
                 ) : (
-                  <ul style={{ listStyle: 'none', padding: 0, margin: 0 }} aria-label="도장 목록">
+                  <ul className="list-none p-0 m-0" aria-label="도장 목록">
                     {dojangs.map((dojang) => {
-                      const tags = parseTags(dojang.category_name, dojang.place_name);
+                      const tags = parseTags(
+                        dojang.category_name,
+                        dojang.place_name,
+                      );
                       const dist = formatDistance(dojang.distance);
                       const sel = isSelected(dojang.id);
 
@@ -559,7 +557,7 @@ export default function DojangClient() {
                         <li
                           key={dojang.id}
                           id={`dj-card-${dojang.id}`}
-                          style={{ marginBottom: '8px' }}
+                          className="mb-2"
                         >
                           {/* double-bezel shell */}
                           <button
@@ -569,77 +567,66 @@ export default function DojangClient() {
                               setShowDetail(true);
                             }}
                             aria-pressed={sel}
+                            className="w-full text-left rounded-[14px] p-[2px] cursor-pointer transition-all duration-300"
                             style={{
-                              width: '100%',
-                              textAlign: 'left',
-                              background: sel ? 'rgba(29,78,216,0.06)' : 'var(--color-bg-tint)',
+                              background: sel
+                                ? 'rgba(29,78,216,0.06)'
+                                : 'var(--color-bg-tint)',
                               border: `1px solid ${sel ? 'rgba(29,78,216,0.35)' : 'var(--color-border)'}`,
-                              borderRadius: '14px',
-                              padding: '2px',
-                              cursor: 'pointer',
-                              transition: 'all 0.35s',
-                              fontFamily: 'inherit',
                             }}
                             onMouseEnter={(e) => {
                               if (!sel) {
-                                (e.currentTarget as HTMLElement).style.borderColor = 'rgba(29,78,216,0.2)';
-                                (e.currentTarget as HTMLElement).style.transform = 'translateX(2px)';
+                                (
+                                  e.currentTarget as HTMLElement
+                                ).style.borderColor = 'rgba(29,78,216,0.2)';
+                                (
+                                  e.currentTarget as HTMLElement
+                                ).style.transform = 'translateX(2px)';
                               }
                             }}
                             onMouseLeave={(e) => {
                               if (!sel) {
-                                (e.currentTarget as HTMLElement).style.borderColor = 'var(--color-border)';
-                                (e.currentTarget as HTMLElement).style.transform = 'translateX(0)';
+                                (
+                                  e.currentTarget as HTMLElement
+                                ).style.borderColor = 'var(--color-border)';
+                                (
+                                  e.currentTarget as HTMLElement
+                                ).style.transform = 'translateX(0)';
                               }
                             }}
                           >
                             {/* inner core */}
                             <div
+                              className="rounded-[12px] px-[14px] py-3"
                               style={{
                                 background: 'var(--color-bg-surface)',
-                                borderRadius: '12px',
-                                padding: '12px 14px',
-                                boxShadow: 'inset 0 1px 0 var(--color-highlight-shadow)',
+                                boxShadow:
+                                  'inset 0 1px 0 var(--color-highlight-shadow)',
                               }}
                             >
                               <div
-                                style={{
-                                  fontSize: '13px',
-                                  fontWeight: 700,
-                                  color: 'var(--color-text-primary)',
-                                  marginBottom: '3px',
-                                }}
+                                className="text-[13px] font-bold mb-[3px]"
+                                style={{ color: 'var(--color-text-primary)' }}
                               >
                                 {dojang.place_name}
                               </div>
                               <div
-                                style={{
-                                  fontSize: '10.5px',
-                                  color: 'var(--color-text-tertiary)',
-                                  marginBottom: '7px',
-                                }}
+                                className="text-[10.5px] mb-[7px]"
+                                style={{ color: 'var(--color-text-tertiary)' }}
                               >
                                 {dojang.address_name}
                               </div>
-                              <div
-                                style={{
-                                  display: 'flex',
-                                  alignItems: 'center',
-                                  justifyContent: 'space-between',
-                                }}
-                              >
-                                <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
+                              <div className="flex items-center justify-between">
+                                <div className="flex gap-1 flex-wrap">
                                   {tags.map((tag) => (
                                     <span
                                       key={tag}
+                                      className="text-[9.5px] font-medium px-[7px] py-[2px] rounded-[5px]"
                                       style={{
                                         background: 'var(--color-bg-tint)',
-                                        border: '1px solid var(--color-border-medium)',
+                                        border:
+                                          '1px solid var(--color-border-medium)',
                                         color: 'var(--color-text-tertiary)',
-                                        fontSize: '9.5px',
-                                        fontWeight: 500,
-                                        padding: '2px 7px',
-                                        borderRadius: '5px',
                                       }}
                                     >
                                       {tag}
@@ -647,15 +634,7 @@ export default function DojangClient() {
                                   ))}
                                 </div>
                                 {dist && (
-                                  <span
-                                    style={{
-                                      fontSize: '10px',
-                                      fontWeight: 700,
-                                      color: '#3b82f6',
-                                      flexShrink: 0,
-                                      marginLeft: '8px',
-                                    }}
-                                  >
+                                  <span className="text-[10px] font-bold text-[#3b82f6] shrink-0 ml-2">
                                     {dist}
                                   </span>
                                 )}
@@ -675,26 +654,16 @@ export default function DojangClient() {
           <div className="dojang-map">
             {!mapLoaded && (
               <div
-                style={{
-                  position: 'absolute',
-                  inset: 0,
-                  background: 'var(--color-bg-surface)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  zIndex: 10,
-                }}
+                className="absolute inset-0 flex items-center justify-center z-10"
+                style={{ background: 'var(--color-bg-surface)' }}
                 role="status"
                 aria-label="지도 불러오는 중"
               >
                 <div
+                  className="w-9 h-9 border-[3px] rounded-full animate-spin"
                   style={{
-                    width: '36px',
-                    height: '36px',
-                    border: '3px solid var(--color-border-medium)',
+                    borderColor: 'var(--color-border-medium)',
                     borderTopColor: '#2563eb',
-                    borderRadius: '50%',
-                    animation: 'spin 0.8s linear infinite',
                   }}
                 />
               </div>
@@ -703,7 +672,7 @@ export default function DojangClient() {
               ref={mapRef}
               role="application"
               aria-label="도장 위치 지도"
-              style={{ width: '100%', height: '100%' }}
+              className="w-full h-full"
             />
           </div>
         </div>
