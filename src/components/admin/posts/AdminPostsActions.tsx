@@ -25,6 +25,11 @@ interface AdminPostActionsProps {
 
 type ConfirmAction = 'toggleHidden' | 'delete' | 'restore' | null;
 
+const actionButtonClass =
+  'inline-flex items-center justify-center rounded-md p-2 text-text-secondary transition-colors duration-200 hover:bg-white/[0.08] hover:text-text-primary light:hover:bg-gray-100 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50';
+const actionPlaceholderClass =
+  'inline-flex h-[34px] w-[34px] items-center justify-center text-sm text-text-disabled';
+
 export default function AdminPostActions({
   id,
   title,
@@ -38,10 +43,6 @@ export default function AdminPostActions({
 
   const isDeleted = Boolean(deleted_at);
   const canViewDetail = status !== 'hidden';
-  const actionButtonClass =
-    'inline-flex items-center justify-center rounded-md p-2 text-zinc-500 transition-colors duration-200 hover:bg-gray-100 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50';
-  const actionPlaceholderClass =
-    'inline-flex h-[34px] w-[34px] items-center justify-center text-sm text-zinc-400';
 
   const handleView = () => {
     window.open(ROUTES.COMMUNITY_DETAIL(id), '_blank', 'noopener,noreferrer');

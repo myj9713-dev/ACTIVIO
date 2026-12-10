@@ -74,9 +74,9 @@ export default function AdminTablePagination({
   const isNextDisabled = disabled || currentPage === totalPages;
 
   return (
-    <footer className="flex flex-col gap-4 border-t border-[var(--color-border-medium)] px-2 py-4 sm:px-4 md:flex-row md:items-center md:justify-between">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
-        <p className="text-sm text-text-secondary">
+    <footer className="flex flex-col items-center gap-2 border-t border-[var(--color-border-medium)] px-2 py-4 sm:px-4 md:flex-row md:items-center md:justify-between md:gap-4">
+      <div className="flex flex-col items-center gap-2 sm:flex-row sm:items-center sm:gap-4">
+        <p className="text-center text-sm text-text-secondary md:text-left">
           총 {totalItems}개 중 {startItem}-{endItem}개 표시
         </p>
 
@@ -102,7 +102,7 @@ export default function AdminTablePagination({
       {totalPages > 1 ? (
         <nav
           aria-label="테이블 페이지 이동"
-          className="flex items-center justify-between gap-1.5 sm:justify-end sm:gap-2"
+          className="flex items-center justify-center gap-2 md:justify-end"
         >
           <button
             type="button"

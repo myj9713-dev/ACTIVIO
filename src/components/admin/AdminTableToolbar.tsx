@@ -31,7 +31,8 @@ export default function AdminTableToolbar<TFilter extends string>({
 }: AdminTableToolbarProps<TFilter>) {
   return (
     <section
-      className="w-full max-w-7xl px-4 py-4 sm:px-6"
+      className="sticky top-16 z-20 w-full max-w-7xl px-4 py-3 sm:px-6 md:static md:py-4"
+      style={{ background: 'var(--color-bg-page)' }}
       aria-label="데이터 검색 및 필터"
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
