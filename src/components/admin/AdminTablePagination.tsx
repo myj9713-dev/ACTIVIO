@@ -21,7 +21,7 @@ interface AdminTablePaginationProps {
 }
 
 const navigationButtonClass =
-  'inline-flex h-9 min-w-9 items-center justify-center rounded-md border px-3 text-sm font-medium transition-colors duration-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-40';
+  'inline-flex h-9 min-w-8 items-center justify-center rounded-md border px-2.5 text-sm font-medium transition-colors duration-50 sm:min-w-9 sm:px-3 aria-disabled:cursor-not-allowed aria-disabled:opacity-40';
 
 function buildPaginationItems(
   currentPage: number,
@@ -74,7 +74,7 @@ export default function AdminTablePagination({
   const isNextDisabled = disabled || currentPage === totalPages;
 
   return (
-    <footer className="flex flex-col gap-4 border-t border-[var(--color-border-medium)] px-4 py-4 md:flex-row md:items-center md:justify-between">
+    <footer className="flex flex-col gap-4 border-t border-[var(--color-border-medium)] px-2 py-4 sm:px-4 md:flex-row md:items-center md:justify-between">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
         <p className="text-sm text-text-secondary">
           총 {totalItems}개 중 {startItem}-{endItem}개 표시
@@ -102,7 +102,7 @@ export default function AdminTablePagination({
       {totalPages > 1 ? (
         <nav
           aria-label="테이블 페이지 이동"
-          className="flex items-center justify-between gap-2 sm:justify-end"
+          className="flex items-center justify-between gap-1.5 sm:justify-end sm:gap-2"
         >
           <button
             type="button"
@@ -123,13 +123,13 @@ export default function AdminTablePagination({
             <ChevronLeft className="size-4" />
           </button>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 sm:gap-2">
             {visibleItems.map((item) => {
               if (typeof item !== 'number') {
                 return (
                   <span
                     key={item}
-                    className="inline-flex h-9 min-w-9 items-center justify-center text-[color:var(--color-text-disabled)]"
+                    className="inline-flex h-9 min-w-7 items-center justify-center text-[color:var(--color-text-disabled)] sm:min-w-9"
                   >
                     <MoreHorizontal className="size-4" />
                   </span>
