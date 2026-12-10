@@ -131,6 +131,7 @@ export default function AdminSupportTableClient({
     activeFilter: activeSection,
     currentPage,
     searchQuery,
+    appliedSearchQuery,
     setFilter,
     setPage,
     setSearchQuery,
@@ -141,9 +142,22 @@ export default function AdminSupportTableClient({
     defaultFilter: 'dojang',
     validFilters: SUPPORT_SECTION_FILTERS.map((filter) => filter.value),
     resetSearchOnFilterChange: true,
+    resetSearchOnMount: true,
   });
 
   const isDojangSection = activeSection === 'dojang';
+  const hasSearchQuery = appliedSearchQuery.trim().length > 0;
+
+  const dojangEmptyMessage = hasSearchQuery
+    ? '조건에 맞는 도장 인증 요청이 없습니다.'
+    : '도장 인증 요청이 없습니다.';
+  const reportEmptyMessage = hasSearchQuery
+    ? '조건에 맞는 신고 내역이 없습니다.'
+    : '신고 내역이 없습니다.';
+  const activeEmptyMessage = isDojangSection
+    ? dojangEmptyMessage
+    : reportEmptyMessage;
+
   const activeMobileRows: Array<AdminDojangVerificationRow | AdminReportRow> =
     isDojangSection ? dojangVerifications : reports;
 
@@ -206,6 +220,7 @@ export default function AdminSupportTableClient({
           {activeMobileRows.length === 0 ? (
             <div
               className="rounded-md px-4 py-10 text-center text-sm"
+              aria-live="polite"
               style={{
                 background: 'var(--color-bg-surface)',
                 borderWidth: '1px',
@@ -214,9 +229,7 @@ export default function AdminSupportTableClient({
                 color: 'var(--color-text-disabled)',
               }}
             >
-              {isDojangSection
-                ? '도장 인증 요청이 없습니다.'
-                : '신고 내역이 없습니다.'}
+              {activeEmptyMessage}
             </div>
           ) : isDojangSection ? (
             (paginatedMobileRows as AdminDojangVerificationRow[]).map((row) => (
@@ -371,7 +384,7 @@ export default function AdminSupportTableClient({
             columns={DOJANG_COLUMNS}
             currentPage={currentPage}
             data={dojangVerifications}
-            emptyMessage="도장 인증 요청이 없습니다."
+            emptyMessage={dojangEmptyMessage}
             getRowKey={(row) => row.id}
             initialPageSize={pageSize}
             isLoading={isPending}
@@ -386,7 +399,7 @@ export default function AdminSupportTableClient({
             columns={REPORT_COLUMNS}
             currentPage={currentPage}
             data={reports}
-            emptyMessage="신고 내역이 없습니다."
+            emptyMessage={reportEmptyMessage}
             getRowKey={(row) => row.id}
             initialPageSize={pageSize}
             isLoading={isPending}

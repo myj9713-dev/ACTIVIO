@@ -1,6 +1,13 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  type KeyboardEvent,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import Image from 'next/image';
 import { Menu, Search, X } from 'lucide-react';
 import PromoAdSidebar from '@/components/community/PromoAdSidebar';
@@ -12,6 +19,7 @@ import {
   type SportNewsCategory,
 } from '@/types/news';
 import { formatDate } from '@/utils/formatDate';
+import { usePathname } from 'next/navigation';
 
 type FilterCategory = '전체' | SportNewsCategory;
 
@@ -30,11 +38,46 @@ interface NewsFeedListProps {
 }
 
 export function NewsFeedList({ items, isError = false }: NewsFeedListProps) {
+  const pathname = usePathname();
   const [selectedCategory, setSelectedCategory] =
     useState<FilterCategory>('전체');
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchInput, setSearchInput] = useState('');
+  const [submittedQuery, setSubmittedQuery] = useState('');
+  const isComposingRef = useRef(false);
   const [hoveredCategory, setHoveredCategory] =
     useState<SportNewsCategory | null>(null);
+
+  useEffect(() => {
+    setSearchInput('');
+    setSubmittedQuery('');
+  }, [pathname]);
+
+  const handleSearchSubmit = useCallback(() => {
+    if (isComposingRef.current) {
+      return;
+    }
+    setSubmittedQuery(searchInput.trim());
+  }, [searchInput]);
+
+  const handleClearSearch = useCallback(() => {
+    isComposingRef.current = false;
+    setSearchInput('');
+    setSubmittedQuery('');
+  }, []);
+
+  const handleSearchKeyDown = useCallback(
+    (e: KeyboardEvent<HTMLInputElement>) => {
+      if (
+        e.key === 'Enter' &&
+        !e.nativeEvent.isComposing &&
+        !isComposingRef.current
+      ) {
+        e.preventDefault();
+        handleSearchSubmit();
+      }
+    },
+    [handleSearchSubmit],
+  );
 
   const [drawerOpen, setDrawerOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -87,8 +130,15 @@ export function NewsFeedList({ items, isError = false }: NewsFeedListProps) {
         }
       }
     };
-    document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
+    document.addEventListener(
+      'keydown',
+      handleKeyDown as unknown as EventListener,
+    );
+    return () =>
+      document.removeEventListener(
+        'keydown',
+        handleKeyDown as unknown as EventListener,
+      );
   }, [drawerOpen, closeDrawer]);
 
   const sportsWithCategory = useMemo(() => {
@@ -105,7 +155,7 @@ export function NewsFeedList({ items, isError = false }: NewsFeedListProps) {
   }, []);
 
   const filteredItems = useMemo(() => {
-    const normalizedQuery = searchQuery.trim().toLowerCase();
+    const normalizedQuery = submittedQuery.trim().toLowerCase();
     return items.filter((item) => {
       const matchCategory =
         selectedCategory === '전체' || item.category === selectedCategory;
@@ -115,7 +165,7 @@ export function NewsFeedList({ items, isError = false }: NewsFeedListProps) {
         item.source.toLowerCase().includes(normalizedQuery);
       return matchCategory && matchSearch;
     });
-  }, [items, selectedCategory, searchQuery]);
+  }, [items, selectedCategory, submittedQuery]);
 
   return (
     <section
@@ -210,7 +260,7 @@ export function NewsFeedList({ items, isError = false }: NewsFeedListProps) {
             </button>
 
             <div
-              className="flex items-center gap-2 flex-1 h-10 rounded-full px-4"
+              className="flex items-center gap-2 flex-1 h-10 rounded-full pl-4 pr-2"
               style={{
                 background: 'var(--color-bg-tint)',
                 borderWidth: '1px',
@@ -218,19 +268,45 @@ export function NewsFeedList({ items, isError = false }: NewsFeedListProps) {
                 borderColor: 'var(--color-border-medium)',
               }}
             >
-              <Search
-                size={14}
-                className="opacity-40 shrink-0"
-                aria-hidden="true"
-              />
               <input
                 type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                autoComplete="off"
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                onCompositionStart={() => {
+                  isComposingRef.current = true;
+                }}
+                onCompositionEnd={(e) => {
+                  isComposingRef.current = false;
+                  setSearchInput(e.currentTarget.value);
+                }}
+                onKeyDown={handleSearchKeyDown}
                 placeholder="뉴스 제목 또는 언론사 검색..."
                 aria-label="뉴스 제목 또는 언론사 검색"
-                className="flex-1 bg-transparent border-none outline-none text-text-primary min-w-0 text-[13.5px]"
+                className="flex-1 bg-transparent border-none outline-none text-text-primary min-w-0 text-[13.5px] [&::-webkit-search-cancel-button]:hidden"
               />
+
+              {searchInput.length > 0 && (
+                <button
+                  type="button"
+                  onClick={handleClearSearch}
+                  aria-label="검색어 지우기"
+                  className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full text-sm font-medium transition-colors duration-150 hover:bg-black/10"
+                  style={{ color: 'var(--color-text-tertiary)' }}
+                >
+                  ×
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={handleSearchSubmit}
+                aria-label="뉴스 검색 실행"
+                className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors duration-150 hover:bg-black/10"
+                style={{ color: 'var(--color-text-secondary)' }}
+              >
+                <Search size={14} className="opacity-70" aria-hidden="true" />
+              </button>
             </div>
           </div>
 

@@ -1,12 +1,18 @@
 'use client';
 
 import Image from 'next/image';
-import { useMemo, useState } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import {
+  type KeyboardEvent,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Search, ChevronLeft, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import CompetitionCard from '@/components/competition/CompetitionCard';
-import { useDebounce } from '@/hooks/useDebounce';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 import { useCompetition } from '@/hooks/useCompetition';
 import { useAuth } from '@/hooks/useAuth';
@@ -225,11 +231,49 @@ export default function CompetitionClient({
   const searchParams = useSearchParams();
   const activeTab = searchParams.get('tab') ?? '전체';
 
+  const pathname = usePathname();
   const [searchQuery, setSearchQuery] = useState('');
+  const [submittedSearch, setSubmittedSearch] = useState('');
+  const isComposingRef = useRef(false);
+
+  useEffect(() => {
+    setSearchQuery('');
+    setSubmittedSearch('');
+  }, [pathname]);
+
+  const handleSearchSubmit = useCallback(() => {
+    if (isComposingRef.current) {
+      return;
+    }
+    setSubmittedSearch(searchQuery.trim());
+  }, [searchQuery]);
+
+  const handleClearSearch = useCallback(() => {
+    isComposingRef.current = false;
+    setSearchQuery('');
+    setSubmittedSearch('');
+  }, []);
+
+  const handleSearchKeyDown = useCallback(
+    (e: KeyboardEvent<HTMLInputElement>) => {
+      if (
+        e.key === 'Enter' &&
+        !e.nativeEvent.isComposing &&
+        !isComposingRef.current
+      ) {
+        e.preventDefault();
+        handleSearchSubmit();
+      }
+    },
+    [handleSearchSubmit],
+  );
+
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
-  const debouncedSearch = useDebounce(searchQuery, 300);
   const { user } = useAuth();
   const isAdmin = user?.role === 'admin';
+
+  const trimmedSubmittedSearch = submittedSearch.trim();
+  const hasSearchKeyword = trimmedSubmittedSearch.length > 0;
 
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } =
     useCompetition(initialCompetitions);
@@ -245,29 +289,29 @@ export default function CompetitionClient({
     router.replace(`?${params.toString()}`, { scroll: false });
   };
 
-  const filteredCompetitions = useMemo(
-    () =>
-      competitions
-        .filter((c) => {
-          const matchTab =
-            activeTab === '전체' || getStatus(c.apply_deadline) === activeTab;
-          const matchSearch = c.name
-            .toLowerCase()
-            .includes(debouncedSearch.toLowerCase());
-          return matchTab && matchSearch;
-        })
-        .sort((a, b) => {
-          const sA = getStatus(a.apply_deadline);
-          const sB = getStatus(b.apply_deadline);
-          if (sA === '모집완료' && sB !== '모집완료') return 1;
-          if (sA !== '모집완료' && sB === '모집완료') return -1;
-          return (
-            new Date(a.apply_deadline).getTime() -
-            new Date(b.apply_deadline).getTime()
-          );
-        }),
-    [competitions, activeTab, debouncedSearch],
-  );
+  const filteredCompetitions = useMemo(() => {
+    const normalizedQuery = trimmedSubmittedSearch.toLowerCase();
+    return competitions
+      .filter((c) => {
+        const matchTab =
+          activeTab === '전체' || getStatus(c.apply_deadline) === activeTab;
+        const matchSearch =
+          !normalizedQuery ||
+          c.name.toLowerCase().includes(normalizedQuery) ||
+          c.location.toLowerCase().includes(normalizedQuery);
+        return matchTab && matchSearch;
+      })
+      .sort((a, b) => {
+        const sA = getStatus(a.apply_deadline);
+        const sB = getStatus(b.apply_deadline);
+        if (sA === '모집완료' && sB !== '모집완료') return 1;
+        if (sA !== '모집완료' && sB === '모집완료') return -1;
+        return (
+          new Date(a.apply_deadline).getTime() -
+          new Date(b.apply_deadline).getTime()
+        );
+      });
+  }, [competitions, activeTab, trimmedSubmittedSearch]);
 
   const eventDates = useMemo(() => {
     const set = new Set<string>();
@@ -397,7 +441,7 @@ export default function CompetitionClient({
           }}
         >
           <div
-            className="flex items-center gap-2 flex-1 h-9 rounded-[5px] px-3"
+            className="flex items-center gap-2 flex-1 h-9 rounded-[5px] pl-3 pr-1.5"
             style={{
               background: 'var(--color-bg-tint)',
               borderWidth: '1px',
@@ -405,18 +449,48 @@ export default function CompetitionClient({
               borderColor: 'var(--color-border-medium)',
             }}
           >
-            <Search size={13} className="opacity-30 shrink-0" />
             <input
               type="search"
+              autoComplete="off"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
+              onCompositionStart={() => {
+                isComposingRef.current = true;
+              }}
+              onCompositionEnd={(e) => {
+                isComposingRef.current = false;
+                setSearchQuery(e.currentTarget.value);
+              }}
+              onKeyDown={handleSearchKeyDown}
               placeholder="대회 검색..."
               aria-label="대회 검색"
-              className="flex-1 min-w-0 bg-transparent border-none outline-none text-[13px]"
+              className="flex-1 min-w-0 bg-transparent border-none outline-none text-[13px] [&::-webkit-search-cancel-button]:hidden"
               style={{
                 color: 'var(--color-text-primary)',
               }}
             />
+
+            {searchQuery.length > 0 && (
+              <button
+                type="button"
+                onClick={handleClearSearch}
+                aria-label="검색어 지우기"
+                className="flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full text-xs font-medium transition-colors duration-150 hover:bg-black/10"
+                style={{ color: 'var(--color-text-tertiary)' }}
+              >
+                ×
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={handleSearchSubmit}
+              aria-label="대회 검색 실행"
+              className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-sm transition-colors duration-150 hover:bg-black/10"
+              style={{ color: 'var(--color-text-secondary)' }}
+            >
+              <Search size={13} className="opacity-70" aria-hidden="true" />
+            </button>
           </div>
           {isAdmin && (
             <Link
@@ -449,6 +523,21 @@ export default function CompetitionClient({
                 </li>
               ))}
             </ul>
+          ) : hasSearchKeyword ? (
+            <div
+              className="flex flex-col items-center justify-center py-28 rounded-xl text-[15px]"
+              style={{
+                background: 'var(--color-bg-surface)',
+                borderWidth: '1px',
+                borderStyle: 'solid',
+                borderColor: 'var(--color-border-medium)',
+                color: 'var(--color-text-secondary)',
+              }}
+              aria-live="polite"
+              aria-atomic="true"
+            >
+              조건에 맞는 대회가 없습니다.
+            </div>
           ) : (
             <div
               className="flex flex-col items-center justify-center py-20 text-[15px]"

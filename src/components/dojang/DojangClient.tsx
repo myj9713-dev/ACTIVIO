@@ -1,7 +1,13 @@
 'use client';
-import { useState, useRef, useCallback, useEffect } from 'react';
+import {
+  type KeyboardEvent,
+  useState,
+  useRef,
+  useCallback,
+  useEffect,
+} from 'react';
+import { usePathname } from 'next/navigation';
 import { Search, MapPin } from 'lucide-react';
-import { useDebounce } from '@/hooks/useDebounce';
 import Script from 'next/script';
 
 interface KakaoPlace {
@@ -15,6 +21,13 @@ interface KakaoPlace {
   y: string;
   distance?: string;
 }
+
+interface NaverInfoWindowLike {
+  close: () => void;
+  open: (_map: naver.maps.Map, _anchor: naver.maps.Marker) => void;
+}
+
+const SPORT_KEYWORDS = ['유도', '주짓수', '복싱', 'MMA', '레슬링', '태권도'];
 
 function parseTags(categoryName: string, placeName: string): string[] {
   const tags: string[] = [];
@@ -41,7 +54,11 @@ function formatDistance(dist?: string): string {
 }
 
 export default function DojangClient() {
+  const pathname = usePathname();
   const [searchQuery, setSearchQuery] = useState('');
+  const [hasSearched, setHasSearched] = useState(false);
+  const isComposingRef = useRef(false);
+
   const [dojangs, setDojangs] = useState<KakaoPlace[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isLocating, setIsLocating] = useState(false);
@@ -53,10 +70,13 @@ export default function DojangClient() {
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstance = useRef<naver.maps.Map | undefined>(undefined);
   const markersRef = useRef<naver.maps.Marker[]>([]);
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const infoWindowRef = useRef<any>(undefined);
+  const infoWindowRef = useRef<NaverInfoWindowLike | undefined>(undefined);
   const cardListRef = useRef<HTMLDivElement>(null);
-  const debouncedSearch = useDebounce(searchQuery, 500);
+
+  useEffect(() => {
+    setSearchQuery('');
+    setHasSearched(false);
+  }, [pathname]);
 
   const buildInfoWindowHTML = useCallback((place: KakaoPlace): string => {
     const esc = (s: string) =>
@@ -68,7 +88,6 @@ export default function DojangClient() {
     const dist = formatDistance(place.distance);
     const kakaoUrl =
       place.place_url || `https://place.map.kakao.com/${place.id}`;
-    // 이 InfoWindow는 의도적으로 다크 고정 — CSS 변수 불가(JS template literal)
     return `<div style="background:#1e1e1e;border:1px solid rgba(255,255,255,0.12);border-radius:12px;padding:14px 16px;min-width:180px;max-width:240px;box-shadow:0 8px 24px rgba(0,0,0,0.45);position:relative;font-family:inherit;">
       <button onclick="if(window.__closeIW)window.__closeIW();" style="position:absolute;top:8px;right:8px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.1);border-radius:50%;width:20px;height:20px;color:rgba(255,255,255,0.5);cursor:pointer;font-size:11px;line-height:20px;padding:0;">✕</button>
       <div style="font-size:13px;font-weight:700;color:#f0f0f0;margin-bottom:4px;padding-right:24px;">${esc(place.place_name)}</div>
@@ -106,8 +125,12 @@ export default function DojangClient() {
 
         window.naver.maps.Event.addListener(marker, 'click', () => {
           if (infoWindowRef.current) infoWindowRef.current.close();
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          const NaverMaps = window.naver.maps as any;
+          const NaverMaps = window.naver.maps as unknown as {
+            InfoWindow: new (
+              _opts: Record<string, unknown>,
+            ) => NaverInfoWindowLike;
+            Point: new (_x: number, _y: number) => unknown;
+          };
           const iw = new NaverMaps.InfoWindow({
             content: buildInfoWindowHTML(place),
             borderWidth: 0,
@@ -127,8 +150,6 @@ export default function DojangClient() {
     },
     [clearMarkers, buildInfoWindowHTML],
   );
-
-  const SPORT_KEYWORDS = ['유도', '주짓수', '복싱', 'MMA', '레슬링', '태권도'];
 
   const fetchKakaoKeywords = useCallback(
     async (keywords: string[], extraParams = '') => {
@@ -197,25 +218,29 @@ export default function DojangClient() {
 
   const initMap = useCallback(() => {
     if (!mapRef.current || !window.naver) return;
-    mapInstance.current = new window.naver.maps.Map(mapRef.current, {
+    const map = new window.naver.maps.Map(mapRef.current, {
       center: new window.naver.maps.LatLng(37.5665, 126.978),
       zoom: 12,
     });
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    window.naver.maps.Event.addListener(
-      mapInstance.current as any,
-      'click',
-      () => {
-        if (infoWindowRef.current) infoWindowRef.current.close();
-        setSelectedId(null);
-      },
-    );
+    mapInstance.current = map;
+    const NaverEvent = window.naver.maps.Event as unknown as {
+      addListener: (
+        _target: naver.maps.Map,
+        _eventName: string,
+        _handler: () => void,
+      ) => void;
+    };
+    NaverEvent.addListener(map, 'click', () => {
+      if (infoWindowRef.current) infoWindowRef.current.close();
+      setSelectedId(null);
+    });
     setMapLoaded(true);
 
-    // 기본 목록 먼저 표시
-    fetchDefaultDojangs();
+    if (!navigator.geolocation) {
+      fetchDefaultDojangs();
+      return;
+    }
 
-    // 위치 권한이 있으면 내 위치 기반으로 업데이트
     setIsLocating(true);
     navigator.geolocation.getCurrentPosition(
       ({ coords: { latitude, longitude } }) => {
@@ -227,11 +252,14 @@ export default function DojangClient() {
       () => {
         setLocationDenied(true);
         setIsLocating(false);
+        fetchDefaultDojangs();
       },
+      { enableHighAccuracy: false, timeout: 3000, maximumAge: 60000 },
     );
   }, [fetchDefaultDojangs, fetchByLocation]);
 
   const handleUseMyLocation = () => {
+    if (!navigator.geolocation) return;
     setIsLocating(true);
     setLocationDenied(false);
     navigator.geolocation.getCurrentPosition(
@@ -245,30 +273,74 @@ export default function DojangClient() {
         setLocationDenied(true);
         setIsLocating(false);
       },
+      { enableHighAccuracy: false, timeout: 5000, maximumAge: 10000 },
     );
   };
 
-  const handleSearch = useCallback(async () => {
-    if (!debouncedSearch.trim()) return;
-    setIsLoading(true);
-    try {
-      const keywords = SPORT_KEYWORDS.map((kw) => `${debouncedSearch} ${kw}`);
-      const docs = await fetchKakaoKeywords(keywords);
-      setDojangs(docs);
-      setSelectedId(null);
-      setShowDetail(false);
-      displayMarkers(docs);
-    } catch {
-      // silent
-    } finally {
-      setIsLoading(false);
-    }
-  }, [debouncedSearch, fetchKakaoKeywords, displayMarkers]);
+  const executeSearch = useCallback(
+    async (queryText: string) => {
+      const trimmed = queryText.trim();
+      if (!trimmed) {
+        if (hasSearched && mapLoaded) {
+          setHasSearched(false);
+          await fetchDefaultDojangs();
+        }
+        return;
+      }
 
-  // 실시간 검색 — debouncedSearch 변경 시 자동 실행
-  useEffect(() => {
-    if (debouncedSearch.trim()) handleSearch();
-  }, [debouncedSearch, handleSearch]);
+      setHasSearched(true);
+      setIsLoading(true);
+      try {
+        const keywords = SPORT_KEYWORDS.map((kw) => `${trimmed} ${kw}`);
+        const docs = await fetchKakaoKeywords(keywords);
+        setDojangs(docs);
+        setSelectedId(null);
+        setShowDetail(false);
+        displayMarkers(docs);
+      } catch {
+        // silent
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [
+      fetchDefaultDojangs,
+      fetchKakaoKeywords,
+      displayMarkers,
+      hasSearched,
+      mapLoaded,
+    ],
+  );
+
+  const handleSearchSubmit = useCallback(() => {
+    if (isComposingRef.current || isLoading) {
+      return;
+    }
+    void executeSearch(searchQuery);
+  }, [executeSearch, isLoading, searchQuery]);
+
+  const handleClearSearch = useCallback(() => {
+    isComposingRef.current = false;
+    setSearchQuery('');
+    if (hasSearched && mapLoaded) {
+      setHasSearched(false);
+      void fetchDefaultDojangs();
+    }
+  }, [fetchDefaultDojangs, hasSearched, mapLoaded]);
+
+  const handleSearchKeyDown = useCallback(
+    (e: KeyboardEvent<HTMLInputElement>) => {
+      if (
+        e.key === 'Enter' &&
+        !e.nativeEvent.isComposing &&
+        !isComposingRef.current
+      ) {
+        e.preventDefault();
+        handleSearchSubmit();
+      }
+    },
+    [handleSearchSubmit],
+  );
 
   const isSelected = (id: string) => selectedId === id;
   const selectedDojang = dojangs.find((d) => d.id === selectedId) ?? null;
@@ -277,7 +349,7 @@ export default function DojangClient() {
     <>
       <Script
         src={`https://openapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=${process.env.NEXT_PUBLIC_NAVER_MAP_CLIENT_ID}`}
-        strategy="lazyOnload"
+        strategy="afterInteractive"
         onLoad={initMap}
       />
 
@@ -315,29 +387,55 @@ export default function DojangClient() {
             }}
           >
             <div
-              className="flex items-center gap-2 rounded-[10px] px-3 py-2 w-[clamp(120px,35vw,260px)]"
+              className="flex items-center gap-1.5 rounded-[10px] pl-3 pr-1.5 py-1.5 w-[clamp(140px,38vw,280px)]"
               style={{
                 background: 'var(--color-bg-surface)',
                 boxShadow: 'inset 0 1px 2px rgba(0,0,0,0.04)',
               }}
             >
-              <Search
-                size={13}
-                className="shrink-0"
-                style={{ color: 'var(--color-text-tertiary)' }}
-                aria-hidden="true"
-              />
               <input
                 type="search"
+                autoComplete="off"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
+                onCompositionStart={() => {
+                  isComposingRef.current = true;
+                }}
+                onCompositionEnd={(e) => {
+                  isComposingRef.current = false;
+                  setSearchQuery(e.currentTarget.value);
+                }}
+                onKeyDown={handleSearchKeyDown}
                 placeholder={
                   isLocating ? '현재 위치 확인 중...' : '지역 / 도장명 검색...'
                 }
                 aria-label="도장 검색"
-                className="flex-1 min-w-0 bg-transparent border-none outline-none text-[14px]"
+                className="flex-1 min-w-0 bg-transparent border-none outline-none text-[14px] [&::-webkit-search-cancel-button]:hidden"
                 style={{ color: 'var(--color-text-primary)' }}
               />
+
+              {searchQuery.length > 0 && (
+                <button
+                  type="button"
+                  onClick={handleClearSearch}
+                  aria-label="검색어 지우기"
+                  className="flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full text-xs font-medium transition-colors duration-150 hover:bg-black/10"
+                  style={{ color: 'var(--color-text-tertiary)' }}
+                >
+                  ×
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={handleSearchSubmit}
+                disabled={isLoading}
+                aria-label="도장 검색 실행"
+                className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-sm transition-colors duration-150 hover:bg-black/10 disabled:cursor-wait disabled:opacity-50"
+                style={{ color: 'var(--color-text-tertiary)' }}
+              >
+                <Search size={13} aria-hidden="true" />
+              </button>
             </div>
           </div>
 
@@ -519,12 +617,14 @@ export default function DojangClient() {
             ) : (
               <>
                 {/* Count */}
-                {dojangs.length > 0 && (
+                {!isLoading && dojangs.length > 0 && (
                   <p
                     className="text-[10.5px] mb-2.5 font-medium"
                     style={{ color: 'var(--color-text-tertiary)' }}
                   >
-                    내 위치 5km 이내 도장 {dojangs.length}곳
+                    {hasSearched
+                      ? `검색 결과 ${dojangs.length}곳`
+                      : `내 위치 5km 이내 도장 ${dojangs.length}곳`}
                   </p>
                 )}
 
@@ -540,25 +640,38 @@ export default function DojangClient() {
                       aria-label="검색 중"
                     />
                   </div>
-                ) : locationDenied && dojangs.length === 0 ? (
-                  <div
-                    className="px-2 py-6 text-[12px] text-center"
-                    style={{ color: 'var(--color-text-tertiary)' }}
-                  >
-                    <MapPin size={24} className="mx-auto mb-2 opacity-40" />
-                    <p>위치 접근이 거부되었습니다</p>
-                    <p className="mt-1 text-[11px] opacity-70">
-                      검색어를 입력해주세요
-                    </p>
-                  </div>
                 ) : dojangs.length === 0 && !isLocating ? (
-                  <div
-                    className="px-2 py-6 text-[12px] text-center"
-                    style={{ color: 'var(--color-text-tertiary)' }}
-                  >
-                    <MapPin size={24} className="mx-auto mb-2 opacity-40" />
-                    <p>검색 결과가 없습니다</p>
-                  </div>
+                  hasSearched ? (
+                    <div
+                      className="px-2 py-6 text-[12px] text-center"
+                      style={{ color: 'var(--color-text-tertiary)' }}
+                    >
+                      <MapPin size={24} className="mx-auto mb-2 opacity-40" />
+                      <p>검색 결과가 없습니다</p>
+                      <p className="mt-1 text-[11px] opacity-70">
+                        다른 지역이나 도장명으로 검색해보세요
+                      </p>
+                    </div>
+                  ) : locationDenied ? (
+                    <div
+                      className="px-2 py-6 text-[12px] text-center"
+                      style={{ color: 'var(--color-text-tertiary)' }}
+                    >
+                      <MapPin size={24} className="mx-auto mb-2 opacity-40" />
+                      <p>위치 접근이 거부되었습니다</p>
+                      <p className="mt-1 text-[11px] opacity-70">
+                        검색어를 입력해주세요
+                      </p>
+                    </div>
+                  ) : (
+                    <div
+                      className="px-2 py-6 text-[12px] text-center"
+                      style={{ color: 'var(--color-text-tertiary)' }}
+                    >
+                      <MapPin size={24} className="mx-auto mb-2 opacity-40" />
+                      <p>검색 결과가 없습니다</p>
+                    </div>
+                  )
                 ) : (
                   <ul className="list-none p-0 m-0" aria-label="도장 목록">
                     {dojangs.map((dojang) => {

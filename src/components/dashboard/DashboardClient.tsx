@@ -2,10 +2,7 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import {
-  Search,
   MapPin,
   Trophy,
   FileText,
@@ -62,8 +59,6 @@ export default function DashboardClient({
   news = [],
   newsError = false,
 }: Props) {
-  const [searchQuery, setSearchQuery] = useState('');
-  const router = useRouter();
   const isGuest = profile === null;
   const isAdmin = profile?.role === 'admin';
   const featured = notices[0] ?? null;
@@ -71,13 +66,6 @@ export default function DashboardClient({
   const hasNews = !newsError && news.length > 0;
   const featuredNews = hasNews ? news[0] : null;
   const sideNews = hasNews ? news.slice(1, 4) : [];
-
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (searchQuery.trim()) {
-      router.push(`/community?q=${encodeURIComponent(searchQuery.trim())}`);
-    }
-  };
 
   const cardSurfaceStyle: React.CSSProperties = {
     background: 'var(--color-bg-surface)',
@@ -114,34 +102,6 @@ export default function DashboardClient({
               </>
             )}
           </h1>
-
-          <form
-            onSubmit={handleSearch}
-            className="flex items-center max-w-[280px] w-full"
-          >
-            <div
-              className="flex items-center gap-2 w-full h-9 rounded-lg px-3"
-              style={{
-                background: 'var(--color-bg-tint)',
-                borderWidth: '1px',
-                borderStyle: 'solid',
-                borderColor: 'var(--color-border-medium)',
-              }}
-            >
-              <Search
-                size={13}
-                className="shrink-0"
-                style={{ color: 'var(--color-text-hint)' }}
-              />
-              <input
-                type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="검색..."
-                className="flex-1 bg-transparent border-none outline-none text-text-primary min-w-0 text-[13px]"
-              />
-            </div>
-          </form>
         </div>
 
         {/* ── Row 1: Notice + Competitions ── */}

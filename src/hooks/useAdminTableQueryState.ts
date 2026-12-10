@@ -4,6 +4,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   useTransition,
 } from 'react';
@@ -14,7 +15,6 @@ import {
   parsePositiveIntParam,
   updateSearchParams,
 } from '@/lib/urlSearchParams';
-import { useDebounce } from '@/hooks/useDebounce';
 
 type NavigationMode = 'push' | 'replace';
 
@@ -25,7 +25,7 @@ interface UseAdminTableQueryStateOptions<TFilter extends string> {
   defaultPage?: number;
   defaultSearch?: string;
   resetSearchOnFilterChange?: boolean;
-  searchDebounceMs?: number;
+  resetSearchOnMount?: boolean;
   navigationMode?: {
     page?: NavigationMode;
     filter?: NavigationMode;
@@ -44,18 +44,18 @@ export function useAdminTableQueryState<TFilter extends string>({
   defaultPage = 1,
   defaultSearch = '',
   resetSearchOnFilterChange = false,
-  searchDebounceMs = 300,
+  resetSearchOnMount = false,
   navigationMode,
 }: UseAdminTableQueryStateOptions<TFilter>) {
   const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
   const [isPending, startTransition] = useTransition();
+
   const pageParamState = useMemo(
     () => parsePositiveIntParam(searchParams.get('page'), defaultPage),
     [defaultPage, searchParams],
   );
-
   const currentPage = pageParamState.value;
 
   const appliedFilter = useMemo(
@@ -75,11 +75,38 @@ export function useAdminTableQueryState<TFilter extends string>({
     [defaultSearch, searchParams],
   );
 
-  const [searchInput, setSearchInput] = useState(appliedSearchQuery);
+  const [searchInput, setSearchInput] = useState('');
+  const prevPathnameRef = useRef<string | null>(null);
 
   useEffect(() => {
-    setSearchInput(appliedSearchQuery);
-  }, [appliedSearchQuery]);
+    const isPathnameChanged =
+      prevPathnameRef.current !== null && prevPathnameRef.current !== pathname;
+    prevPathnameRef.current = pathname;
+
+    if (isPathnameChanged || resetSearchOnMount) {
+      setSearchInput('');
+    }
+
+    if (resetSearchOnMount && searchParams.get('search')) {
+      const nextSearchParams = updateSearchParams(searchParams, {
+        search: null,
+      });
+      const nextQueryString = nextSearchParams.toString();
+      const nextUrl = nextQueryString
+        ? `${pathname}?${nextQueryString}`
+        : pathname;
+
+      if (
+        nextUrl !==
+        `${pathname}${searchParams.toString() ? `?${searchParams.toString()}` : ''}`
+      ) {
+        startTransition(() => {
+          router.replace(nextUrl, { scroll: false });
+        });
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname, resetSearchOnMount]);
 
   useEffect(() => {
     if (!isPending) {
@@ -87,7 +114,6 @@ export function useAdminTableQueryState<TFilter extends string>({
     }
   }, [appliedFilter, isPending]);
 
-  const debouncedSearchInput = useDebounce(searchInput, searchDebounceMs);
   const currentQueryString = searchParams.toString();
   const currentUrl = currentQueryString
     ? `${pathname}?${currentQueryString}`
@@ -97,6 +123,7 @@ export function useAdminTableQueryState<TFilter extends string>({
     (
       updates: Record<string, string | null | undefined>,
       mode: NavigationMode = 'replace',
+      useTransitionWrap = true,
     ) => {
       const nextSearchParams = updateSearchParams(searchParams, updates);
       const nextQueryString = nextSearchParams.toString();
@@ -108,20 +135,24 @@ export function useAdminTableQueryState<TFilter extends string>({
         return;
       }
 
-      if (mode === 'push') {
-        startTransition(() => {
+      const run = () => {
+        if (mode === 'push') {
           router.push(nextUrl, { scroll: false });
-        });
-        return;
-      }
+        } else {
+          router.replace(nextUrl, { scroll: false });
+        }
+      };
 
-      startTransition(() => {
-        router.replace(nextUrl, { scroll: false });
-      });
+      if (useTransitionWrap) {
+        startTransition(run);
+      } else {
+        run();
+      }
     },
     [currentUrl, pathname, router, searchParams],
   );
 
+  // 페이지 파라미터 정규화
   useEffect(() => {
     if (!pageParamState.shouldNormalize) {
       return;
@@ -132,35 +163,9 @@ export function useAdminTableQueryState<TFilter extends string>({
         page: pageParamState.normalizedValue,
       },
       'replace',
+      false,
     );
   }, [navigateWithSearchParams, pageParamState]);
-
-  useEffect(() => {
-    if (debouncedSearchInput !== searchInput) {
-      return;
-    }
-
-    const normalizedSearch =
-      debouncedSearchInput.trim() === '' ? null : debouncedSearchInput.trim();
-
-    if ((normalizedSearch ?? '') === appliedSearchQuery) {
-      return;
-    }
-
-    navigateWithSearchParams(
-      {
-        search: normalizedSearch,
-        page: null,
-      },
-      navigationMode?.search ?? 'replace',
-    );
-  }, [
-    appliedSearchQuery,
-    debouncedSearchInput,
-    navigateWithSearchParams,
-    navigationMode?.search,
-    searchInput,
-  ]);
 
   const setPage = useCallback(
     (page: number) => {
@@ -171,6 +176,7 @@ export function useAdminTableQueryState<TFilter extends string>({
           page: nextPage <= 1 ? null : String(nextPage),
         },
         navigationMode?.page ?? 'push',
+        true,
       );
     },
     [navigateWithSearchParams, navigationMode?.page],
@@ -193,6 +199,7 @@ export function useAdminTableQueryState<TFilter extends string>({
           ...(resetSearchOnFilterChange ? { search: nextSearch } : {}),
         },
         navigationMode?.filter ?? 'push',
+        true,
       );
 
       if (resetSearchOnFilterChange) {
@@ -209,27 +216,28 @@ export function useAdminTableQueryState<TFilter extends string>({
     ],
   );
 
-  const commitSearch = useCallback(() => {
-    if (isPending) {
-      return;
-    }
+  const commitSearch = useCallback(
+    (overrideQuery?: string) => {
+      if (isPending) {
+        return;
+      }
 
-    const normalizedSearch =
-      searchInput.trim() === '' ? null : searchInput.trim();
+      const sourceQuery =
+        typeof overrideQuery === 'string' ? overrideQuery : searchInput;
+      const trimmed = sourceQuery.trim();
+      const nextSearch = trimmed === '' ? null : trimmed;
 
-    navigateWithSearchParams(
-      {
-        search: normalizedSearch,
-        page: null,
-      },
-      navigationMode?.search ?? 'replace',
-    );
-  }, [
-    isPending,
-    navigateWithSearchParams,
-    navigationMode?.search,
-    searchInput,
-  ]);
+      navigateWithSearchParams(
+        {
+          search: nextSearch,
+          page: null,
+        },
+        navigationMode?.search ?? 'replace',
+        true,
+      );
+    },
+    [isPending, navigateWithSearchParams, navigationMode?.search, searchInput],
+  );
 
   return {
     currentPage,
