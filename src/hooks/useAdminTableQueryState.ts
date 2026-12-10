@@ -81,13 +81,13 @@ export function useAdminTableQueryState<TFilter extends string>({
   const prevPathnameRef = useRef(pathname);
   const didMountResetRef = useRef(false);
 
-  // 다른 페이지로 갔다가 돌아와 pathname이 달라졌을 때 입력창 초기화
-  if (prevPathnameRef.current !== pathname) {
-    prevPathnameRef.current = pathname;
-    if (searchInput !== '') {
-      setSearchInput('');
+  useEffect(() => {
+    if (prevPathnameRef.current === pathname) {
+      return;
     }
-  }
+    prevPathnameRef.current = pathname;
+    setSearchInput('');
+  }, [pathname]);
 
   useEffect(() => {
     if (!isPending) {
@@ -224,28 +224,28 @@ export function useAdminTableQueryState<TFilter extends string>({
     ],
   );
 
-  const commitSearch = useCallback(() => {
-    if (isPending) {
-      return;
-    }
+  const commitSearch = useCallback(
+    (overrideQuery?: string) => {
+      if (isPending) {
+        return;
+      }
 
-    const trimmed = searchInput.trim();
-    const nextSearch = trimmed === '' ? null : trimmed;
+      const sourceQuery =
+        typeof overrideQuery === 'string' ? overrideQuery : searchInput;
+      const trimmed = sourceQuery.trim();
+      const nextSearch = trimmed === '' ? null : trimmed;
 
-    navigateWithSearchParams(
-      {
-        search: nextSearch,
-        page: null,
-      },
-      navigationMode?.search ?? 'replace',
-      true,
-    );
-  }, [
-    isPending,
-    navigateWithSearchParams,
-    navigationMode?.search,
-    searchInput,
-  ]);
+      navigateWithSearchParams(
+        {
+          search: nextSearch,
+          page: null,
+        },
+        navigationMode?.search ?? 'replace',
+        true,
+      );
+    },
+    [isPending, navigateWithSearchParams, navigationMode?.search, searchInput],
+  );
 
   return {
     currentPage,

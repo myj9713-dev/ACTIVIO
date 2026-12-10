@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils';
 interface SearchInputProps {
   searchQuery: string;
   setSearchQuery: (_query: string) => void;
-  onSearch?: () => void;
+  onSearch?: (_nextQuery?: string) => void;
   placeholder?: string;
   inputAriaLabel?: string;
   isPending?: boolean;
@@ -26,11 +26,11 @@ export default function SearchInput({
   const isComposingRef = useRef(false);
   const hasQuery = searchQuery.length > 0;
 
-  const handleTriggerSearch = () => {
+  const handleTriggerSearch = (overrideQuery?: string) => {
     if (!onSearch || isPending || isComposingRef.current) {
       return;
     }
-    onSearch();
+    onSearch(overrideQuery);
   };
 
   const handleClearSearch = () => {
@@ -39,6 +39,7 @@ export default function SearchInput({
     }
     isComposingRef.current = false;
     setSearchQuery('');
+    onSearch?.('');
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -121,7 +122,7 @@ export default function SearchInput({
 
       <button
         type="button"
-        onClick={handleTriggerSearch}
+        onClick={() => handleTriggerSearch()}
         disabled={isPending}
         aria-label={`${inputAriaLabel} 실행`}
         className={cn(

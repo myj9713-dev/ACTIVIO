@@ -81,6 +81,7 @@ export default function AdminPostTableClient({
     activeFilter,
     currentPage,
     searchQuery,
+    appliedSearchQuery,
     setFilter,
     setPage,
     setSearchQuery,
@@ -92,6 +93,11 @@ export default function AdminPostTableClient({
     validFilters: ADMIN_POST_FILTERS.map((filter) => filter.value),
     resetSearchOnMount: true,
   });
+
+  const emptyMessage =
+    appliedSearchQuery.trim().length > 0
+      ? '조건에 맞는 게시글이 없습니다.'
+      : '등록된 게시글이 없습니다.';
 
   const {
     pageSize: resolvedPageSize,
@@ -140,6 +146,7 @@ export default function AdminPostTableClient({
           {data.length === 0 ? (
             <div
               className="rounded-md px-4 py-10 text-center text-sm"
+              aria-live="polite"
               style={{
                 background: 'var(--color-bg-surface)',
                 borderWidth: '1px',
@@ -148,7 +155,7 @@ export default function AdminPostTableClient({
                 color: 'var(--color-text-disabled)',
               }}
             >
-              등록된 게시글이 없습니다.
+              {emptyMessage}
             </div>
           ) : (
             paginatedData.map((row) => {
@@ -257,7 +264,7 @@ export default function AdminPostTableClient({
           caption="관리자 게시글 관리 목록"
           columns={POST_COLUMNS}
           data={data}
-          emptyMessage="등록된 게시글이 없습니다."
+          emptyMessage={emptyMessage}
           currentPage={currentPage}
           getRowKey={(row) => row.id}
           initialPageSize={pageSize}

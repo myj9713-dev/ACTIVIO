@@ -12,7 +12,7 @@ interface AdminTableToolbarProps<TFilter extends string> {
   onFilterChange: (_value: TFilter) => void;
   searchQuery: string;
   onSearchQueryChange: (_value: string) => void;
-  onSearch?: () => void;
+  onSearch?: (_nextQuery?: string) => void;
   searchPlaceholder?: string;
   searchAriaLabel?: string;
   isPending?: boolean;
