@@ -32,9 +32,19 @@ export default function ImageUpload({
   return (
     <div
       className="rounded-xl p-4 mb-4"
-      style={{ background: 'var(--color-bg-surface)', border: '1px solid var(--color-border)' }}
+      style={{
+        background: 'var(--color-bg-surface)',
+        borderWidth: '1px',
+        borderStyle: 'solid',
+        borderColor: 'var(--color-border)',
+      }}
     >
-      <p className="text-sm mb-2" style={{ color: 'var(--color-text-tertiary)' }}>{label}</p>
+      <p
+        className="text-sm mb-2"
+        style={{ color: 'var(--color-text-tertiary)' }}
+      >
+        {label}
+      </p>
       <label className="block cursor-pointer">
         {preview ? (
           <div className="relative w-full h-48 rounded-lg overflow-hidden">
@@ -47,14 +57,17 @@ export default function ImageUpload({
             {onRemove && (
               <button
                 type="button"
-                onClick={(e) => { e.preventDefault(); e.stopPropagation(); onRemove(); }}
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  onRemove();
+                }}
                 aria-label="이미지 삭제"
+                className="absolute top-2 right-2 z-10 w-7 h-7 rounded-full flex items-center justify-center cursor-pointer text-sm leading-none bg-black/70 text-white hover:bg-black/85 transition-colors"
                 style={{
-                  position: 'absolute', top: '8px', right: '8px',
-                  width: '28px', height: '28px', borderRadius: '50%',
-                  background: 'var(--color-overlay)', border: '1px solid var(--color-border-strong)',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  cursor: 'pointer', color: 'var(--color-text-primary)', fontSize: '14px', lineHeight: 1,
+                  borderWidth: '1px',
+                  borderStyle: 'solid',
+                  borderColor: 'rgba(255, 255, 255, 0.25)',
                 }}
               >
                 ✕
@@ -64,11 +77,26 @@ export default function ImageUpload({
         ) : (
           <div
             className="flex flex-col items-center justify-center h-32 rounded-lg border-2 border-dashed"
-            style={{ background: 'var(--color-bg-tint)', borderColor: 'var(--color-border-medium)' }}
+            style={{
+              background: 'var(--color-bg-tint)',
+              borderColor: 'var(--color-border-medium)',
+            }}
           >
-            <span className="text-2xl mb-1" style={{ color: 'var(--color-text-hint)' }}>↑</span>
-            <p className="text-sm" style={{ color: 'var(--color-text-tertiary)' }}>클릭하여 이미지 업로드</p>
-            <p className="text-xs" style={{ color: 'var(--color-text-hint)' }}>JPG, PNG, GIF (최대 10MB)</p>
+            <span
+              className="text-2xl mb-1"
+              style={{ color: 'var(--color-text-hint)' }}
+            >
+              ↑
+            </span>
+            <p
+              className="text-sm"
+              style={{ color: 'var(--color-text-tertiary)' }}
+            >
+              클릭하여 이미지 업로드
+            </p>
+            <p className="text-xs" style={{ color: 'var(--color-text-hint)' }}>
+              JPG, PNG, GIF (최대 10MB)
+            </p>
           </div>
         )}
         <input

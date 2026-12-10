@@ -22,15 +22,18 @@ interface UserProfileInfo {
 const ROLE_BADGE_MAP: Record<UserRole, { label: string; className: string }> = {
   user: {
     label: '일반회원',
-    className: 'bg-white/[0.08] text-text-secondary',
+    className:
+      'border border-black/15 bg-black/[0.05] text-text-secondary dark:border-white/15 dark:bg-white/[0.08]',
   },
   manager: {
     label: '도장',
-    className: 'bg-amber-500/15 text-amber-400',
+    className:
+      'border border-amber-500/30 bg-amber-500/15 text-amber-600 dark:text-amber-400',
   },
   admin: {
     label: '관리자',
-    className: 'bg-blue-500/15 text-blue-400',
+    className:
+      'border border-blue-500/30 bg-blue-500/15 text-blue-600 dark:text-blue-400',
   },
 };
 
@@ -139,7 +142,9 @@ export default function UserProfilePage() {
           className="flex cursor-pointer items-center gap-2 rounded-xl px-2.5 py-2 text-sm font-medium transition-colors duration-200"
           style={{
             background: 'var(--color-border-medium)',
-            border: '1px solid var(--color-border-strong)',
+            borderWidth: '1px',
+            borderStyle: 'solid',
+            borderColor: 'var(--color-border-strong)',
             color: 'var(--color-text-high)',
           }}
         >
@@ -200,7 +205,7 @@ export default function UserProfilePage() {
                     {roleBadge.label}
                   </span>
                   {sportsLabel && (
-                    <span className="rounded-full bg-white/[0.08] px-2.5 py-0.5 text-xs text-text-secondary">
+                    <span className="rounded-full border border-black/15 bg-black/[0.05] px-2.5 py-0.5 text-xs text-text-secondary dark:border-white/15 dark:bg-white/[0.08]">
                       {sportsLabel}
                     </span>
                   )}

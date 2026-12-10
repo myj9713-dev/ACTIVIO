@@ -68,11 +68,12 @@ export default function PostCard({ post, userId }: PostCardProps) {
 
   return (
     <article
+      className="relative transition-colors duration-150"
       style={{
         background: 'var(--color-bg-surface-alt)',
-        borderBottom: '1px solid var(--color-bg-tint)',
-        position: 'relative',
-        transition: 'background 0.15s',
+        borderBottomWidth: '1px',
+        borderBottomStyle: 'solid',
+        borderBottomColor: 'var(--color-bg-tint)',
       }}
       onMouseEnter={(e) =>
         ((e.currentTarget as HTMLElement).style.background =
@@ -98,27 +99,13 @@ export default function PostCard({ post, userId }: PostCardProps) {
         href={buildPostUrl(post.title, post.id)}
         onClick={handleNavigate}
         aria-label={`${post.title} 게시글 상세보기`}
-        className="block"
-        style={{ padding: '14px 16px 0' }}
+        className="block px-4 pt-[14px] no-underline"
       >
         {/* Author row */}
-        <div
-          className="flex items-center gap-2 mb-2.5"
-          style={{ flexWrap: 'wrap' }}
-        >
+        <div className="flex items-center flex-wrap gap-2 mb-2.5">
           <div
-            style={{
-              width: '22px',
-              height: '22px',
-              borderRadius: '50%',
-              background: 'var(--color-border-medium)',
-              overflow: 'hidden',
-              flexShrink: 0,
-              position: 'relative',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
+            className="w-[22px] h-[22px] rounded-full overflow-hidden shrink-0 relative flex items-center justify-center"
+            style={{ background: 'var(--color-border-medium)' }}
           >
             {post.avatar_url ? (
               <Image
@@ -129,11 +116,8 @@ export default function PostCard({ post, userId }: PostCardProps) {
               />
             ) : (
               <span
-                style={{
-                  fontSize: '10px',
-                  fontWeight: 700,
-                  color: 'var(--color-text-high)',
-                }}
+                className="text-[10px] font-bold"
+                style={{ color: 'var(--color-text-high)' }}
               >
                 {post.nickname?.[0]?.toUpperCase() ?? '?'}
               </span>
@@ -141,23 +125,17 @@ export default function PostCard({ post, userId }: PostCardProps) {
           </div>
 
           <span
-            style={{
-              fontSize: '12px',
-              fontWeight: 600,
-              color: 'var(--color-text-secondary)',
-            }}
+            className="text-[12px] font-semibold"
+            style={{ color: 'var(--color-text-secondary)' }}
           >
             {post.nickname}
           </span>
 
           <span
+            className="text-[10.5px] font-semibold px-2 py-[1.5px] rounded-full"
             style={{
-              fontSize: '10.5px',
-              fontWeight: 600,
               color: '#60a5fa',
               background: 'rgba(59,130,246,0.1)',
-              padding: '1.5px 8px',
-              borderRadius: '999px',
             }}
           >
             {categoryInfo.label}
@@ -165,11 +143,8 @@ export default function PostCard({ post, userId }: PostCardProps) {
 
           <time
             dateTime={post.created_at}
-            style={{
-              marginLeft: 'auto',
-              fontSize: '11px',
-              color: 'var(--color-text-tertiary)',
-            }}
+            className="ml-auto text-[11px]"
+            style={{ color: 'var(--color-text-tertiary)' }}
           >
             {formatDate(post.created_at)}
           </time>
@@ -177,15 +152,8 @@ export default function PostCard({ post, userId }: PostCardProps) {
 
         {/* Title */}
         <h2
-          className="line-clamp-2"
-          style={{
-            fontSize: '15px',
-            fontWeight: 700,
-            color: 'var(--color-text-primary)',
-            lineHeight: 1.4,
-            letterSpacing: '-0.01em',
-            marginBottom: '6px',
-          }}
+          className="line-clamp-2 text-[15px] font-bold leading-[1.4] tracking-[-0.01em] mb-1.5"
+          style={{ color: 'var(--color-text-primary)' }}
         >
           {post.title}
         </h2>
@@ -193,13 +161,8 @@ export default function PostCard({ post, userId }: PostCardProps) {
         {/* Body */}
         {post.content && (
           <p
-            className={hasMedia ? 'line-clamp-2' : 'line-clamp-3'}
-            style={{
-              fontSize: '13px',
-              color: 'var(--color-text-tertiary)',
-              lineHeight: 1.65,
-              marginBottom: hasMedia ? '10px' : '0',
-            }}
+            className={`${hasMedia ? 'line-clamp-2 mb-2.5' : 'line-clamp-3 mb-0'} text-[13px] leading-[1.65]`}
+            style={{ color: 'var(--color-text-tertiary)' }}
           >
             {post.content}
           </p>
@@ -209,49 +172,32 @@ export default function PostCard({ post, userId }: PostCardProps) {
         {post.video_url && (
           <div
             onClick={(e) => e.stopPropagation()}
-            style={{
-              borderRadius: '8px',
-              overflow: 'hidden',
-              marginTop: '2px',
-              background: '#000',
-            }}
+            className="rounded-lg overflow-hidden mt-0.5 bg-black"
           >
             <video
               src={post.video_url}
               controls
               preload="metadata"
-              style={{ width: '100%', maxHeight: '320px', display: 'block' }}
+              className="w-full max-h-80 block"
             />
           </div>
         )}
 
         {!post.video_url && post.image_url && (
-          <div
-            style={{
-              borderRadius: '8px',
-              overflow: 'hidden',
-              maxHeight: '300px',
-              position: 'relative',
-              marginTop: '2px',
-            }}
-          >
+          <div className="rounded-lg overflow-hidden max-h-[300px] relative mt-0.5">
             <Image
               src={post.image_url}
               alt={post.title}
               width={800}
               height={300}
-              className="w-full object-cover"
-              style={{ maxHeight: '300px', display: 'block' }}
+              className="w-full max-h-[300px] object-cover block"
             />
           </div>
         )}
       </Link>
 
       {/* ── Action bar ── */}
-      <div
-        className="flex items-center gap-0.5"
-        style={{ padding: '4px 12px 8px 12px' }}
-      >
+      <div className="flex items-center gap-0.5 px-3 pt-1 pb-2">
         <ActionBtn onClick={handleCommentClick}>
           <MessageSquare size={13} strokeWidth={2} />
           <span>{post.comment_count ?? 0} 댓글</span>
@@ -267,7 +213,7 @@ export default function PostCard({ post, userId }: PostCardProps) {
             e.preventDefault();
             e.stopPropagation();
           }}
-          style={{ display: 'flex', alignItems: 'center' }}
+          className="flex items-center"
         >
           <PostLikeButton
             postId={post.id}
@@ -302,21 +248,10 @@ function ActionBtn({
     <button
       type="button"
       onClick={onClick}
+      className="flex items-center gap-[5px] px-[9px] py-[5px] bg-transparent border-none rounded-full text-[12px] font-semibold cursor-pointer transition-colors duration-150"
       style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: '5px',
-        padding: '5px 9px',
-        background: 'transparent',
-        border: 'none',
-        borderRadius: '999px',
         color:
           active && activeColor ? activeColor : 'var(--color-text-tertiary)',
-        fontSize: '12px',
-        fontWeight: 600,
-        cursor: 'pointer',
-        transition: 'background 0.15s, color 0.15s',
-        fontFamily: 'inherit',
         ...extraStyle,
       }}
       onMouseEnter={(e) => {
