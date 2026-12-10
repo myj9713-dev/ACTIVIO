@@ -506,12 +506,8 @@ export default function CompetitionClient({
 
       {/* ── Content: list + calendar ── */}
       <div
-        className="competition-content-grid"
+        className="competition-content-grid grid grid-cols-1 gap-6 px-4 py-6 lg:grid-cols-[1fr_300px] lg:px-12 lg:py-8"
         style={{
-          display: 'grid',
-          gridTemplateColumns: '1fr',
-          gap: '24px',
-          padding: '24px 16px',
           maxWidth: '1280px',
           margin: '0 auto',
         }}

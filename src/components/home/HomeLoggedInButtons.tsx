@@ -4,8 +4,15 @@ import Link from 'next/link';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { useRouter } from 'next/navigation';
 
-export default function HomeLoggedInButtons() {
+interface HomeLoggedInButtonsProps {
+  isAdmin?: boolean;
+}
+
+export default function HomeLoggedInButtons({
+  isAdmin = false,
+}: HomeLoggedInButtonsProps) {
   const router = useRouter();
+  const startHref = isAdmin ? '/admin' : '/dashboard';
 
   const handleLogout = async () => {
     await getSupabaseBrowserClient().auth.signOut();
@@ -14,7 +21,7 @@ export default function HomeLoggedInButtons() {
 
   return (
     <div className="land-btns">
-      <Link href="/dashboard" className="land-cta">
+      <Link href={startHref} className="land-cta">
         시작하기
         <span className="land-cta-icon">→</span>
       </Link>

@@ -18,23 +18,8 @@ export default function Footer() {
         marginTop: 'auto',
       }}
     >
-      <div
-        className="footer-content"
-        style={{
-          maxWidth: '1280px',
-          margin: '0 auto',
-          padding: '40px 20px 0',
-        }}
-      >
-        <div
-          className="footer-columns"
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'space-between',
-            gap: '32px',
-          }}
-        >
+      <div className="footer-content max-w-[1280px] mx-auto px-5 pt-10 md:px-12 md:pt-12">
+        <div className="footer-columns flex flex-col justify-between gap-8 md:flex-row md:gap-10">
           {/* Brand */}
           <div style={{ flex: '0 0 auto' }}>
             <Link
@@ -97,7 +82,7 @@ export default function Footer() {
                   <li key={href}>
                     <Link
                       href={href}
-                      className="hover:!text-white transition-colors duration-200"
+                      className="hover:text-[var(--color-text-primary)] transition-colors duration-200"
                       style={{
                         fontSize: '13.5px',
                         fontWeight: 500,

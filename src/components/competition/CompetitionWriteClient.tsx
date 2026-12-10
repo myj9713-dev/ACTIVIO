@@ -2,9 +2,11 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { createCompetition, uploadCompetitionImage } from '@/services/competitionService';
+import {
+  createCompetition,
+  uploadCompetitionImage,
+} from '@/services/competitionService';
 import { showErrorToast, showSuccessToast } from '@/lib/toast';
-import { useQueryClient } from '@tanstack/react-query';
 import type { CompetitionFormValues } from '@/components/competition/CompetitionForm';
 import CompetitionDetailCard from '@/components/competition/CompetitionDetailCard';
 import { useBeforeUnload } from '@/hooks/useBeforeUnload';
@@ -24,7 +26,6 @@ const defaultValues: CompetitionFormValues = {
 };
 
 export default function CompetitionWriteClient({ userId }: { userId: string }) {
-  const queryClient = useQueryClient();
   const router = useRouter();
   const [tab, setTab] = useState<'write' | 'preview'>('write');
   const [values, setValues] = useState<CompetitionFormValues>(defaultValues);
@@ -74,11 +75,11 @@ export default function CompetitionWriteClient({ userId }: { userId: string }) {
       });
       await revalidateCompetitions();
       showSuccessToast('대회일정이 추가되었습니다.', '🏆');
-      await queryClient.invalidateQueries({ queryKey: ['competition'] });
       await new Promise((resolve) => setTimeout(resolve, 700));
       router.push('/competitions');
     } catch {
       showErrorToast('대회 추가에 실패했습니다.');
+    } finally {
       setIsLoading(false);
     }
   };

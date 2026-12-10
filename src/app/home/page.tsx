@@ -3,6 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { isAdminRole } from '@/lib/role';
 import BfcacheRefresher from '@/components/common/BfcacheRefresher';
 import ThemeToggle from '@/components/common/ThemeToggle';
 import HomeLoggedInButtons from '@/components/home/HomeLoggedInButtons';
@@ -15,7 +16,13 @@ async function AuthButtons() {
   } = await supabase.auth.getUser();
 
   if (user) {
-    return <HomeLoggedInButtons />;
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('role')
+      .eq('id', user.id)
+      .maybeSingle();
+
+    return <HomeLoggedInButtons isAdmin={isAdminRole(profile?.role)} />;
   }
 
   return (
@@ -141,7 +148,7 @@ export default function Home() {
           대한민국 스포츠인을 위한 통합 플랫폼
         </p>
 
-        {/* CTA buttons — 비로그인 시에만 표시 */}
+        {/* CTA buttons */}
         <Suspense fallback={<div style={{ height: '50px' }} />}>
           <AuthButtons />
         </Suspense>

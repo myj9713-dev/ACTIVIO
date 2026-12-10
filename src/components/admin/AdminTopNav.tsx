@@ -2,8 +2,8 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   LayoutDashboard,
   FileText,
@@ -15,7 +15,15 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import ThemeToggle from '@/components/common/ThemeToggle';
+import { ChatNotificationButton } from '@/components/chat/ChatNotificationButton';
 import { useAuth } from '@/hooks/useAuth';
+import { useChatRealtimeSync } from '@/hooks/useChatRealtimeSync';
+import { fetchMyChatRoomsForMypage } from '@/services/chatService';
+import {
+  selectTotalUnreadCount,
+  selectUnreadBadgeText,
+  useChatNotificationStore,
+} from '@/store/chatNotificationStore';
 
 const ADMIN_NAV_ITEMS = [
   { label: '대시보드', href: '/admin', icon: LayoutDashboard, exact: true },
@@ -32,9 +40,42 @@ const ADMIN_NAV_ITEMS = [
 
 export default function AdminTopNav() {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const router = useRouter();
   const { user, loading, logout } = useAuth();
+
+  const totalUnreadCount = useChatNotificationStore(selectTotalUnreadCount);
+  const badgeText = useChatNotificationStore(selectUnreadBadgeText);
+  const setUnreadSummary = useChatNotificationStore((s) => s.setUnreadSummary);
+
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+
+  const isOnMypageChatTab =
+    pathname === '/mypage' && searchParams.get('tab') === 'chat';
+
+  const syncUnreadFromServer = useCallback(async () => {
+    if (!user?.id) return;
+    try {
+      const { unreadSummary } = await fetchMyChatRoomsForMypage();
+      setUnreadSummary(unreadSummary);
+    } catch {
+      // 초기 요약 조회 실패 시 기존 상태 유지
+    }
+  }, [setUnreadSummary, user?.id]);
+
+  useEffect(() => {
+    if (!user?.id) {
+      setUnreadSummary([]);
+      return;
+    }
+    void syncUnreadFromServer();
+  }, [user?.id, pathname, setUnreadSummary, syncUnreadFromServer]);
+
+  useChatRealtimeSync({
+    userId: user?.id,
+    activeRoomId: null,
+  });
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
@@ -49,6 +90,14 @@ export default function AdminTopNav() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  const handleOpenChatNotifications = () => {
+    setDropdownOpen(false);
+    window.dispatchEvent(new CustomEvent('activio:reset-chat-room'));
+    if (!isOnMypageChatTab) {
+      router.push('/mypage?tab=chat');
+    }
+  };
+
   return (
     <nav
       className="fixed top-0 inset-x-0 z-50 h-16 flex items-center px-8 md:px-12 border-b border-white/[0.06] light:border-black/[0.08]"
@@ -58,10 +107,10 @@ export default function AdminTopNav() {
       }}
       aria-label="관리자 내비게이션"
     >
-      {/* 로고 */}
+      {/* 로고 — 일반 TopNav와 동일하게 홈(/)으로 이동 */}
       <Link
-        href="/admin"
-        aria-label="관리자 대시보드로 이동"
+        href="/"
+        aria-label="홈으로 이동"
         className="shrink-0 mr-8 flex items-center gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-btn-focus focus-visible:ring-offset-2"
         style={{
           fontWeight: 800,
@@ -110,7 +159,7 @@ export default function AdminTopNav() {
         })}
       </div>
 
-      {/* 우측: 커뮤니티 복귀 + 테마 토글 + 유저 드롭다운 */}
+      {/* 우측: 커뮤니티 복귀 + 테마 토글 + 전역 알림 버튼 + 유저 드롭다운 */}
       <div className="flex items-center gap-2 shrink-0">
         {/* 커뮤니티로 돌아가기 */}
         <Link
@@ -124,8 +173,18 @@ export default function AdminTopNav() {
           커뮤니티
         </Link>
 
-        {/* 테마 토글 */}
-        <ThemeToggle className="text-white/60 hover:bg-white/[0.06]" />
+        {/* 테마 토글 — TopNav와 동일한 variant="header" */}
+        <ThemeToggle variant="header" />
+
+        {/* 전역 채팅 알림 버튼 */}
+        {!loading && user && (
+          <ChatNotificationButton
+            variant="header"
+            unreadCount={totalUnreadCount}
+            badgeText={badgeText}
+            onClick={handleOpenChatNotifications}
+          />
+        )}
 
         {/* 유저 영역 — TopNav와 동일한 드롭다운 */}
         {loading ? (

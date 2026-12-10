@@ -13,6 +13,7 @@ import {
 import ConfirmModal from '@/components/common/ConfirmModal';
 import type { AdminPostStatus } from '@/components/admin/posts/types';
 import { ROUTES } from '@/constants/routes';
+import { communityKeys } from '@/hooks/useCommunity';
 import { showErrorToast, showSuccessToast } from '@/lib/toast';
 
 interface AdminPostActionsProps {
@@ -46,6 +47,13 @@ export default function AdminPostActions({
     window.open(ROUTES.COMMUNITY_DETAIL(id), '_blank', 'noopener,noreferrer');
   };
 
+  const handleActionSuccess = (message: string, icon: string) => {
+    setConfirmAction(null);
+    showSuccessToast(message, icon);
+    queryClient.removeQueries({ queryKey: communityKeys.all });
+    router.refresh();
+  };
+
   const executeToggleHidden = () => {
     startTransition(async () => {
       const result = await toggleAdminPostVisibility({
@@ -58,10 +66,7 @@ export default function AdminPostActions({
         return;
       }
 
-      setConfirmAction(null);
-      showSuccessToast(result.message, status === 'hidden' ? '👀' : '🙈');
-      queryClient.removeQueries({ queryKey: ['posts'] });
-      router.refresh();
+      handleActionSuccess(result.message, status === 'hidden' ? '👀' : '🙈');
     });
   };
 
@@ -74,10 +79,7 @@ export default function AdminPostActions({
         return;
       }
 
-      setConfirmAction(null);
-      showSuccessToast(result.message, '🗑️');
-      queryClient.removeQueries({ queryKey: ['posts'] });
-      router.refresh();
+      handleActionSuccess(result.message, '🗑️');
     });
   };
 
@@ -90,10 +92,7 @@ export default function AdminPostActions({
         return;
       }
 
-      setConfirmAction(null);
-      showSuccessToast(result.message, '♻️');
-      queryClient.removeQueries({ queryKey: ['posts'] });
-      router.refresh();
+      handleActionSuccess(result.message, '♻️');
     });
   };
 

@@ -22,6 +22,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { ROUTES } from '@/constants/routes';
+import { communityKeys } from '@/hooks/useCommunity';
 import { showErrorToast, showSuccessToast } from '@/lib/toast';
 
 interface AdminSupportReportActionsProps {
@@ -114,7 +115,11 @@ export default function AdminSupportReportActions({
       showSuccessToast(result.message, successIcon);
       setOpen(false);
       setConfirmAction(null);
-      queryClient.removeQueries({ queryKey: ['posts'] });
+
+      if (actionType !== 'none') {
+        queryClient.removeQueries({ queryKey: communityKeys.all });
+      }
+
       router.refresh();
     });
   };
