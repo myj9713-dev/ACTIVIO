@@ -4,41 +4,37 @@ import { showErrorToast } from '@/lib/toast';
 
 export function useBookmark(postId: string, userId: string) {
   const queryClient = useQueryClient();
+  const bookmarkKey = ['isBookmarked', postId, userId] as const;
 
   const { data: isBookmarked = false } = useQuery({
-    queryKey: ['isBookmarked', postId, userId],
+    queryKey: bookmarkKey,
     queryFn: () => getIsBookmarked(postId, userId),
     enabled: !!userId && !!postId,
+    staleTime: 0, // 개인화 데이터
   });
 
   const { mutate: toggle } = useMutation({
-    mutationFn: () => toggleBookmark(postId, userId, isBookmarked),
-    onMutate: async () => {
-      await queryClient.cancelQueries({
-        queryKey: ['isBookmarked', postId, userId],
-      });
-      const previous = queryClient.getQueryData<boolean>([
-        'isBookmarked',
-        postId,
-        userId,
-      ]);
-      queryClient.setQueryData(['isBookmarked', postId, userId], !isBookmarked);
+    mutationFn: (currentBookmarked: boolean) =>
+      toggleBookmark(postId, userId, currentBookmarked),
+    onMutate: async (currentBookmarked) => {
+      await queryClient.cancelQueries({ queryKey: bookmarkKey });
+      const previous =
+        queryClient.getQueryData<boolean>(bookmarkKey) ?? currentBookmarked;
+      queryClient.setQueryData(bookmarkKey, !previous);
       return { previous };
     },
     onError: (_err, _vars, context) => {
-      queryClient.setQueryData(
-        ['isBookmarked', postId, userId],
-        context?.previous ?? isBookmarked,
-      );
+      queryClient.setQueryData(bookmarkKey, context?.previous ?? isBookmarked);
       showErrorToast('저장 처리에 실패했습니다.');
     },
     onSettled: () => {
-      queryClient.invalidateQueries({
-        queryKey: ['isBookmarked', postId, userId],
-      });
+      queryClient.invalidateQueries({ queryKey: bookmarkKey });
       queryClient.invalidateQueries({ queryKey: ['mypage', 'bookmarks'] });
     },
   });
 
-  return { isBookmarked, toggle };
+  return {
+    isBookmarked,
+    toggle: () => toggle(isBookmarked),
+  };
 }
