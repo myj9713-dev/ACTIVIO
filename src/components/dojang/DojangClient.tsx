@@ -56,6 +56,7 @@ function formatDistance(dist?: string): string {
 export default function DojangClient() {
   const pathname = usePathname();
   const [searchQuery, setSearchQuery] = useState('');
+  const [hasSearched, setHasSearched] = useState(false);
   const isComposingRef = useRef(false);
 
   const [dojangs, setDojangs] = useState<KakaoPlace[]>([]);
@@ -71,11 +72,10 @@ export default function DojangClient() {
   const markersRef = useRef<naver.maps.Marker[]>([]);
   const infoWindowRef = useRef<NaverInfoWindowLike | undefined>(undefined);
   const cardListRef = useRef<HTMLDivElement>(null);
-  const hasSearchedRef = useRef(false);
 
   useEffect(() => {
     setSearchQuery('');
-    hasSearchedRef.current = false;
+    setHasSearched(false);
   }, [pathname]);
 
   const buildInfoWindowHTML = useCallback((place: KakaoPlace): string => {
@@ -281,14 +281,14 @@ export default function DojangClient() {
     async (queryText: string) => {
       const trimmed = queryText.trim();
       if (!trimmed) {
-        if (hasSearchedRef.current && mapLoaded) {
-          hasSearchedRef.current = false;
+        if (hasSearched && mapLoaded) {
+          setHasSearched(false);
           await fetchDefaultDojangs();
         }
         return;
       }
 
-      hasSearchedRef.current = true;
+      setHasSearched(true);
       setIsLoading(true);
       try {
         const keywords = SPORT_KEYWORDS.map((kw) => `${trimmed} ${kw}`);
@@ -303,7 +303,13 @@ export default function DojangClient() {
         setIsLoading(false);
       }
     },
-    [fetchDefaultDojangs, fetchKakaoKeywords, displayMarkers, mapLoaded],
+    [
+      fetchDefaultDojangs,
+      fetchKakaoKeywords,
+      displayMarkers,
+      hasSearched,
+      mapLoaded,
+    ],
   );
 
   const handleSearchSubmit = useCallback(() => {
@@ -316,11 +322,11 @@ export default function DojangClient() {
   const handleClearSearch = useCallback(() => {
     isComposingRef.current = false;
     setSearchQuery('');
-    if (hasSearchedRef.current && mapLoaded) {
-      hasSearchedRef.current = false;
+    if (hasSearched && mapLoaded) {
+      setHasSearched(false);
       void fetchDefaultDojangs();
     }
-  }, [fetchDefaultDojangs, mapLoaded]);
+  }, [fetchDefaultDojangs, hasSearched, mapLoaded]);
 
   const handleSearchKeyDown = useCallback(
     (e: KeyboardEvent<HTMLInputElement>) => {
@@ -611,12 +617,14 @@ export default function DojangClient() {
             ) : (
               <>
                 {/* Count */}
-                {dojangs.length > 0 && (
+                {!isLoading && dojangs.length > 0 && (
                   <p
                     className="text-[10.5px] mb-2.5 font-medium"
                     style={{ color: 'var(--color-text-tertiary)' }}
                   >
-                    내 위치 5km 이내 도장 {dojangs.length}곳
+                    {hasSearched
+                      ? `검색 결과 ${dojangs.length}곳`
+                      : `내 위치 5km 이내 도장 ${dojangs.length}곳`}
                   </p>
                 )}
 
@@ -632,25 +640,38 @@ export default function DojangClient() {
                       aria-label="검색 중"
                     />
                   </div>
-                ) : locationDenied && dojangs.length === 0 ? (
-                  <div
-                    className="px-2 py-6 text-[12px] text-center"
-                    style={{ color: 'var(--color-text-tertiary)' }}
-                  >
-                    <MapPin size={24} className="mx-auto mb-2 opacity-40" />
-                    <p>위치 접근이 거부되었습니다</p>
-                    <p className="mt-1 text-[11px] opacity-70">
-                      검색어를 입력해주세요
-                    </p>
-                  </div>
                 ) : dojangs.length === 0 && !isLocating ? (
-                  <div
-                    className="px-2 py-6 text-[12px] text-center"
-                    style={{ color: 'var(--color-text-tertiary)' }}
-                  >
-                    <MapPin size={24} className="mx-auto mb-2 opacity-40" />
-                    <p>검색 결과가 없습니다</p>
-                  </div>
+                  hasSearched ? (
+                    <div
+                      className="px-2 py-6 text-[12px] text-center"
+                      style={{ color: 'var(--color-text-tertiary)' }}
+                    >
+                      <MapPin size={24} className="mx-auto mb-2 opacity-40" />
+                      <p>검색 결과가 없습니다</p>
+                      <p className="mt-1 text-[11px] opacity-70">
+                        다른 지역이나 도장명으로 검색해보세요
+                      </p>
+                    </div>
+                  ) : locationDenied ? (
+                    <div
+                      className="px-2 py-6 text-[12px] text-center"
+                      style={{ color: 'var(--color-text-tertiary)' }}
+                    >
+                      <MapPin size={24} className="mx-auto mb-2 opacity-40" />
+                      <p>위치 접근이 거부되었습니다</p>
+                      <p className="mt-1 text-[11px] opacity-70">
+                        검색어를 입력해주세요
+                      </p>
+                    </div>
+                  ) : (
+                    <div
+                      className="px-2 py-6 text-[12px] text-center"
+                      style={{ color: 'var(--color-text-tertiary)' }}
+                    >
+                      <MapPin size={24} className="mx-auto mb-2 opacity-40" />
+                      <p>검색 결과가 없습니다</p>
+                    </div>
+                  )
                 ) : (
                   <ul className="list-none p-0 m-0" aria-label="도장 목록">
                     {dojangs.map((dojang) => {
