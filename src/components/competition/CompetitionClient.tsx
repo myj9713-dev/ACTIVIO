@@ -1,8 +1,8 @@
 'use client';
 
 import Image from 'next/image';
-import { useMemo, useState } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useEffect, useMemo, useState } from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Search, ChevronLeft, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import CompetitionCard from '@/components/competition/CompetitionCard';
@@ -225,7 +225,13 @@ export default function CompetitionClient({
   const searchParams = useSearchParams();
   const activeTab = searchParams.get('tab') ?? '전체';
 
+  const pathname = usePathname();
   const [searchQuery, setSearchQuery] = useState('');
+
+  useEffect(() => {
+    setSearchQuery('');
+  }, [pathname]);
+
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const debouncedSearch = useDebounce(searchQuery, 300);
   const { user } = useAuth();

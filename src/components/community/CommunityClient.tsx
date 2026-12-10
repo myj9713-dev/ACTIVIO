@@ -36,7 +36,15 @@ export default function CommunityClient({
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } =
     usePosts(initialPosts);
 
-  const posts = useMemo(() => data.pages.flatMap((page) => page), [data]);
+  const posts = useMemo(() => {
+    const flatPosts = data.pages.flatMap((page) => page);
+    const seenIds = new Set<string>();
+    return flatPosts.filter((post) => {
+      if (seenIds.has(post.id)) return false;
+      seenIds.add(post.id);
+      return true;
+    });
+  }, [data]);
 
   const filteredPosts = useMemo(() => {
     return posts.filter((post) => {

@@ -4,6 +4,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   useTransition,
 } from 'react';
@@ -25,6 +26,7 @@ interface UseAdminTableQueryStateOptions<TFilter extends string> {
   defaultPage?: number;
   defaultSearch?: string;
   resetSearchOnFilterChange?: boolean;
+  resetSearchOnMount?: boolean;
   searchDebounceMs?: number;
   navigationMode?: {
     page?: NavigationMode;
@@ -44,6 +46,7 @@ export function useAdminTableQueryState<TFilter extends string>({
   defaultPage = 1,
   defaultSearch = '',
   resetSearchOnFilterChange = false,
+  resetSearchOnMount = false,
   searchDebounceMs = 300,
   navigationMode,
 }: UseAdminTableQueryStateOptions<TFilter>) {
@@ -75,7 +78,10 @@ export function useAdminTableQueryState<TFilter extends string>({
     [defaultSearch, searchParams],
   );
 
-  const [searchInput, setSearchInput] = useState(appliedSearchQuery);
+  const [searchInput, setSearchInput] = useState(
+    resetSearchOnMount ? '' : appliedSearchQuery,
+  );
+  const hasInitializedRef = useRef(false);
 
   useEffect(() => {
     setSearchInput(appliedSearchQuery);
@@ -121,6 +127,19 @@ export function useAdminTableQueryState<TFilter extends string>({
     },
     [currentUrl, pathname, router, searchParams],
   );
+
+  useEffect(() => {
+    if (!resetSearchOnMount || hasInitializedRef.current) {
+      return;
+    }
+    hasInitializedRef.current = true;
+
+    setSearchInput('');
+
+    if (searchParams.get('search')) {
+      navigateWithSearchParams({ search: null }, 'replace');
+    }
+  }, [navigateWithSearchParams, resetSearchOnMount, searchParams]);
 
   useEffect(() => {
     if (!pageParamState.shouldNormalize) {

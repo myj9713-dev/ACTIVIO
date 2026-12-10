@@ -1,5 +1,6 @@
 'use client';
 import { useState, useRef, useCallback, useEffect } from 'react';
+import { usePathname } from 'next/navigation';
 import { Search, MapPin } from 'lucide-react';
 import { useDebounce } from '@/hooks/useDebounce';
 import Script from 'next/script';
@@ -41,7 +42,13 @@ function formatDistance(dist?: string): string {
 }
 
 export default function DojangClient() {
+  const pathname = usePathname();
   const [searchQuery, setSearchQuery] = useState('');
+
+  useEffect(() => {
+    setSearchQuery('');
+  }, [pathname]);
+
   const [dojangs, setDojangs] = useState<KakaoPlace[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isLocating, setIsLocating] = useState(false);
@@ -56,6 +63,7 @@ export default function DojangClient() {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const infoWindowRef = useRef<any>(undefined);
   const cardListRef = useRef<HTMLDivElement>(null);
+  const hasSearchedRef = useRef(false);
   const debouncedSearch = useDebounce(searchQuery, 500);
 
   const buildInfoWindowHTML = useCallback((place: KakaoPlace): string => {
@@ -265,10 +273,17 @@ export default function DojangClient() {
     }
   }, [debouncedSearch, fetchKakaoKeywords, displayMarkers]);
 
-  // 실시간 검색 — debouncedSearch 변경 시 자동 실행
+  // 실시간 검색 — debouncedSearch 변경 시 자동 실행 (검색어 비우면 기본 목록 복구)
   useEffect(() => {
-    if (debouncedSearch.trim()) handleSearch();
-  }, [debouncedSearch, handleSearch]);
+    const trimmed = debouncedSearch.trim();
+    if (trimmed) {
+      hasSearchedRef.current = true;
+      handleSearch();
+    } else if (hasSearchedRef.current && mapLoaded) {
+      hasSearchedRef.current = false;
+      fetchDefaultDojangs();
+    }
+  }, [debouncedSearch, handleSearch, fetchDefaultDojangs, mapLoaded]);
 
   const isSelected = (id: string) => selectedId === id;
   const selectedDojang = dojangs.find((d) => d.id === selectedId) ?? null;

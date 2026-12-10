@@ -12,6 +12,7 @@ import {
   type SportNewsCategory,
 } from '@/types/news';
 import { formatDate } from '@/utils/formatDate';
+import { usePathname } from 'next/navigation';
 
 type FilterCategory = '전체' | SportNewsCategory;
 
@@ -30,11 +31,16 @@ interface NewsFeedListProps {
 }
 
 export function NewsFeedList({ items, isError = false }: NewsFeedListProps) {
+  const pathname = usePathname();
   const [selectedCategory, setSelectedCategory] =
     useState<FilterCategory>('전체');
   const [searchQuery, setSearchQuery] = useState('');
   const [hoveredCategory, setHoveredCategory] =
     useState<SportNewsCategory | null>(null);
+
+  useEffect(() => {
+    setSearchQuery('');
+  }, [pathname]);
 
   const [drawerOpen, setDrawerOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
