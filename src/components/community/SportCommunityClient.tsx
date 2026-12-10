@@ -1,7 +1,14 @@
 'use client';
 
 import Image from 'next/image';
-import { useEffect, useMemo, useState, useRef, useCallback } from 'react';
+import {
+  type KeyboardEvent,
+  useEffect,
+  useMemo,
+  useState,
+  useRef,
+  useCallback,
+} from 'react';
 import Link from 'next/link';
 import { Search, Menu, X } from 'lucide-react';
 import Postcard from '@/components/community/Postcard';
@@ -35,12 +42,44 @@ export default function SportCommunityClient({
   const {
     searchQuery,
     setSearchQuery,
-    debouncedSearch,
+    submittedSearch,
+    commitSearch,
+    resetSearch,
     hoveredSlug,
     setHoveredSlug,
     isScrollRestoredRef,
   } = useCommunityListState();
+  const isComposingRef = useRef(false);
   const { user, loading } = useAuth();
+
+  const trimmedSubmittedSearch = submittedSearch.trim();
+  const hasSearchKeyword = trimmedSubmittedSearch.length > 0;
+
+  const handleSearchSubmit = useCallback(() => {
+    if (isComposingRef.current) {
+      return;
+    }
+    commitSearch();
+  }, [commitSearch]);
+
+  const handleClearSearch = useCallback(() => {
+    isComposingRef.current = false;
+    resetSearch();
+  }, [resetSearch]);
+
+  const handleSearchKeyDown = useCallback(
+    (e: KeyboardEvent<HTMLInputElement>) => {
+      if (
+        e.key === 'Enter' &&
+        !e.nativeEvent.isComposing &&
+        !isComposingRef.current
+      ) {
+        e.preventDefault();
+        handleSearchSubmit();
+      }
+    },
+    [handleSearchSubmit],
+  );
 
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } =
     useSportPosts(sport.slug, initialPosts);
@@ -56,10 +95,12 @@ export default function SportCommunityClient({
   }, [data]);
 
   const filteredPosts = useMemo(() => {
-    return posts.filter((post) =>
-      post.title.toLowerCase().includes(debouncedSearch.toLowerCase()),
+    const normalizedQuery = trimmedSubmittedSearch.toLowerCase();
+    return posts.filter(
+      (post) =>
+        !normalizedQuery || post.title.toLowerCase().includes(normalizedQuery),
     );
-  }, [posts, debouncedSearch]);
+  }, [posts, trimmedSubmittedSearch]);
 
   useEffect(() => {
     const lastPostId = sessionStorage.getItem('lastPostId');
@@ -127,8 +168,15 @@ export default function SportCommunityClient({
         }
       }
     };
-    document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
+    document.addEventListener(
+      'keydown',
+      handleKeyDown as unknown as EventListener,
+    );
+    return () =>
+      document.removeEventListener(
+        'keydown',
+        handleKeyDown as unknown as EventListener,
+      );
   }, [drawerOpen, closeDrawer]);
 
   return (
@@ -233,7 +281,7 @@ export default function SportCommunityClient({
             </button>
 
             <div
-              className="flex items-center gap-2 flex-1 h-10 rounded-full px-4"
+              className="flex items-center gap-2 flex-1 h-10 rounded-full pl-4 pr-2"
               style={{
                 background: 'var(--color-bg-tint)',
                 borderWidth: '1px',
@@ -241,19 +289,45 @@ export default function SportCommunityClient({
                 borderColor: 'var(--color-border-medium)',
               }}
             >
-              <Search
-                size={14}
-                className="opacity-40 shrink-0"
-                aria-hidden="true"
-              />
               <input
                 type="search"
+                autoComplete="off"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
+                onCompositionStart={() => {
+                  isComposingRef.current = true;
+                }}
+                onCompositionEnd={(e) => {
+                  isComposingRef.current = false;
+                  setSearchQuery(e.currentTarget.value);
+                }}
+                onKeyDown={handleSearchKeyDown}
                 placeholder={`${sport.name} 게시글 검색...`}
                 aria-label="게시글 검색"
-                className="flex-1 bg-transparent border-none outline-none text-text-primary min-w-0 text-[13.5px]"
+                className="flex-1 bg-transparent border-none outline-none text-text-primary min-w-0 text-[13.5px] [&::-webkit-search-cancel-button]:hidden"
               />
+
+              {searchQuery.length > 0 && (
+                <button
+                  type="button"
+                  onClick={handleClearSearch}
+                  aria-label="검색어 지우기"
+                  className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full text-sm font-medium transition-colors duration-150 hover:bg-black/10"
+                  style={{ color: 'var(--color-text-tertiary)' }}
+                >
+                  ×
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={handleSearchSubmit}
+                aria-label="게시글 검색 실행"
+                className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors duration-150 hover:bg-black/10"
+                style={{ color: 'var(--color-text-secondary)' }}
+              >
+                <Search size={14} className="opacity-70" aria-hidden="true" />
+              </button>
             </div>
 
             {!loading && user && (
@@ -307,6 +381,21 @@ export default function SportCommunityClient({
                   />
                 </div>
               ))}
+            </div>
+          ) : hasSearchKeyword ? (
+            <div
+              className="flex flex-col items-center justify-center py-28 rounded-xl text-[15px]"
+              aria-live="polite"
+              aria-atomic="true"
+              style={{
+                background: 'var(--color-bg-surface)',
+                borderWidth: '1px',
+                borderStyle: 'solid',
+                borderColor: 'var(--color-border-medium)',
+                color: 'var(--color-text-secondary)',
+              }}
+            >
+              조건에 맞는 게시글이 없습니다.
             </div>
           ) : (
             <div

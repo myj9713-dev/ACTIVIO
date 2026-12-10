@@ -1,8 +1,13 @@
 'use client';
-import { useState, useRef, useCallback, useEffect } from 'react';
+import {
+  type KeyboardEvent,
+  useState,
+  useRef,
+  useCallback,
+  useEffect,
+} from 'react';
 import { usePathname } from 'next/navigation';
 import { Search, MapPin } from 'lucide-react';
-import { useDebounce } from '@/hooks/useDebounce';
 import Script from 'next/script';
 
 interface KakaoPlace {
@@ -15,6 +20,11 @@ interface KakaoPlace {
   x: string;
   y: string;
   distance?: string;
+}
+
+interface NaverInfoWindowLike {
+  close: () => void;
+  open: (_map: naver.maps.Map, _anchor: naver.maps.Marker) => void;
 }
 
 const SPORT_KEYWORDS = ['유도', '주짓수', '복싱', 'MMA', '레슬링', '태권도'];
@@ -46,10 +56,7 @@ function formatDistance(dist?: string): string {
 export default function DojangClient() {
   const pathname = usePathname();
   const [searchQuery, setSearchQuery] = useState('');
-
-  useEffect(() => {
-    setSearchQuery('');
-  }, [pathname]);
+  const isComposingRef = useRef(false);
 
   const [dojangs, setDojangs] = useState<KakaoPlace[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -62,11 +69,14 @@ export default function DojangClient() {
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstance = useRef<naver.maps.Map | undefined>(undefined);
   const markersRef = useRef<naver.maps.Marker[]>([]);
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const infoWindowRef = useRef<any>(undefined);
+  const infoWindowRef = useRef<NaverInfoWindowLike | undefined>(undefined);
   const cardListRef = useRef<HTMLDivElement>(null);
   const hasSearchedRef = useRef(false);
-  const debouncedSearch = useDebounce(searchQuery, 500);
+
+  useEffect(() => {
+    setSearchQuery('');
+    hasSearchedRef.current = false;
+  }, [pathname]);
 
   const buildInfoWindowHTML = useCallback((place: KakaoPlace): string => {
     const esc = (s: string) =>
@@ -78,7 +88,6 @@ export default function DojangClient() {
     const dist = formatDistance(place.distance);
     const kakaoUrl =
       place.place_url || `https://place.map.kakao.com/${place.id}`;
-    // 이 InfoWindow는 의도적으로 다크 고정 — CSS 변수 불가(JS template literal)
     return `<div style="background:#1e1e1e;border:1px solid rgba(255,255,255,0.12);border-radius:12px;padding:14px 16px;min-width:180px;max-width:240px;box-shadow:0 8px 24px rgba(0,0,0,0.45);position:relative;font-family:inherit;">
       <button onclick="if(window.__closeIW)window.__closeIW();" style="position:absolute;top:8px;right:8px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.1);border-radius:50%;width:20px;height:20px;color:rgba(255,255,255,0.5);cursor:pointer;font-size:11px;line-height:20px;padding:0;">✕</button>
       <div style="font-size:13px;font-weight:700;color:#f0f0f0;margin-bottom:4px;padding-right:24px;">${esc(place.place_name)}</div>
@@ -116,8 +125,12 @@ export default function DojangClient() {
 
         window.naver.maps.Event.addListener(marker, 'click', () => {
           if (infoWindowRef.current) infoWindowRef.current.close();
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          const NaverMaps = window.naver.maps as any;
+          const NaverMaps = window.naver.maps as unknown as {
+            InfoWindow: new (
+              _opts: Record<string, unknown>,
+            ) => NaverInfoWindowLike;
+            Point: new (_x: number, _y: number) => unknown;
+          };
           const iw = new NaverMaps.InfoWindow({
             content: buildInfoWindowHTML(place),
             borderWidth: 0,
@@ -205,19 +218,22 @@ export default function DojangClient() {
 
   const initMap = useCallback(() => {
     if (!mapRef.current || !window.naver) return;
-    mapInstance.current = new window.naver.maps.Map(mapRef.current, {
+    const map = new window.naver.maps.Map(mapRef.current, {
       center: new window.naver.maps.LatLng(37.5665, 126.978),
       zoom: 12,
     });
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    window.naver.maps.Event.addListener(
-      mapInstance.current as any,
-      'click',
-      () => {
-        if (infoWindowRef.current) infoWindowRef.current.close();
-        setSelectedId(null);
-      },
-    );
+    mapInstance.current = map;
+    const NaverEvent = window.naver.maps.Event as unknown as {
+      addListener: (
+        _target: naver.maps.Map,
+        _eventName: string,
+        _handler: () => void,
+      ) => void;
+    };
+    NaverEvent.addListener(map, 'click', () => {
+      if (infoWindowRef.current) infoWindowRef.current.close();
+      setSelectedId(null);
+    });
     setMapLoaded(true);
 
     if (!navigator.geolocation) {
@@ -261,34 +277,64 @@ export default function DojangClient() {
     );
   };
 
-  const handleSearch = useCallback(async () => {
-    if (!debouncedSearch.trim()) return;
-    setIsLoading(true);
-    try {
-      const keywords = SPORT_KEYWORDS.map((kw) => `${debouncedSearch} ${kw}`);
-      const docs = await fetchKakaoKeywords(keywords);
-      setDojangs(docs);
-      setSelectedId(null);
-      setShowDetail(false);
-      displayMarkers(docs);
-    } catch {
-      // silent
-    } finally {
-      setIsLoading(false);
-    }
-  }, [debouncedSearch, fetchKakaoKeywords, displayMarkers]);
+  const executeSearch = useCallback(
+    async (queryText: string) => {
+      const trimmed = queryText.trim();
+      if (!trimmed) {
+        if (hasSearchedRef.current && mapLoaded) {
+          hasSearchedRef.current = false;
+          await fetchDefaultDojangs();
+        }
+        return;
+      }
 
-  // 실시간 검색 — debouncedSearch 변경 시 자동 실행 (검색어 비우면 기본 목록 복구)
-  useEffect(() => {
-    const trimmed = debouncedSearch.trim();
-    if (trimmed) {
       hasSearchedRef.current = true;
-      handleSearch();
-    } else if (hasSearchedRef.current && mapLoaded) {
-      hasSearchedRef.current = false;
-      fetchDefaultDojangs();
+      setIsLoading(true);
+      try {
+        const keywords = SPORT_KEYWORDS.map((kw) => `${trimmed} ${kw}`);
+        const docs = await fetchKakaoKeywords(keywords);
+        setDojangs(docs);
+        setSelectedId(null);
+        setShowDetail(false);
+        displayMarkers(docs);
+      } catch {
+        // silent
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [fetchDefaultDojangs, fetchKakaoKeywords, displayMarkers, mapLoaded],
+  );
+
+  const handleSearchSubmit = useCallback(() => {
+    if (isComposingRef.current || isLoading) {
+      return;
     }
-  }, [debouncedSearch, handleSearch, fetchDefaultDojangs, mapLoaded]);
+    void executeSearch(searchQuery);
+  }, [executeSearch, isLoading, searchQuery]);
+
+  const handleClearSearch = useCallback(() => {
+    isComposingRef.current = false;
+    setSearchQuery('');
+    if (hasSearchedRef.current && mapLoaded) {
+      hasSearchedRef.current = false;
+      void fetchDefaultDojangs();
+    }
+  }, [fetchDefaultDojangs, mapLoaded]);
+
+  const handleSearchKeyDown = useCallback(
+    (e: KeyboardEvent<HTMLInputElement>) => {
+      if (
+        e.key === 'Enter' &&
+        !e.nativeEvent.isComposing &&
+        !isComposingRef.current
+      ) {
+        e.preventDefault();
+        handleSearchSubmit();
+      }
+    },
+    [handleSearchSubmit],
+  );
 
   const isSelected = (id: string) => selectedId === id;
   const selectedDojang = dojangs.find((d) => d.id === selectedId) ?? null;
@@ -335,29 +381,55 @@ export default function DojangClient() {
             }}
           >
             <div
-              className="flex items-center gap-2 rounded-[10px] px-3 py-2 w-[clamp(120px,35vw,260px)]"
+              className="flex items-center gap-1.5 rounded-[10px] pl-3 pr-1.5 py-1.5 w-[clamp(140px,38vw,280px)]"
               style={{
                 background: 'var(--color-bg-surface)',
                 boxShadow: 'inset 0 1px 2px rgba(0,0,0,0.04)',
               }}
             >
-              <Search
-                size={13}
-                className="shrink-0"
-                style={{ color: 'var(--color-text-tertiary)' }}
-                aria-hidden="true"
-              />
               <input
                 type="search"
+                autoComplete="off"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
+                onCompositionStart={() => {
+                  isComposingRef.current = true;
+                }}
+                onCompositionEnd={(e) => {
+                  isComposingRef.current = false;
+                  setSearchQuery(e.currentTarget.value);
+                }}
+                onKeyDown={handleSearchKeyDown}
                 placeholder={
                   isLocating ? '현재 위치 확인 중...' : '지역 / 도장명 검색...'
                 }
                 aria-label="도장 검색"
-                className="flex-1 min-w-0 bg-transparent border-none outline-none text-[14px]"
+                className="flex-1 min-w-0 bg-transparent border-none outline-none text-[14px] [&::-webkit-search-cancel-button]:hidden"
                 style={{ color: 'var(--color-text-primary)' }}
               />
+
+              {searchQuery.length > 0 && (
+                <button
+                  type="button"
+                  onClick={handleClearSearch}
+                  aria-label="검색어 지우기"
+                  className="flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full text-xs font-medium transition-colors duration-150 hover:bg-black/10"
+                  style={{ color: 'var(--color-text-tertiary)' }}
+                >
+                  ×
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={handleSearchSubmit}
+                disabled={isLoading}
+                aria-label="도장 검색 실행"
+                className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-sm transition-colors duration-150 hover:bg-black/10 disabled:cursor-wait disabled:opacity-50"
+                style={{ color: 'var(--color-text-tertiary)' }}
+              >
+                <Search size={13} aria-hidden="true" />
+              </button>
             </div>
           </div>
 
