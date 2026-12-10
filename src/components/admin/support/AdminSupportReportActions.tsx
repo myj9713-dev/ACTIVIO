@@ -43,14 +43,32 @@ type ConfirmReportAction = {
 } | null;
 
 const actionButtonClass =
-  'inline-flex items-center justify-center rounded-md p-2 text-zinc-500 transition-colors duration-200 hover:bg-gray-100 cursor-pointer';
+  'inline-flex items-center justify-center rounded-md p-2 text-text-secondary transition-colors duration-200 hover:bg-white/[0.08] hover:text-text-primary light:hover:bg-gray-100 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50';
 const disabledDetailTitle = '삭제/숨김 처리된 게시글은 상세보기할 수 없습니다.';
 
 function DetailItem({ label, value }: DetailItemProps) {
   return (
-    <div className="grid grid-cols-[104px_minmax(0,1fr)] items-start gap-3 rounded-lg bg-zinc-50 px-4 py-3">
-      <dt className="text-sm font-medium text-zinc-500">{label}</dt>
-      <dd className="min-w-0 text-sm text-zinc-800 break-words">{value}</dd>
+    <div
+      className="grid grid-cols-[104px_minmax(0,1fr)] items-start gap-3 rounded-lg px-4 py-3"
+      style={{
+        background: 'var(--color-bg-tint)',
+        borderWidth: '1px',
+        borderStyle: 'solid',
+        borderColor: 'var(--color-border)',
+      }}
+    >
+      <dt
+        className="text-sm font-medium"
+        style={{ color: 'var(--color-text-secondary)' }}
+      >
+        {label}
+      </dt>
+      <dd
+        className="min-w-0 text-sm break-words"
+        style={{ color: 'var(--color-text-primary)' }}
+      >
+        {value}
+      </dd>
     </div>
   );
 }
@@ -169,12 +187,27 @@ export default function AdminSupportReportActions({
           </button>
         </DialogTrigger>
 
-        <DialogContent className="sm:max-w-2xl">
+        <DialogContent
+          className="sm:max-w-2xl"
+          style={{
+            background: 'var(--color-bg-surface)',
+            borderWidth: '1px',
+            borderStyle: 'solid',
+            borderColor: 'var(--color-border-medium)',
+            color: 'var(--color-text-primary)',
+          }}
+        >
           <DialogHeader className="gap-3">
-            <DialogTitle className="text-xl font-semibold text-zinc-900">
+            <DialogTitle
+              className="text-xl font-semibold"
+              style={{ color: 'var(--color-text-primary)' }}
+            >
               신고 상세
             </DialogTitle>
-            <DialogDescription className="text-sm text-zinc-500">
+            <DialogDescription
+              className="text-sm"
+              style={{ color: 'var(--color-text-secondary)' }}
+            >
               신고 상태와 처리 결과를 확인하세요.
             </DialogDescription>
           </DialogHeader>
@@ -200,7 +233,12 @@ export default function AdminSupportReportActions({
                 label="처리 결과"
                 value={
                   row.action_result === '-' ? (
-                    <span className="text-sm text-zinc-400">-</span>
+                    <span
+                      className="text-sm"
+                      style={{ color: 'var(--color-text-disabled)' }}
+                    >
+                      -
+                    </span>
                   ) : (
                     <AdminBadge
                       label={row.action_result}
@@ -216,7 +254,14 @@ export default function AdminSupportReportActions({
           </section>
 
           {isProcessPending ? (
-            <div className="flex flex-wrap justify-end gap-2 border-t pt-4">
+            <div
+              className="flex flex-wrap justify-end gap-2 pt-4"
+              style={{
+                borderTopWidth: '1px',
+                borderTopStyle: 'solid',
+                borderTopColor: 'var(--color-border)',
+              }}
+            >
               <button
                 type="button"
                 onClick={() =>
@@ -229,7 +274,7 @@ export default function AdminSupportReportActions({
                   })
                 }
                 disabled={isSubmitting}
-                className={`${actionButtonClass} h-9 border-zinc-200 bg-zinc-50 px-3 text-zinc-700 hover:bg-zinc-100`}
+                className={`${actionButtonClass} h-9 border border-[var(--color-border-medium)] bg-[var(--color-bg-tint)] px-3 text-[color:var(--color-text-primary)] hover:bg-[var(--color-btn-basic)]`}
               >
                 문제 없음 처리
               </button>
@@ -245,7 +290,7 @@ export default function AdminSupportReportActions({
                   })
                 }
                 disabled={isSubmitting}
-                className={`${actionButtonClass} h-9 border-blue-200 bg-blue-50 px-3 text-blue-700 hover:bg-blue-100`}
+                className={`${actionButtonClass} h-9 border border-blue-500/30 bg-blue-500/15 px-3 text-blue-400 hover:bg-blue-500/25 light:border-blue-200 light:bg-blue-50 light:text-blue-700 light:hover:bg-blue-100`}
               >
                 게시글 숨김 처리
               </button>
@@ -261,7 +306,7 @@ export default function AdminSupportReportActions({
                   })
                 }
                 disabled={isSubmitting}
-                className={`${actionButtonClass} h-9 border-red-200 bg-red-50 px-3 text-red-600 hover:bg-red-100`}
+                className={`${actionButtonClass} h-9 border border-red-500/30 bg-red-500/15 px-3 text-red-400 hover:bg-red-500/25 light:border-red-200 light:bg-red-50 light:text-red-600 light:hover:bg-red-100`}
               >
                 게시글 삭제 처리
               </button>
