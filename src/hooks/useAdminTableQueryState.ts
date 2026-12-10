@@ -75,19 +75,38 @@ export function useAdminTableQueryState<TFilter extends string>({
     [defaultSearch, searchParams],
   );
 
-  const [searchInput, setSearchInput] = useState(
-    resetSearchOnMount ? '' : appliedSearchQuery,
-  );
-  const prevPathnameRef = useRef(pathname);
-  const didMountResetRef = useRef(false);
+  const [searchInput, setSearchInput] = useState('');
+  const prevPathnameRef = useRef<string | null>(null);
 
   useEffect(() => {
-    if (prevPathnameRef.current === pathname) {
-      return;
-    }
+    const isPathnameChanged =
+      prevPathnameRef.current !== null && prevPathnameRef.current !== pathname;
     prevPathnameRef.current = pathname;
-    setSearchInput('');
-  }, [pathname]);
+
+    if (isPathnameChanged || resetSearchOnMount) {
+      setSearchInput('');
+    }
+
+    if (resetSearchOnMount && searchParams.get('search')) {
+      const nextSearchParams = updateSearchParams(searchParams, {
+        search: null,
+      });
+      const nextQueryString = nextSearchParams.toString();
+      const nextUrl = nextQueryString
+        ? `${pathname}?${nextQueryString}`
+        : pathname;
+
+      if (
+        nextUrl !==
+        `${pathname}${searchParams.toString() ? `?${searchParams.toString()}` : ''}`
+      ) {
+        startTransition(() => {
+          router.replace(nextUrl, { scroll: false });
+        });
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname, resetSearchOnMount]);
 
   useEffect(() => {
     if (!isPending) {
@@ -132,33 +151,6 @@ export function useAdminTableQueryState<TFilter extends string>({
     },
     [currentUrl, pathname, router, searchParams],
   );
-
-  // 마운트 시 1회만 실행: resetSearchOnMount가 true면 진입 시 잔여 ?search= 쿼리 제거 및 입력창 초기화
-  useEffect(() => {
-    if (!resetSearchOnMount || didMountResetRef.current) {
-      return;
-    }
-
-    didMountResetRef.current = true;
-    setSearchInput('');
-
-    if (searchParams.get('search')) {
-      const nextSearchParams = updateSearchParams(searchParams, {
-        search: null,
-      });
-      const nextQueryString = nextSearchParams.toString();
-      const nextUrl = nextQueryString
-        ? `${pathname}?${nextQueryString}`
-        : pathname;
-
-      if (nextUrl !== currentUrl) {
-        startTransition(() => {
-          router.replace(nextUrl, { scroll: false });
-        });
-      }
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [resetSearchOnMount]);
 
   // 페이지 파라미터 정규화
   useEffect(() => {
