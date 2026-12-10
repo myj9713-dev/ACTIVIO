@@ -8,10 +8,11 @@ import {
   Search,
   MapPin,
   Trophy,
-  MessageSquare,
   FileText,
   Lock,
   Newspaper,
+  Heart,
+  Bookmark,
 } from 'lucide-react';
 import { SPORTS, getSportBySlug } from '@/constants/sports';
 import { formatDate } from '@/utils/formatDate';
@@ -27,7 +28,8 @@ interface Props {
   } | null;
   stats: {
     postCount: number;
-    commentCount: number;
+    likeCount: number;
+    bookmarkCount: number;
   } | null;
   competitions: {
     id: string;
@@ -660,15 +662,6 @@ export default function DashboardClient({
               >
                 내 활동
               </span>
-              {!isGuest && (
-                <Link
-                  href="/mypage"
-                  className="text-[11px] no-underline"
-                  style={{ color: 'var(--color-text-hint)' }}
-                >
-                  마이페이지 →
-                </Link>
-              )}
             </div>
 
             {isGuest ? (
@@ -773,9 +766,9 @@ export default function DashboardClient({
                   )}
                 </div>
 
-                <div className="flex gap-3">
+                <div className="grid grid-cols-3 gap-2">
                   <div
-                    className="flex-1 min-w-0 rounded-[10px] p-3 text-center"
+                    className="min-w-0 rounded-[10px] px-2 py-3 text-center"
                     style={{
                       background: 'var(--color-bg-tint)',
                       borderWidth: '1px',
@@ -784,23 +777,28 @@ export default function DashboardClient({
                     }}
                   >
                     <div className="flex items-center justify-center gap-1 mb-1">
-                      <FileText size={12} style={{ color: '#60a5fa' }} />
+                      <FileText
+                        size={12}
+                        className="shrink-0"
+                        style={{ color: '#60a5fa' }}
+                      />
                       <span
-                        className="text-[10px] font-semibold"
+                        className="text-[10px] font-semibold whitespace-nowrap"
                         style={{ color: 'var(--color-text-tertiary)' }}
                       >
                         게시글
                       </span>
                     </div>
                     <p
-                      className="text-[22px] font-extrabold leading-tight"
+                      className="text-[20px] font-extrabold leading-tight tabular-nums"
                       style={{ color: 'var(--color-text-primary)' }}
                     >
-                      {stats!.postCount}
+                      {stats?.postCount ?? 0}
                     </p>
                   </div>
+
                   <div
-                    className="flex-1 min-w-0 rounded-[10px] p-3 text-center"
+                    className="min-w-0 rounded-[10px] px-2 py-3 text-center"
                     style={{
                       background: 'var(--color-bg-tint)',
                       borderWidth: '1px',
@@ -809,19 +807,53 @@ export default function DashboardClient({
                     }}
                   >
                     <div className="flex items-center justify-center gap-1 mb-1">
-                      <MessageSquare size={12} style={{ color: '#8b5cf6' }} />
+                      <Heart
+                        size={12}
+                        className="shrink-0"
+                        style={{ color: '#f43f5e' }}
+                      />
                       <span
-                        className="text-[10px] font-semibold"
+                        className="text-[10px] font-semibold whitespace-nowrap"
                         style={{ color: 'var(--color-text-tertiary)' }}
                       >
-                        댓글
+                        좋아요
                       </span>
                     </div>
                     <p
-                      className="text-[22px] font-extrabold leading-tight"
+                      className="text-[20px] font-extrabold leading-tight tabular-nums"
                       style={{ color: 'var(--color-text-primary)' }}
                     >
-                      {stats!.commentCount}
+                      {stats?.likeCount ?? 0}
+                    </p>
+                  </div>
+
+                  <div
+                    className="min-w-0 rounded-[10px] px-2 py-3 text-center"
+                    style={{
+                      background: 'var(--color-bg-tint)',
+                      borderWidth: '1px',
+                      borderStyle: 'solid',
+                      borderColor: 'var(--color-border)',
+                    }}
+                  >
+                    <div className="flex items-center justify-center gap-1 mb-1">
+                      <Bookmark
+                        size={12}
+                        className="shrink-0"
+                        style={{ color: '#10b981' }}
+                      />
+                      <span
+                        className="text-[10px] font-semibold whitespace-nowrap"
+                        style={{ color: 'var(--color-text-tertiary)' }}
+                      >
+                        저장
+                      </span>
+                    </div>
+                    <p
+                      className="text-[20px] font-extrabold leading-tight tabular-nums"
+                      style={{ color: 'var(--color-text-primary)' }}
+                    >
+                      {stats?.bookmarkCount ?? 0}
                     </p>
                   </div>
                 </div>
