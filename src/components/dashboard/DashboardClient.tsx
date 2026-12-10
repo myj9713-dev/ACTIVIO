@@ -79,11 +79,15 @@ export default function DashboardClient({
 
   const cardSurfaceStyle: React.CSSProperties = {
     background: 'var(--color-bg-surface)',
-    border: '1px solid var(--color-border-medium)',
+    borderWidth: '1px',
+    borderStyle: 'solid',
+    borderColor: 'var(--color-border-medium)',
   };
 
   const cardHeaderBorderStyle: React.CSSProperties = {
-    borderBottom: '1px solid var(--color-border)',
+    borderBottomWidth: '1px',
+    borderBottomStyle: 'solid',
+    borderBottomColor: 'var(--color-border)',
   };
 
   return (
@@ -117,7 +121,9 @@ export default function DashboardClient({
               className="flex items-center gap-2 w-full h-9 rounded-lg px-3"
               style={{
                 background: 'var(--color-bg-tint)',
-                border: '1px solid var(--color-border-medium)',
+                borderWidth: '1px',
+                borderStyle: 'solid',
+                borderColor: 'var(--color-border-medium)',
               }}
             >
               <Search
@@ -200,7 +206,9 @@ export default function DashboardClient({
                       style={{
                         color: '#60a5fa',
                         background: 'rgba(37,99,235,0.2)',
-                        border: '1px solid rgba(37,99,235,0.3)',
+                        borderWidth: '1px',
+                        borderStyle: 'solid',
+                        borderColor: 'rgba(37,99,235,0.3)',
                       }}
                     >
                       공지
@@ -268,17 +276,19 @@ export default function DashboardClient({
                     key={comp.id}
                     className="px-[18px] py-3 flex items-center gap-3"
                     style={{
-                      borderBottom:
-                        i < competitions.length - 1
-                          ? '1px solid var(--color-border)'
-                          : 'none',
+                      borderBottomWidth:
+                        i < competitions.length - 1 ? '1px' : '0px',
+                      borderBottomStyle: 'solid',
+                      borderBottomColor: 'var(--color-border)',
                     }}
                   >
                     <div
                       className="w-9 h-9 rounded-lg flex flex-col items-center justify-center shrink-0"
                       style={{
                         background: 'rgba(245,158,11,0.12)',
-                        border: '1px solid rgba(245,158,11,0.25)',
+                        borderWidth: '1px',
+                        borderStyle: 'solid',
+                        borderColor: 'rgba(245,158,11,0.25)',
                       }}
                     >
                       {comp.event_data ? (
@@ -362,7 +372,11 @@ export default function DashboardClient({
                   target="_blank"
                   rel="noopener noreferrer"
                   className="lg:col-span-6 flex flex-col justify-between p-5 no-underline transition-colors"
-                  style={{ borderBottom: '1px solid var(--color-border)' }}
+                  style={{
+                    borderBottomWidth: '1px',
+                    borderBottomStyle: 'solid',
+                    borderBottomColor: 'var(--color-border)',
+                  }}
                   onMouseEnter={(e) => {
                     (e.currentTarget as HTMLElement).style.background =
                       'var(--color-bg-tint)';
@@ -379,7 +393,9 @@ export default function DashboardClient({
                         style={{
                           color: '#60a5fa',
                           background: 'rgba(37,99,235,0.16)',
-                          border: '1px solid rgba(37,99,235,0.3)',
+                          borderWidth: '1px',
+                          borderStyle: 'solid',
+                          borderColor: 'rgba(37,99,235,0.3)',
                         }}
                       >
                         {featuredNews.category}
@@ -403,7 +419,9 @@ export default function DashboardClient({
                   <div
                     className="flex items-center justify-between mt-5 pt-3 text-[12px]"
                     style={{
-                      borderTop: '1px solid var(--color-border)',
+                      borderTopWidth: '1px',
+                      borderTopStyle: 'solid',
+                      borderTopColor: 'var(--color-border)',
                       color: 'var(--color-text-hint)',
                     }}
                   >
@@ -426,10 +444,10 @@ export default function DashboardClient({
                     rel="noopener noreferrer"
                     className="flex items-center justify-between gap-3 px-4 py-3.5 no-underline transition-colors flex-1"
                     style={{
-                      borderBottom:
-                        idx < sideNews.length - 1
-                          ? '1px solid var(--color-border)'
-                          : 'none',
+                      borderBottomWidth:
+                        idx < sideNews.length - 1 ? '1px' : '0px',
+                      borderBottomStyle: 'solid',
+                      borderBottomColor: 'var(--color-border)',
                     }}
                     onMouseEnter={(e) => {
                       (e.currentTarget as HTMLElement).style.background =
@@ -446,7 +464,9 @@ export default function DashboardClient({
                         style={{
                           color: 'var(--color-text-high)',
                           background: 'var(--color-bg-tint)',
-                          border: '1px solid var(--color-border)',
+                          borderWidth: '1px',
+                          borderStyle: 'solid',
+                          borderColor: 'var(--color-border)',
                         }}
                       >
                         {item.category}
@@ -510,7 +530,9 @@ export default function DashboardClient({
                 className="w-[60px] h-[60px] rounded-2xl flex items-center justify-center"
                 style={{
                   background: 'rgba(16,185,129,0.12)',
-                  border: '1.5px solid rgba(16,185,129,0.25)',
+                  borderWidth: '1.5px',
+                  borderStyle: 'solid',
+                  borderColor: 'rgba(16,185,129,0.25)',
                 }}
               >
                 <MapPin size={28} style={{ color: '#10b981' }} />
@@ -536,7 +558,9 @@ export default function DashboardClient({
                 className="px-6 py-[9px] rounded-lg text-[13px] font-semibold no-underline transition-colors duration-150"
                 style={{
                   background: 'rgba(16,185,129,0.15)',
-                  border: '1px solid rgba(16,185,129,0.3)',
+                  borderWidth: '1px',
+                  borderStyle: 'solid',
+                  borderColor: 'rgba(16,185,129,0.3)',
                   color: '#10b981',
                 }}
                 onMouseEnter={(e) =>
@@ -576,7 +600,11 @@ export default function DashboardClient({
                   key={slug}
                   href={`/community/sport/${slug}`}
                   className="flex items-center gap-2.5 px-[18px] py-[9px] no-underline transition-colors duration-150"
-                  style={{ borderLeft: '3px solid transparent' }}
+                  style={{
+                    borderLeftWidth: '3px',
+                    borderLeftStyle: 'solid',
+                    borderLeftColor: 'transparent',
+                  }}
                   onMouseEnter={(e) => {
                     (e.currentTarget as HTMLElement).style.background =
                       'var(--color-bg-tint)';
@@ -594,7 +622,9 @@ export default function DashboardClient({
                     className="w-[26px] h-[26px] rounded-full flex items-center justify-center shrink-0"
                     style={{
                       background: color + '1a',
-                      border: `1.5px solid ${color}44`,
+                      borderWidth: '1.5px',
+                      borderStyle: 'solid',
+                      borderColor: color + '44',
                     }}
                   >
                     <span
@@ -647,7 +677,9 @@ export default function DashboardClient({
                   className="w-[52px] h-[52px] rounded-full flex items-center justify-center"
                   style={{
                     background: 'var(--color-bg-tint)',
-                    border: '1.5px solid var(--color-border-medium)',
+                    borderWidth: '1.5px',
+                    borderStyle: 'solid',
+                    borderColor: 'var(--color-border-medium)',
                   }}
                 >
                   <Lock size={22} style={{ color: 'var(--color-text-hint)' }} />
@@ -665,7 +697,9 @@ export default function DashboardClient({
                   className="px-6 py-[9px] rounded-lg text-[13px] font-semibold no-underline transition-colors duration-150"
                   style={{
                     background: 'rgba(37,99,235,0.15)',
-                    border: '1px solid rgba(37,99,235,0.3)',
+                    borderWidth: '1px',
+                    borderStyle: 'solid',
+                    borderColor: 'rgba(37,99,235,0.3)',
                     color: '#60a5fa',
                   }}
                   onMouseEnter={(e) =>
@@ -687,7 +721,9 @@ export default function DashboardClient({
                     className="w-11 h-11 rounded-full overflow-hidden shrink-0 relative flex items-center justify-center"
                     style={{
                       background: 'rgba(37,99,235,0.2)',
-                      border: '2px solid rgba(37,99,235,0.35)',
+                      borderWidth: '2px',
+                      borderStyle: 'solid',
+                      borderColor: 'rgba(37,99,235,0.35)',
                     }}
                   >
                     {profile!.avatar_url ? (
@@ -727,7 +763,9 @@ export default function DashboardClient({
                       style={{
                         color: '#f59e0b',
                         background: 'rgba(245,158,11,0.15)',
-                        border: '1px solid rgba(245,158,11,0.3)',
+                        borderWidth: '1px',
+                        borderStyle: 'solid',
+                        borderColor: 'rgba(245,158,11,0.3)',
                       }}
                     >
                       ADMIN
@@ -740,7 +778,9 @@ export default function DashboardClient({
                     className="flex-1 min-w-0 rounded-[10px] p-3 text-center"
                     style={{
                       background: 'var(--color-bg-tint)',
-                      border: '1px solid var(--color-border)',
+                      borderWidth: '1px',
+                      borderStyle: 'solid',
+                      borderColor: 'var(--color-border)',
                     }}
                   >
                     <div className="flex items-center justify-center gap-1 mb-1">
@@ -763,7 +803,9 @@ export default function DashboardClient({
                     className="flex-1 min-w-0 rounded-[10px] p-3 text-center"
                     style={{
                       background: 'var(--color-bg-tint)',
-                      border: '1px solid var(--color-border)',
+                      borderWidth: '1px',
+                      borderStyle: 'solid',
+                      borderColor: 'var(--color-border)',
                     }}
                   >
                     <div className="flex items-center justify-center gap-1 mb-1">
@@ -789,7 +831,9 @@ export default function DashboardClient({
                   className="block w-full py-[9px] rounded-lg text-center text-[12.5px] font-semibold no-underline transition-colors duration-150"
                   style={{
                     background: 'var(--color-bg-tint)',
-                    border: '1px solid var(--color-border-medium)',
+                    borderWidth: '1px',
+                    borderStyle: 'solid',
+                    borderColor: 'var(--color-border-medium)',
                     color: 'var(--color-text-secondary)',
                   }}
                   onMouseEnter={(e) =>

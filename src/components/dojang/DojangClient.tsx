@@ -290,7 +290,9 @@ export default function DojangClient() {
           className="flex items-center gap-3 shrink-0 px-4 py-3 md:px-8 md:py-4"
           style={{
             background: 'var(--color-bg-page)',
-            borderBottom: '1px solid var(--color-border)',
+            borderBottomWidth: '1px',
+            borderBottomStyle: 'solid',
+            borderBottomColor: 'var(--color-border)',
           }}
         >
           <h1
@@ -307,7 +309,9 @@ export default function DojangClient() {
             className="rounded-xl p-[2px]"
             style={{
               background: 'var(--color-bg-tint)',
-              border: '1px solid var(--color-border-medium)',
+              borderWidth: '1px',
+              borderStyle: 'solid',
+              borderColor: 'var(--color-border-medium)',
             }}
           >
             <div
@@ -347,7 +351,11 @@ export default function DojangClient() {
               background: isLocating
                 ? 'rgba(37,99,235,0.1)'
                 : 'var(--color-bg-tint)',
-              border: `1px solid ${isLocating ? 'rgba(37,99,235,0.3)' : 'var(--color-border-medium)'}`,
+              borderWidth: '1px',
+              borderStyle: 'solid',
+              borderColor: isLocating
+                ? 'rgba(37,99,235,0.3)'
+                : 'var(--color-border-medium)',
               color: isLocating ? '#60a5fa' : 'var(--color-text-secondary)',
               cursor: isLocating ? 'default' : 'pointer',
             }}
@@ -404,7 +412,9 @@ export default function DojangClient() {
                       className="rounded-2xl p-[2px]"
                       style={{
                         background: 'var(--color-bg-tint)',
-                        border: '1px solid var(--color-border-medium)',
+                        borderWidth: '1px',
+                        borderStyle: 'solid',
+                        borderColor: 'var(--color-border-medium)',
                       }}
                     >
                       <div
@@ -429,7 +439,9 @@ export default function DojangClient() {
                               className="text-[10px] font-semibold px-[9px] py-[3px] rounded-[5px]"
                               style={{
                                 background: 'rgba(37,99,235,0.12)',
-                                border: '1px solid rgba(37,99,235,0.25)',
+                                borderWidth: '1px',
+                                borderStyle: 'solid',
+                                borderColor: 'rgba(37,99,235,0.25)',
                                 color: '#93c5fd',
                               }}
                             >
@@ -440,7 +452,11 @@ export default function DojangClient() {
 
                         <div
                           className="pt-3.5 flex flex-col gap-2.5"
-                          style={{ borderTop: '1px solid var(--color-border)' }}
+                          style={{
+                            borderTopWidth: '1px',
+                            borderTopStyle: 'solid',
+                            borderTopColor: 'var(--color-border)',
+                          }}
                         >
                           <div className="flex gap-2.5 items-start">
                             <span className="text-[13px] shrink-0">📍</span>
@@ -572,7 +588,11 @@ export default function DojangClient() {
                               background: sel
                                 ? 'rgba(29,78,216,0.06)'
                                 : 'var(--color-bg-tint)',
-                              border: `1px solid ${sel ? 'rgba(29,78,216,0.35)' : 'var(--color-border)'}`,
+                              borderWidth: '1px',
+                              borderStyle: 'solid',
+                              borderColor: sel
+                                ? 'rgba(29,78,216,0.35)'
+                                : 'var(--color-border)',
                             }}
                             onMouseEnter={(e) => {
                               if (!sel) {
@@ -624,8 +644,10 @@ export default function DojangClient() {
                                       className="text-[9.5px] font-medium px-[7px] py-[2px] rounded-[5px]"
                                       style={{
                                         background: 'var(--color-bg-tint)',
-                                        border:
-                                          '1px solid var(--color-border-medium)',
+                                        borderWidth: '1px',
+                                        borderStyle: 'solid',
+                                        borderColor:
+                                          'var(--color-border-medium)',
                                         color: 'var(--color-text-tertiary)',
                                       }}
                                     >
@@ -677,10 +699,6 @@ export default function DojangClient() {
           </div>
         </div>
       </div>
-
-      <style>{`
-        @keyframes spin { to { transform: rotate(360deg); } }
-      `}</style>
     </>
   );
 }

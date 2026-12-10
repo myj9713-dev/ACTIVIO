@@ -247,27 +247,24 @@ export default function MyPageClient() {
     >
       <section
         aria-label="프로필"
-        className="px-4 pt-10 pb-8 md:px-12 md:pt-14 md:pb-12"
+        className="px-4 pt-10 pb-8 md:px-12 md:pt-14 md:pb-12 shrink-0"
         style={{
           background: 'var(--color-bg-surface-alt)',
-          borderBottom: '1px solid var(--color-border)',
-          flexShrink: 0,
+          borderBottomWidth: '1px',
+          borderBottomStyle: 'solid',
+          borderBottomColor: 'var(--color-border)',
         }}
       >
-        <div
-          className="flex flex-col md:flex-row items-center md:items-center justify-between gap-6 md:gap-11 mx-auto text-center md:text-left"
-          style={{ maxWidth: '980px' }}
-        >
-          <div className="flex flex-col md:flex-row items-center md:items-center gap-6 md:gap-11">
+        <div className="max-w-[980px] flex flex-col md:flex-row items-center justify-between gap-6 md:gap-11 mx-auto text-center md:text-left">
+          <div className="flex flex-col md:flex-row items-center gap-6 md:gap-11">
             <div className="relative shrink-0">
               <div
-                className="flex items-center justify-center overflow-hidden"
+                className="w-[108px] h-[108px] rounded-full flex items-center justify-center overflow-hidden"
                 style={{
-                  width: '108px',
-                  height: '108px',
-                  borderRadius: '50%',
                   background: 'var(--color-bg-tint)',
-                  border: '2px solid var(--color-border-medium)',
+                  borderWidth: '2px',
+                  borderStyle: 'solid',
+                  borderColor: 'var(--color-border-medium)',
                 }}
               >
                 <Image
@@ -279,47 +276,32 @@ export default function MyPageClient() {
                 />
               </div>
               <div
-                className="absolute"
+                className="absolute bottom-[5px] right-[5px] w-5 h-5 rounded-full"
                 style={{
-                  bottom: '5px',
-                  right: '5px',
-                  width: '20px',
-                  height: '20px',
                   background: '#2563eb',
-                  borderRadius: '50%',
-                  border: '3px solid var(--color-bg-surface-alt)',
+                  borderWidth: '3px',
+                  borderStyle: 'solid',
+                  borderColor: 'var(--color-bg-surface-alt)',
                 }}
               />
             </div>
 
             <div className="flex-1">
-              <h1
-                className="font-extrabold text-text-primary text-[32px] md:text-[50px]"
-                style={{
-                  letterSpacing: '-0.03em',
-                  lineHeight: 1,
-                  marginBottom: '14px',
-                }}
-              >
+              <h1 className="font-extrabold text-text-primary text-[32px] md:text-[50px] leading-none tracking-[-0.03em] mb-3.5">
                 {profile.nickname ?? '닉네임 없음'}
               </h1>
               {sport && (
                 <div className="flex items-center justify-center md:justify-start gap-3">
                   <div
+                    className="w-9 h-[3px] rounded-[2px] shrink-0"
                     style={{
-                      width: '36px',
-                      height: '3px',
                       background: sport.color,
-                      borderRadius: '2px',
-                      flexShrink: 0,
                     }}
                   />
                   <span
-                    className="font-bold"
+                    className="font-bold text-[11px] tracking-[0.14em]"
                     style={{
-                      fontSize: '11px',
                       color: 'var(--color-text-secondary)',
-                      letterSpacing: '0.14em',
                     }}
                   >
                     {sport.icon} {sport.name}
@@ -333,15 +315,16 @@ export default function MyPageClient() {
 
       <section
         aria-label="활동 통계"
-        style={{ background: 'var(--color-bg-page)', flexShrink: 0 }}
+        className="shrink-0"
+        style={{ background: 'var(--color-bg-page)' }}
       >
         <div
-          className="grid grid-cols-3 mx-auto"
+          className="max-w-[980px] grid grid-cols-3 mx-auto gap-[1px]"
           style={{
-            maxWidth: '980px',
-            gap: '1px',
             background: 'var(--color-border)',
-            borderBottom: '1px solid var(--color-border)',
+            borderBottomWidth: '1px',
+            borderBottomStyle: 'solid',
+            borderBottomColor: 'var(--color-border)',
           }}
         >
           {STATS.map(({ num, label }) => (
@@ -351,20 +334,16 @@ export default function MyPageClient() {
               style={{ background: 'var(--color-bg-page)' }}
             >
               <div
-                className="font-extrabold"
+                className="font-extrabold text-[44px] tracking-[-0.04em] leading-none mb-[5px]"
                 style={{
-                  fontSize: '44px',
-                  letterSpacing: '-0.04em',
-                  lineHeight: 1,
-                  marginBottom: '5px',
                   color: 'var(--color-text-primary)',
                 }}
               >
                 {num}
               </div>
               <div
+                className="text-[12.5px]"
                 style={{
-                  fontSize: '12.5px',
                   color: 'var(--color-text-secondary)',
                 }}
               >
@@ -379,13 +358,14 @@ export default function MyPageClient() {
         className="sticky top-16 z-40 shrink-0"
         style={{
           background: 'var(--color-bg-page)',
-          borderBottom: '1px solid var(--color-border)',
+          borderBottomWidth: '1px',
+          borderBottomStyle: 'solid',
+          borderBottomColor: 'var(--color-border)',
         }}
       >
         <div
           role="tablist"
-          className="mx-auto flex flex-wrap items-center gap-4 px-4 sm:gap-7 md:px-12"
-          style={{ maxWidth: '980px' }}
+          className="max-w-[980px] mx-auto flex flex-wrap items-center gap-4 px-4 sm:gap-7 md:px-12"
         >
           {TABS.map(({ key, label }) => (
             <button
@@ -394,17 +374,16 @@ export default function MyPageClient() {
               role="tab"
               aria-selected={tab === key}
               onClick={() => handleTabChange(key)}
-              className="cursor-pointer border-0 bg-transparent font-inherit whitespace-nowrap transition-all duration-200"
+              className="cursor-pointer border-0 bg-transparent font-inherit whitespace-nowrap transition-all duration-200 py-[15px] px-0 -mb-px text-[13.5px]"
               style={{
-                padding: '15px 0',
-                fontSize: '13.5px',
                 fontWeight: tab === key ? 600 : 500,
                 color:
                   tab === key
                     ? 'var(--color-text-primary)'
                     : 'var(--color-text-tertiary)',
-                borderBottom: `2px solid ${tab === key ? '#2563eb' : 'transparent'}`,
-                marginBottom: '-1px',
+                borderBottomWidth: '2px',
+                borderBottomStyle: 'solid',
+                borderBottomColor: tab === key ? '#2563eb' : 'transparent',
               }}
             >
               {label}
@@ -413,13 +392,7 @@ export default function MyPageClient() {
         </div>
       </div>
 
-      <div
-        className="mx-auto px-4 md:px-12"
-        style={{
-          maxWidth: '980px',
-        }}
-        role="tabpanel"
-      >
+      <div className="max-w-[980px] mx-auto px-4 md:px-12" role="tabpanel">
         {tab === 'posts' && <PostList />}
         {tab === 'likes' && <LikeList />}
         {tab === 'bookmarks' && <BookmarkList />}

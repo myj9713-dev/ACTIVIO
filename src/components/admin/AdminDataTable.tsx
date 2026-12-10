@@ -64,7 +64,12 @@ export default function AdminDataTable<T>({
   return (
     <section
       className="relative w-full max-w-7xl rounded-md px-6 py-4 mb-8"
-      style={{ background: 'var(--color-bg-surface)', border: '1px solid var(--color-border)' }}
+      style={{
+        background: 'var(--color-bg-surface)',
+        borderWidth: '1px',
+        borderStyle: 'solid',
+        borderColor: 'var(--color-border)',
+      }}
       aria-busy={isLoading}
     >
       <table
@@ -88,7 +93,9 @@ export default function AdminDataTable<T>({
                   column.align === 'left' && 'text-left',
                 )}
                 style={{
-                  borderBottom: '1px solid var(--color-border-medium)',
+                  borderBottomWidth: '1px',
+                  borderBottomStyle: 'solid',
+                  borderBottomColor: 'var(--color-border-medium)',
                   color: 'var(--color-text-secondary)',
                   background: 'var(--color-bg-tint)',
                   width: column.width,
@@ -131,7 +138,9 @@ export default function AdminDataTable<T>({
                         column.align === 'left' && 'text-left',
                       )}
                       style={{
-                        borderBottom: '1px solid var(--color-bg-tint)',
+                        borderBottomWidth: '1px',
+                        borderBottomStyle: 'solid',
+                        borderBottomColor: 'var(--color-bg-tint)',
                         color: 'var(--color-text-high)',
                       }}
                     >
@@ -176,7 +185,13 @@ export default function AdminDataTable<T>({
         >
           <div
             className="flex items-center gap-3 rounded-md px-4 py-3 text-sm font-medium"
-            style={{ background: 'var(--color-bg-surface-alt)', border: '1px solid var(--color-border-medium)', color: 'var(--color-text-high)' }}
+            style={{
+              background: 'var(--color-bg-surface-alt)',
+              borderWidth: '1px',
+              borderStyle: 'solid',
+              borderColor: 'var(--color-border-medium)',
+              color: 'var(--color-text-high)',
+            }}
           >
             <span
               className="size-5 rounded-full border-2 border-zinc-200 border-t-btn-focus animate-spin"
