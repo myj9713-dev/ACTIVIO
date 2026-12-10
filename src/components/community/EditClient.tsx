@@ -55,10 +55,10 @@ export default function EditClient({ id, initialPost }: Props) {
       queryClient.invalidateQueries({ queryKey: communityKeys.list }),
     ];
 
-    if (initialPost.sport) {
+    if (initialPost.sports) {
       tasks.push(
         queryClient.invalidateQueries({
-          queryKey: communityKeys.sport(initialPost.sport),
+          queryKey: communityKeys.sport(initialPost.sports),
         }),
       );
     }
