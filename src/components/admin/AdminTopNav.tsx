@@ -107,10 +107,10 @@ export default function AdminTopNav() {
       }}
       aria-label="관리자 내비게이션"
     >
-      {/* 로고 */}
+      {/* 로고 — 일반 TopNav와 동일하게 홈(/)으로 이동 */}
       <Link
-        href="/admin"
-        aria-label="관리자 대시보드로 이동"
+        href="/"
+        aria-label="홈으로 이동"
         className="shrink-0 mr-8 flex items-center gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-btn-focus focus-visible:ring-offset-2"
         style={{
           fontWeight: 800,
