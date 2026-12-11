@@ -190,6 +190,7 @@ export default function WriteClient({ sport }: { sport?: string } = {}) {
             created_at: new Date().toISOString(),
             title,
             image_url: preview,
+            video_url: videoPreview,
             content,
             commentCount: 0,
           }}
