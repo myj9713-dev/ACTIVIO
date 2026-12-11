@@ -32,6 +32,7 @@ export default function CompetitionDetailClient({
   const { id } = competition;
 
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [isApplyFocused, setIsApplyFocused] = useState(false);
 
   const canManageCompetition = canManageContent({
     currentUserId: userId,
@@ -40,6 +41,7 @@ export default function CompetitionDetailClient({
     authorRole: competition.role,
   });
   const status = getStatus(competition.apply_deadline);
+  const isClosed = status === '모집완료';
 
   const handleDeletePost = async () => {
     try {
@@ -59,6 +61,10 @@ export default function CompetitionDetailClient({
       showErrorToast('대회일정 삭제에 실패했습니다.');
     }
   };
+
+  const applyHref = competition.apply_url?.startsWith('http')
+    ? competition.apply_url
+    : `https://${competition.apply_url}`;
 
   return (
     <section
@@ -155,43 +161,47 @@ export default function CompetitionDetailClient({
           </>
         }
       />
-      <a
-        href={
-          competition.apply_url?.startsWith('http')
-            ? competition.apply_url
-            : `https://${competition.apply_url}`
-        }
-        target="_blank"
-        rel="noopener noreferrer"
-        {...(status === '모집완료' && { 'aria-disabled': true })}
-        className={`block w-full py-4 text-center text-sm font-bold text-white rounded-2xl transition-all
-          ${
-            status === '모집완료'
-              ? 'cursor-not-allowed pointer-events-none'
-              : ''
-          }`}
-        style={
-          status === '모집완료'
-            ? {
-                background: 'rgba(255,255,255,0.1)',
-                color: 'rgba(255,255,255,0.35)',
-              }
-            : {
-                background: '#2563eb',
-                boxShadow: '0 4px 16px rgba(37,99,235,0.3)',
-              }
-        }
-        onMouseEnter={(e) => {
-          if (status !== '모집완료')
+      {isClosed ? (
+        <button
+          type="button"
+          disabled
+          aria-disabled="true"
+          className="block w-full py-4 text-center text-sm font-bold rounded-2xl cursor-not-allowed"
+          style={{
+            background: 'var(--color-bg-tint)',
+            borderWidth: '1px',
+            borderStyle: 'solid',
+            borderColor: 'var(--color-border-medium)',
+            color: 'var(--color-text-tertiary)',
+          }}
+        >
+          모집 완료
+        </button>
+      ) : (
+        <a
+          href={applyHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          onFocus={() => setIsApplyFocused(true)}
+          onBlur={() => setIsApplyFocused(false)}
+          className="block w-full py-4 text-center text-sm font-bold text-white rounded-2xl transition-all"
+          style={{
+            outline: 'none',
+            background: '#2563eb',
+            boxShadow: isApplyFocused
+              ? '0 0 0 2px #2563eb, 0 0 0 4px rgba(37,99,235,0.35)'
+              : '0 4px 16px rgba(37,99,235,0.3)',
+          }}
+          onMouseEnter={(e) => {
             (e.currentTarget as HTMLElement).style.background = '#1d4ed8';
-        }}
-        onMouseLeave={(e) => {
-          if (status !== '모집완료')
+          }}
+          onMouseLeave={(e) => {
             (e.currentTarget as HTMLElement).style.background = '#2563eb';
-        }}
-      >
-        {status === '모집완료' ? '모집 완료' : '대회 신청하기'}
-      </a>
+          }}
+        >
+          대회 신청하기
+        </a>
+      )}
       <ConfirmModal
         isOpen={deleteModalOpen}
         onClose={() => setDeleteModalOpen(false)}

@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useTransition } from 'react';
+import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { MessageSquare, Share2 } from 'lucide-react';
 import { formatDate } from '@/utils/formatDate';
@@ -33,6 +33,7 @@ export default function PostCard({ post, userId }: PostCardProps) {
   const categoryInfo = categoryMap[post.category] ?? categoryMap.personal;
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
+  const [isCardFocused, setIsCardFocused] = useState(false);
 
   const hasMedia = !!post.image_url || !!post.video_url;
 
@@ -68,12 +69,12 @@ export default function PostCard({ post, userId }: PostCardProps) {
 
   return (
     <article
-      className="relative transition-colors duration-150"
+      className="relative rounded-xl transition-colors duration-150"
       style={{
         background: 'var(--color-bg-surface-alt)',
-        borderBottomWidth: '1px',
-        borderBottomStyle: 'solid',
-        borderBottomColor: 'var(--color-bg-tint)',
+        borderWidth: isCardFocused ? '2px' : '1px',
+        borderStyle: 'solid',
+        borderColor: isCardFocused ? '#2563eb' : 'var(--color-bg-tint)',
       }}
       onMouseEnter={(e) =>
         ((e.currentTarget as HTMLElement).style.background =
@@ -87,7 +88,7 @@ export default function PostCard({ post, userId }: PostCardProps) {
     >
       {isPending && (
         <div
-          className="absolute inset-0 z-10 flex items-center justify-center"
+          className="absolute inset-0 z-10 flex items-center justify-center rounded-xl"
           style={{ background: 'var(--color-overlay)' }}
         >
           <LoadingSpinner label="게시글 불러오는 중" />
@@ -98,8 +99,11 @@ export default function PostCard({ post, userId }: PostCardProps) {
       <Link
         href={buildPostUrl(post.title, post.id)}
         onClick={handleNavigate}
+        onFocus={() => setIsCardFocused(true)}
+        onBlur={() => setIsCardFocused(false)}
         aria-label={`${post.title} 게시글 상세보기`}
         className="block px-4 pt-[14px] no-underline"
+        style={{ outline: 'none' }}
       >
         {/* Author row */}
         <div className="flex items-center flex-wrap gap-2 mb-2.5">

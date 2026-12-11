@@ -295,74 +295,16 @@ export function MypageChatSection({
           <ul
             role="listbox"
             aria-label="채팅방 목록"
-            className="min-h-0 flex-1 divide-y overflow-y-auto"
-            style={{ borderColor: 'var(--color-border)' }}
+            className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto px-2 py-2"
           >
-            {rooms.map((room) => {
-              const isSelected = room.id === selectedRoomId;
-              return (
-                <li key={room.id} role="option" aria-selected={isSelected}>
-                  <button
-                    type="button"
-                    onClick={() => void handleSelectRoom(room.id)}
-                    className="flex w-full cursor-pointer items-start justify-between gap-3 px-4 py-3.5 text-left transition-colors"
-                    style={{
-                      background: isSelected
-                        ? 'var(--color-bg-tint)'
-                        : 'transparent',
-                    }}
-                  >
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-1.5">
-                        <span
-                          className="truncate text-sm font-semibold"
-                          style={{ color: 'var(--color-text-primary)' }}
-                        >
-                          {room.peer.name}
-                        </span>
-                        {room.peer.badgeText && (
-                          <span
-                            className="rounded-md px-1.5 py-0.5 text-[11px] font-medium"
-                            style={{
-                              background: 'var(--color-bg-surface-alt)',
-                              color: 'var(--color-text-secondary)',
-                              borderWidth: '1px',
-                              borderStyle: 'solid',
-                              borderColor: 'var(--color-border)',
-                            }}
-                          >
-                            {room.peer.badgeText}
-                          </span>
-                        )}
-                      </div>
-                      <p
-                        className="mt-1 truncate text-xs"
-                        style={{ color: 'var(--color-text-secondary)' }}
-                      >
-                        {room.lastMessage || '메시지가 없습니다.'}
-                      </p>
-                    </div>
-
-                    <div className="flex shrink-0 flex-col items-end gap-1.5">
-                      <span
-                        className="text-[11px]"
-                        style={{ color: 'var(--color-text-tertiary)' }}
-                      >
-                        {formatTimeShort(room.lastMessageAt)}
-                      </span>
-                      {room.unreadCount > 0 && (
-                        <span
-                          aria-label={`읽지 않은 메시지 ${room.unreadCount}개`}
-                          className="inline-flex min-w-5 items-center justify-center rounded-full bg-blue-600 px-1.5 py-0.5 text-[11px] font-semibold text-white"
-                        >
-                          {room.unreadCount > 99 ? '99+' : room.unreadCount}
-                        </span>
-                      )}
-                    </div>
-                  </button>
-                </li>
-              );
-            })}
+            {rooms.map((room) => (
+              <ChatRoomListItem
+                key={room.id}
+                room={room}
+                isSelected={room.id === selectedRoomId}
+                onSelect={() => void handleSelectRoom(room.id)}
+              />
+            ))}
           </ul>
         )}
       </aside>
@@ -656,6 +598,85 @@ export function MypageChatSection({
         </div>
       )}
     </section>
+  );
+}
+
+function ChatRoomListItem({
+  room,
+  isSelected,
+  onSelect,
+}: {
+  room: ChatRoom;
+  isSelected: boolean;
+  onSelect: () => void;
+}) {
+  const [isFocused, setIsFocused] = useState(false);
+
+  return (
+    <li role="option" aria-selected={isSelected}>
+      <button
+        type="button"
+        onClick={onSelect}
+        onFocus={() => setIsFocused(true)}
+        onBlur={() => setIsFocused(false)}
+        className="flex w-full cursor-pointer items-start justify-between gap-3 rounded-xl px-3.5 py-3 text-left transition-colors"
+        style={{
+          outline: 'none',
+          background: isSelected ? 'var(--color-bg-tint)' : 'transparent',
+          borderWidth: isFocused ? '2px' : '1px',
+          borderStyle: 'solid',
+          borderColor: isFocused ? '#2563eb' : 'transparent',
+        }}
+      >
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-1.5">
+            <span
+              className="truncate text-sm font-semibold"
+              style={{ color: 'var(--color-text-primary)' }}
+            >
+              {room.peer.name}
+            </span>
+            {room.peer.badgeText && (
+              <span
+                className="rounded-md px-1.5 py-0.5 text-[11px] font-medium"
+                style={{
+                  background: 'var(--color-bg-surface-alt)',
+                  color: 'var(--color-text-secondary)',
+                  borderWidth: '1px',
+                  borderStyle: 'solid',
+                  borderColor: 'var(--color-border)',
+                }}
+              >
+                {room.peer.badgeText}
+              </span>
+            )}
+          </div>
+          <p
+            className="mt-1 truncate text-xs"
+            style={{ color: 'var(--color-text-secondary)' }}
+          >
+            {room.lastMessage || '메시지가 없습니다.'}
+          </p>
+        </div>
+
+        <div className="flex shrink-0 flex-col items-end gap-1.5">
+          <span
+            className="text-[11px]"
+            style={{ color: 'var(--color-text-tertiary)' }}
+          >
+            {formatTimeShort(room.lastMessageAt)}
+          </span>
+          {room.unreadCount > 0 && (
+            <span
+              aria-label={`읽지 않은 메시지 ${room.unreadCount}개`}
+              className="inline-flex min-w-5 items-center justify-center rounded-full bg-blue-600 px-1.5 py-0.5 text-[11px] font-semibold text-white"
+            >
+              {room.unreadCount > 99 ? '99+' : room.unreadCount}
+            </span>
+          )}
+        </div>
+      </button>
+    </li>
   );
 }
 

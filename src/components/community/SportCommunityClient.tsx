@@ -359,8 +359,7 @@ export default function SportCommunityClient({
             <div
               role="list"
               aria-label={`${sport.name} 게시글 목록`}
-              className="flex flex-col gap-[1px] rounded-xl overflow-hidden"
-              style={{ background: 'var(--color-bg-tint)' }}
+              className="flex flex-col gap-2 overflow-visible"
             >
               {filteredPosts.map((post) => (
                 <div

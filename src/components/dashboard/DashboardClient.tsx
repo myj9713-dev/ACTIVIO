@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import {
@@ -66,6 +67,7 @@ export default function DashboardClient({
   const hasNews = !newsError && news.length > 0;
   const featuredNews = hasNews ? news[0] : null;
   const sideNews = hasNews ? news.slice(1, 4) : [];
+  const [noticeFocused, setNoticeFocused] = useState(false);
 
   const cardSurfaceStyle: React.CSSProperties = {
     background: 'var(--color-bg-surface)',
@@ -107,7 +109,15 @@ export default function DashboardClient({
         {/* ── Row 1: Notice + Competitions ── */}
         <div className="grid grid-cols-1 lg:grid-cols-[65%_1fr] gap-5 mb-5">
           {/* Notice card (~65%) */}
-          <div className={cardClassName} style={cardSurfaceStyle}>
+          <div
+            className={cardClassName}
+            style={{
+              ...cardSurfaceStyle,
+              ...(noticeFocused
+                ? { borderColor: '#2563eb', borderWidth: '2px' }
+                : {}),
+            }}
+          >
             <div className={cardHeaderClassName} style={cardHeaderBorderStyle}>
               <div className="flex items-center gap-2">
                 <span className="text-[13px]">📢</span>
@@ -131,6 +141,9 @@ export default function DashboardClient({
               <Link
                 href={buildPostUrl(featured.title, featured.id)}
                 className="block no-underline transition-opacity duration-150 hover:opacity-90"
+                style={{ outline: 'none' }}
+                onFocus={() => setNoticeFocused(true)}
+                onBlur={() => setNoticeFocused(false)}
               >
                 <div
                   className="relative h-[220px] overflow-hidden"

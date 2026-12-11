@@ -80,13 +80,26 @@ export default function PromoAdSidebar() {
                 <Link
                   href={buildPostUrl(post.title, post.id)}
                   className="flex flex-col justify-center h-full px-3.5 no-underline transition-colors duration-150"
+                  style={{ outline: 'none' }}
+                  onFocus={(e) => {
+                    const el = e.currentTarget as HTMLElement;
+                    el.style.boxShadow = 'inset 0 0 0 2px #2563eb';
+                    el.style.background = 'var(--color-bg-tint)';
+                  }}
+                  onBlur={(e) => {
+                    const el = e.currentTarget as HTMLElement;
+                    el.style.boxShadow = 'none';
+                    el.style.background = 'transparent';
+                  }}
                   onMouseEnter={(e) => {
                     (e.currentTarget as HTMLElement).style.background =
                       'var(--color-bg-tint)';
                   }}
                   onMouseLeave={(e) => {
-                    (e.currentTarget as HTMLElement).style.background =
-                      'transparent';
+                    if (document.activeElement !== e.currentTarget) {
+                      (e.currentTarget as HTMLElement).style.background =
+                        'transparent';
+                    }
                   }}
                 >
                   {post.nickname && (
@@ -138,7 +151,7 @@ export default function PromoAdSidebar() {
                 type="button"
                 onClick={() => setPage(i)}
                 aria-label={`${i + 1}페이지`}
-                className="px-[5px] py-2 bg-transparent border-none cursor-pointer flex items-center justify-center"
+                className="px-[5px] py-2 bg-transparent border-none cursor-pointer flex items-center justify-center rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]"
               >
                 <span
                   className={`block h-1.5 rounded-[3px] transition-all duration-300 ${
