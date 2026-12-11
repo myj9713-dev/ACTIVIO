@@ -118,6 +118,7 @@ export default function CompetitionWriteClient({ userId }: { userId: string }) {
       cancelModalOpen={cancelModalOpen}
       onCancelModalClose={() => setCancelModalOpen(false)}
       onCancelConfirm={() => {
+        setCancelModalOpen(false);
         setValues(defaultValues);
         setTab('write');
         router.push('/competitions');
