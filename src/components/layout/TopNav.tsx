@@ -36,6 +36,7 @@ export default function TopNav() {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   const isOnMypageChatTab =
     pathname === '/mypage' && searchParams.get('tab') === 'chat';
@@ -75,6 +76,24 @@ export default function TopNav() {
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
+
+  useEffect(() => {
+    if (!menuOpen && !dropdownOpen) return;
+
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        const wasMenuOpen = menuOpen;
+        setMenuOpen(false);
+        setDropdownOpen(false);
+        if (wasMenuOpen) {
+          menuButtonRef.current?.focus();
+        }
+      }
+    }
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [menuOpen, dropdownOpen]);
 
   const handleOpenChatNotifications = () => {
     setDropdownOpen(false);
@@ -163,6 +182,7 @@ export default function TopNav() {
         <div className="flex-1 md:hidden" />
 
         <button
+          ref={menuButtonRef}
           type="button"
           className="md:hidden flex items-center justify-center w-9 h-9 rounded-lg
                    text-white bg-white/[0.1] border border-white/[0.18]

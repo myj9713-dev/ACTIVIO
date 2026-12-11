@@ -53,6 +53,7 @@ export default function AdminTopNav() {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   const isOnMypageChatTab =
     pathname === '/mypage' && searchParams.get('tab') === 'chat';
@@ -92,6 +93,24 @@ export default function AdminTopNav() {
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
+
+  useEffect(() => {
+    if (!menuOpen && !dropdownOpen) return;
+
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        const wasMenuOpen = menuOpen;
+        setMenuOpen(false);
+        setDropdownOpen(false);
+        if (wasMenuOpen) {
+          menuButtonRef.current?.focus();
+        }
+      }
+    }
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [menuOpen, dropdownOpen]);
 
   const handleOpenChatNotifications = () => {
     setDropdownOpen(false);
@@ -171,6 +190,7 @@ export default function AdminTopNav() {
 
         {/* 햄버거 버튼 (lg 미만) */}
         <button
+          ref={menuButtonRef}
           type="button"
           className="lg:hidden shrink-0 flex items-center justify-center w-9 h-9 rounded-lg
                    text-white bg-white/[0.1] border border-white/[0.18]
