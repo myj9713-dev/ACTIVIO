@@ -1,6 +1,7 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import {
   getPosts,
+  getNoticePosts,
   getSportPosts,
   getPromoPosts,
 } from '@/services/communityService';
@@ -13,6 +14,7 @@ const FEED_STALE_TIME_MS = 1000 * 30; // 화면 이동 시 과도한 즉시 재�
 export const communityKeys = {
   all: ['posts'] as const,
   list: ['posts', 'list'] as const,
+  notice: ['posts', 'notice'] as const,
   promo: ['posts', 'promo'] as const,
   sport: (sport: string) => ['posts', 'sport', sport] as const,
 };
@@ -29,6 +31,19 @@ export function usePosts(initialPosts: Post[]) {
   return useInfiniteQuery({
     queryKey: communityKeys.list,
     queryFn: ({ pageParam = 0 }) => getPosts(pageParam, PAGE_SIZE),
+    initialData: {
+      pages: [initialPosts],
+      pageParams: [0],
+    },
+    staleTime: FEED_STALE_TIME_MS,
+    ...createInfinitePageOptions<Post>(PAGE_SIZE),
+  });
+}
+
+export function useNoticePosts(initialPosts: Post[]) {
+  return useInfiniteQuery({
+    queryKey: communityKeys.notice,
+    queryFn: ({ pageParam = 0 }) => getNoticePosts(pageParam, PAGE_SIZE),
     initialData: {
       pages: [initialPosts],
       pageParams: [0],

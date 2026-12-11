@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   },
 };
 
-async function getPosts(): Promise<Post[]> {
+async function getNoticePosts(): Promise<Post[]> {
   'use cache';
   cacheTag('posts-list');
   cacheLife('minutes');
@@ -25,6 +25,7 @@ async function getPosts(): Promise<Post[]> {
     .select('*, active_comment_counts(count), profiles(nickname, avatar_url)')
     .is('deleted_at', null)
     .eq('status', 'published')
+    .eq('category', 'notice')
     .order('created_at', { ascending: false })
     .range(0, 9);
 
@@ -44,7 +45,7 @@ async function getPosts(): Promise<Post[]> {
 }
 
 async function CommunityContent() {
-  const initialPosts = await getPosts();
+  const initialPosts = await getNoticePosts();
   return <CommunityClient initialPosts={initialPosts} />;
 }
 
