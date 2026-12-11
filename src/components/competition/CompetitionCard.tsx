@@ -70,12 +70,12 @@ export default function CompetitionCard({
     <div>
       {/* outer shell */}
       <div
-        className="relative cursor-pointer transition-all duration-[400ms]"
+        className="relative cursor-pointer rounded-[18px] p-[2px] transition-all duration-[400ms]"
         style={{
           background: 'var(--color-bg-tint)',
-          border: '1px solid var(--color-border)',
-          borderRadius: '18px',
-          padding: '2px',
+          borderWidth: '1px',
+          borderStyle: 'solid',
+          borderColor: 'var(--color-border)',
         }}
         onMouseEnter={(e) => {
           const el = e.currentTarget as HTMLElement;
@@ -109,38 +109,33 @@ export default function CompetitionCard({
 
         {/* inner core */}
         <div
-          className="flex overflow-hidden"
+          className="flex overflow-hidden rounded-[16px]"
           style={{
             background: 'var(--color-bg-surface)',
-            borderRadius: '16px',
             boxShadow: 'inset 0 1px 0 var(--color-highlight-shadow)',
           }}
         >
           {/* Date column */}
           <div
-            className="flex flex-col items-center justify-center shrink-0"
+            className="w-[70px] px-2 py-4 flex flex-col items-center justify-center shrink-0"
             style={{
-              width: '70px',
-              padding: '16px 8px',
-              borderRight: '1px solid var(--color-border)',
+              borderRightWidth: '1px',
+              borderRightStyle: 'solid',
+              borderRightColor: 'var(--color-border)',
             }}
           >
             <span
-              className="font-bold uppercase tracking-widest"
+              className="font-bold uppercase text-[10px] tracking-[0.1em]"
               style={{
-                fontSize: '10px',
                 color: '#60a5fa',
-                letterSpacing: '0.1em',
               }}
             >
               {month}
             </span>
             <span
-              className="font-extrabold leading-none"
+              className="font-extrabold leading-none text-[30px] tracking-[-0.04em]"
               style={{
-                fontSize: '30px',
                 color: 'var(--color-text-primary)',
-                letterSpacing: '-0.04em',
               }}
             >
               {day}
@@ -148,13 +143,11 @@ export default function CompetitionCard({
           </div>
 
           {/* Info */}
-          <div className="flex-1" style={{ padding: '16px 18px' }}>
+          <div className="flex-1 px-[18px] py-4">
             <h2
-              className="font-bold mb-1.5"
+              className="font-bold mb-1.5 text-[14.5px] tracking-[-0.01em]"
               style={{
-                fontSize: '14.5px',
                 color: 'var(--color-text-primary)',
-                letterSpacing: '-0.01em',
               }}
             >
               {competition.name}
@@ -162,10 +155,8 @@ export default function CompetitionCard({
 
             <div className="flex gap-1.5 flex-wrap mb-1.5">
               <span
-                className="font-semibold rounded-[6px]"
+                className="font-semibold rounded-[6px] text-[10px] px-2 py-[3px]"
                 style={{
-                  fontSize: '10px',
-                  padding: '3px 8px',
                   background: 'rgba(37,99,235,0.15)',
                   color: '#93c5fd',
                 }}
@@ -173,10 +164,8 @@ export default function CompetitionCard({
                 {competition.location}
               </span>
               <span
-                className="font-semibold rounded-[6px]"
+                className="font-semibold rounded-[6px] text-[10px] px-2 py-[3px]"
                 style={{
-                  fontSize: '10px',
-                  padding: '3px 8px',
                   background: 'rgba(22,163,74,0.15)',
                   color: '#86efac',
                 }}
@@ -186,8 +175,8 @@ export default function CompetitionCard({
             </div>
 
             <p
-              className="line-clamp-1"
-              style={{ fontSize: '11px', color: 'var(--color-text-tertiary)' }}
+              className="line-clamp-1 text-[11px]"
+              style={{ color: 'var(--color-text-tertiary)' }}
             >
               신청마감 {competition.apply_deadline}
               {actualStatus !== '모집완료' && (
@@ -199,15 +188,10 @@ export default function CompetitionCard({
           </div>
 
           {/* Right: status + apply */}
-          <div
-            className="flex flex-col items-end justify-between shrink-0"
-            style={{ padding: '16px' }}
-          >
+          <div className="p-4 flex flex-col items-end justify-between shrink-0">
             <span
-              className="font-bold rounded-full"
+              className="font-bold rounded-full text-[10px] px-2.5 py-1"
               style={{
-                fontSize: '10px',
-                padding: '4px 10px',
                 ...statusStyle,
               }}
             >
@@ -221,10 +205,8 @@ export default function CompetitionCard({
                 rel="noopener noreferrer"
                 aria-label={`${competition.name} 신청하기`}
                 onClick={(e) => e.stopPropagation()}
-                className="relative z-10 font-semibold text-white rounded-[8px] transition-all"
+                className="relative z-10 font-semibold text-white rounded-[8px] transition-all text-[11.5px] px-[14px] py-[7px]"
                 style={{
-                  fontSize: '11.5px',
-                  padding: '7px 14px',
                   background: '#2563eb',
                   boxShadow: '0 4px 12px rgba(29,78,216,0.3)',
                 }}
@@ -241,10 +223,8 @@ export default function CompetitionCard({
               </a>
             ) : (
               <span
-                className="font-semibold rounded-[8px]"
+                className="font-semibold rounded-[8px] text-[11.5px] px-[14px] py-[7px]"
                 style={{
-                  fontSize: '11.5px',
-                  padding: '7px 14px',
                   background: 'var(--color-bg-tint)',
                   color: 'var(--color-text-tertiary)',
                 }}

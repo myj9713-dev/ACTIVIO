@@ -73,23 +73,28 @@ export default async function DashboardPage() {
     );
   }
 
-  const [profileRes, postCountRes, commentCountRes] = await Promise.all([
-    supabase
-      .from('profiles')
-      .select('nickname, avatar_url, role, sports')
-      .eq('id', user.id)
-      .single(),
-    supabase
-      .from('posts')
-      .select('id', { count: 'exact', head: true })
-      .eq('user_id', user.id)
-      .is('deleted_at', null),
-    supabase
-      .from('comments')
-      .select('id', { count: 'exact', head: true })
-      .eq('user_id', user.id)
-      .is('deleted_at', null),
-  ]);
+  const [profileRes, postCountRes, likeCountRes, bookmarkCountRes] =
+    await Promise.all([
+      supabase
+        .from('profiles')
+        .select('nickname, avatar_url, role, sports')
+        .eq('id', user.id)
+        .single(),
+      supabase
+        .from('posts')
+        .select('id', { count: 'exact', head: true })
+        .eq('user_id', user.id)
+        .is('deleted_at', null)
+        .eq('status', 'published'),
+      supabase
+        .from('likes')
+        .select('*', { count: 'exact', head: true })
+        .eq('user_id', user.id),
+      supabase
+        .from('bookmarks')
+        .select('*', { count: 'exact', head: true })
+        .eq('user_id', user.id),
+    ]);
 
   const profile = profileRes.data;
 
@@ -103,7 +108,8 @@ export default async function DashboardPage() {
       }}
       stats={{
         postCount: postCountRes.count ?? 0,
-        commentCount: commentCountRes.count ?? 0,
+        likeCount: likeCountRes.count ?? 0,
+        bookmarkCount: bookmarkCountRes.count ?? 0,
       }}
       competitions={competitions}
       notices={notices}

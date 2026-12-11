@@ -2,16 +2,14 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import {
-  Search,
   MapPin,
   Trophy,
-  MessageSquare,
   FileText,
   Lock,
   Newspaper,
+  Heart,
+  Bookmark,
 } from 'lucide-react';
 import { SPORTS, getSportBySlug } from '@/constants/sports';
 import { formatDate } from '@/utils/formatDate';
@@ -27,7 +25,8 @@ interface Props {
   } | null;
   stats: {
     postCount: number;
-    commentCount: number;
+    likeCount: number;
+    bookmarkCount: number;
   } | null;
   competitions: {
     id: string;
@@ -48,6 +47,10 @@ interface Props {
   newsError?: boolean;
 }
 
+const cardClassName = 'rounded-[14px] overflow-hidden min-w-0';
+const cardHeaderClassName =
+  'px-[18px] py-3.5 flex items-center justify-between';
+
 export default function DashboardClient({
   profile,
   stats,
@@ -56,8 +59,6 @@ export default function DashboardClient({
   news = [],
   newsError = false,
 }: Props) {
-  const [searchQuery, setSearchQuery] = useState('');
-  const router = useRouter();
   const isGuest = profile === null;
   const isAdmin = profile?.role === 'admin';
   const featured = notices[0] ?? null;
@@ -66,26 +67,17 @@ export default function DashboardClient({
   const featuredNews = hasNews ? news[0] : null;
   const sideNews = hasNews ? news.slice(1, 4) : [];
 
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (searchQuery.trim()) {
-      router.push(`/community?q=${encodeURIComponent(searchQuery.trim())}`);
-    }
-  };
-
-  const cardStyle: React.CSSProperties = {
+  const cardSurfaceStyle: React.CSSProperties = {
     background: 'var(--color-bg-surface)',
-    border: '1px solid var(--color-border-medium)',
-    borderRadius: '14px',
-    overflow: 'hidden',
+    borderWidth: '1px',
+    borderStyle: 'solid',
+    borderColor: 'var(--color-border-medium)',
   };
 
-  const cardHeaderStyle: React.CSSProperties = {
-    padding: '14px 18px',
-    borderBottom: '1px solid var(--color-border)',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+  const cardHeaderBorderStyle: React.CSSProperties = {
+    borderBottomWidth: '1px',
+    borderBottomStyle: 'solid',
+    borderBottomColor: 'var(--color-border)',
   };
 
   return (
@@ -97,12 +89,8 @@ export default function DashboardClient({
         {/* ── Top bar ── */}
         <div className="flex items-center justify-between mb-7 gap-4">
           <h1
-            style={{
-              fontSize: '18px',
-              fontWeight: 700,
-              color: 'var(--color-text-primary)',
-              whiteSpace: 'nowrap',
-            }}
+            className="text-[18px] font-bold whitespace-nowrap"
+            style={{ color: 'var(--color-text-primary)' }}
           >
             {isGuest ? (
               '안녕하세요'
@@ -114,61 +102,26 @@ export default function DashboardClient({
               </>
             )}
           </h1>
-
-          <form
-            onSubmit={handleSearch}
-            className="flex items-center"
-            style={{ maxWidth: '280px', width: '100%' }}
-          >
-            <div
-              className="flex items-center gap-2 w-full h-9"
-              style={{
-                background: 'var(--color-bg-tint)',
-                border: '1px solid var(--color-border-medium)',
-                borderRadius: '8px',
-                padding: '0 12px',
-              }}
-            >
-              <Search
-                size={13}
-                style={{ color: 'var(--color-text-hint)', flexShrink: 0 }}
-              />
-              <input
-                type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="검색..."
-                className="flex-1 bg-transparent border-none outline-none text-text-primary min-w-0"
-                style={{ fontSize: '13px' }}
-              />
-            </div>
-          </form>
         </div>
 
         {/* ── Row 1: Notice + Competitions ── */}
         <div className="grid grid-cols-1 lg:grid-cols-[65%_1fr] gap-5 mb-5">
           {/* Notice card (~65%) */}
-          <div style={{ minWidth: 0, ...cardStyle }}>
-            <div style={cardHeaderStyle}>
+          <div className={cardClassName} style={cardSurfaceStyle}>
+            <div className={cardHeaderClassName} style={cardHeaderBorderStyle}>
               <div className="flex items-center gap-2">
-                <span style={{ fontSize: '13px' }}>📢</span>
+                <span className="text-[13px]">📢</span>
                 <span
-                  style={{
-                    fontSize: '13px',
-                    fontWeight: 700,
-                    color: 'var(--color-text-primary)',
-                  }}
+                  className="text-[13px] font-bold"
+                  style={{ color: 'var(--color-text-primary)' }}
                 >
                   공지
                 </span>
               </div>
               <Link
                 href="/community"
-                style={{
-                  fontSize: '11px',
-                  color: 'var(--color-text-hint)',
-                  textDecoration: 'none',
-                }}
+                className="text-[11px] no-underline"
+                style={{ color: 'var(--color-text-hint)' }}
               >
                 전체보기
               </Link>
@@ -177,21 +130,11 @@ export default function DashboardClient({
             {featured ? (
               <Link
                 href={buildPostUrl(featured.title, featured.id)}
-                style={{ display: 'block', textDecoration: 'none' }}
-                onMouseEnter={(e) =>
-                  ((e.currentTarget as HTMLElement).style.opacity = '0.9')
-                }
-                onMouseLeave={(e) =>
-                  ((e.currentTarget as HTMLElement).style.opacity = '1')
-                }
+                className="block no-underline transition-opacity duration-150 hover:opacity-90"
               >
                 <div
-                  style={{
-                    position: 'relative',
-                    height: '220px',
-                    background: 'var(--color-bg-surface-alt)',
-                    overflow: 'hidden',
-                  }}
+                  className="relative h-[220px] overflow-hidden"
+                  style={{ background: 'var(--color-bg-surface-alt)' }}
                 >
                   {featured.image_url ? (
                     <Image
@@ -199,89 +142,58 @@ export default function DashboardClient({
                       alt={featured.title}
                       fill
                       sizes="(max-width: 768px) 100vw, 50vw"
-                      className="object-cover"
-                      style={{ opacity: 0.75 }}
+                      className="object-cover opacity-75"
                     />
                   ) : (
                     <div
+                      className="absolute inset-0 flex items-center justify-center"
                       style={{
-                        position: 'absolute',
-                        inset: 0,
                         background:
                           'linear-gradient(135deg, rgba(37,99,235,0.2) 0%, rgba(139,92,246,0.15) 100%)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
                       }}
                     >
-                      <span style={{ fontSize: '48px', opacity: 0.4 }}>📢</span>
+                      <span className="text-[48px] opacity-40">📢</span>
                     </div>
                   )}
                   <div
+                    className="absolute inset-0"
                     style={{
-                      position: 'absolute',
-                      inset: 0,
                       background:
                         'linear-gradient(to top, rgba(var(--color-scrim-rgb),0.95) 0%, rgba(var(--color-scrim-rgb),0.3) 50%, transparent 100%)',
                     }}
                   />
-                  <div
-                    style={{
-                      position: 'absolute',
-                      bottom: 0,
-                      left: 0,
-                      right: 0,
-                      padding: '20px',
-                    }}
-                  >
+                  <div className="absolute inset-x-0 bottom-0 p-5">
                     <span
+                      className="inline-block text-[10px] font-bold tracking-[0.1em] px-2 py-0.5 rounded-full mb-2"
                       style={{
-                        display: 'inline-block',
-                        fontSize: '10px',
-                        fontWeight: 700,
-                        letterSpacing: '0.1em',
                         color: '#60a5fa',
                         background: 'rgba(37,99,235,0.2)',
-                        border: '1px solid rgba(37,99,235,0.3)',
-                        padding: '2px 8px',
-                        borderRadius: '999px',
-                        marginBottom: '8px',
+                        borderWidth: '1px',
+                        borderStyle: 'solid',
+                        borderColor: 'rgba(37,99,235,0.3)',
                       }}
                     >
                       공지
                     </span>
                     <h2
-                      style={{
-                        fontSize: '18px',
-                        fontWeight: 800,
-                        color: 'var(--color-text-primary)',
-                        lineHeight: 1.3,
-                        letterSpacing: '-0.02em',
-                      }}
-                      className="line-clamp-2"
+                      className="text-[18px] font-extrabold leading-[1.3] tracking-[-0.02em] line-clamp-2"
+                      style={{ color: 'var(--color-text-primary)' }}
                     >
                       {featured.title}
                     </h2>
                     <p
-                      style={{
-                        fontSize: '12px',
-                        color: 'var(--color-text-tertiary)',
-                        marginTop: '6px',
-                      }}
+                      className="text-[12px] mt-1.5"
+                      style={{ color: 'var(--color-text-tertiary)' }}
                     >
                       {featured.nickname} · {formatDate(featured.created_at)}
                     </p>
                   </div>
                 </div>
 
-                <div style={{ padding: '16px 20px' }}>
+                <div className="px-5 py-4">
                   <p
-                    className="line-clamp-2"
-                    style={{
-                      fontSize: '13px',
-                      color: 'var(--color-text-tertiary)',
-                      lineHeight: 1.65,
-                    }}
+                    className="line-clamp-2 text-[13px] leading-[1.65]"
+                    style={{ color: 'var(--color-text-tertiary)' }}
                   >
                     {featured.content}
                   </p>
@@ -289,44 +201,31 @@ export default function DashboardClient({
               </Link>
             ) : (
               <div
-                style={{
-                  height: '220px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  flexDirection: 'column',
-                  gap: '8px',
-                  color: 'var(--color-text-disabled)',
-                }}
+                className="h-[220px] flex items-center justify-center flex-col gap-2"
+                style={{ color: 'var(--color-text-disabled)' }}
               >
-                <span style={{ fontSize: '32px' }}>📢</span>
-                <p style={{ fontSize: '13px' }}>등록된 공지가 없습니다</p>
+                <span className="text-[32px]">📢</span>
+                <p className="text-[13px]">등록된 공지가 없습니다</p>
               </div>
             )}
           </div>
 
           {/* Competitions card (~35%) */}
-          <div style={{ minWidth: 0, ...cardStyle }}>
-            <div style={cardHeaderStyle}>
+          <div className={cardClassName} style={cardSurfaceStyle}>
+            <div className={cardHeaderClassName} style={cardHeaderBorderStyle}>
               <div className="flex items-center gap-2">
                 <Trophy size={14} style={{ color: '#f59e0b' }} />
                 <span
-                  style={{
-                    fontSize: '13px',
-                    fontWeight: 700,
-                    color: 'var(--color-text-primary)',
-                  }}
+                  className="text-[13px] font-bold"
+                  style={{ color: 'var(--color-text-primary)' }}
                 >
                   다가오는 대회
                 </span>
               </div>
               <Link
                 href="/competitions"
-                style={{
-                  fontSize: '11px',
-                  color: 'var(--color-text-hint)',
-                  textDecoration: 'none',
-                }}
+                className="text-[11px] no-underline"
+                style={{ color: 'var(--color-text-hint)' }}
               >
                 전체보기
               </Link>
@@ -337,51 +236,29 @@ export default function DashboardClient({
                 {competitions.map((comp, i) => (
                   <div
                     key={comp.id}
+                    className="px-[18px] py-3 flex items-center gap-3"
                     style={{
-                      padding: '12px 18px',
-                      borderBottom:
-                        i < competitions.length - 1
-                          ? '1px solid var(--color-border)'
-                          : 'none',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '12px',
+                      borderBottomWidth:
+                        i < competitions.length - 1 ? '1px' : '0px',
+                      borderBottomStyle: 'solid',
+                      borderBottomColor: 'var(--color-border)',
                     }}
                   >
                     <div
+                      className="w-9 h-9 rounded-lg flex flex-col items-center justify-center shrink-0"
                       style={{
-                        width: '36px',
-                        height: '36px',
-                        borderRadius: '8px',
                         background: 'rgba(245,158,11,0.12)',
-                        border: '1px solid rgba(245,158,11,0.25)',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        flexShrink: 0,
+                        borderWidth: '1px',
+                        borderStyle: 'solid',
+                        borderColor: 'rgba(245,158,11,0.25)',
                       }}
                     >
                       {comp.event_data ? (
                         <>
-                          <span
-                            style={{
-                              fontSize: '10px',
-                              fontWeight: 800,
-                              color: '#f59e0b',
-                              lineHeight: 1,
-                            }}
-                          >
+                          <span className="text-[10px] font-extrabold leading-none text-[#f59e0b]">
                             {new Date(comp.event_data).getMonth() + 1}월
                           </span>
-                          <span
-                            style={{
-                              fontSize: '13px',
-                              fontWeight: 800,
-                              color: '#f59e0b',
-                              lineHeight: 1,
-                            }}
-                          >
+                          <span className="text-[13px] font-extrabold leading-none text-[#f59e0b]">
                             {new Date(comp.event_data).getDate()}
                           </span>
                         </>
@@ -391,23 +268,15 @@ export default function DashboardClient({
                     </div>
                     <div className="flex-1 min-w-0">
                       <p
-                        className="line-clamp-1"
-                        style={{
-                          fontSize: '12.5px',
-                          fontWeight: 600,
-                          color: 'var(--color-text-high)',
-                        }}
+                        className="line-clamp-1 text-[12.5px] font-semibold"
+                        style={{ color: 'var(--color-text-high)' }}
                       >
                         {comp.name}
                       </p>
                       {comp.location && (
                         <p
-                          className="line-clamp-1"
-                          style={{
-                            fontSize: '11px',
-                            color: 'var(--color-text-hint)',
-                            marginTop: '2px',
-                          }}
+                          className="line-clamp-1 text-[11px] mt-0.5"
+                          style={{ color: 'var(--color-text-hint)' }}
                         >
                           📍 {comp.location}
                         </p>
@@ -418,12 +287,8 @@ export default function DashboardClient({
               </div>
             ) : (
               <div
-                style={{
-                  padding: '40px 24px',
-                  textAlign: 'center',
-                  color: 'var(--color-text-disabled)',
-                  fontSize: '13px',
-                }}
+                className="px-6 py-10 text-center text-[13px]"
+                style={{ color: 'var(--color-text-disabled)' }}
               >
                 예정된 대회가 없습니다
               </div>
@@ -432,27 +297,21 @@ export default function DashboardClient({
         </div>
 
         {/* ── Row 1.5: 최신 뉴스 ── */}
-        <div style={{ ...cardStyle, marginBottom: '20px' }}>
-          <div style={cardHeaderStyle}>
+        <div className={`${cardClassName} mb-5`} style={cardSurfaceStyle}>
+          <div className={cardHeaderClassName} style={cardHeaderBorderStyle}>
             <div className="flex items-center gap-2">
               <Newspaper size={14} style={{ color: '#60a5fa' }} />
               <span
-                style={{
-                  fontSize: '13px',
-                  fontWeight: 700,
-                  color: 'var(--color-text-primary)',
-                }}
+                className="text-[13px] font-bold"
+                style={{ color: 'var(--color-text-primary)' }}
               >
                 최신 뉴스
               </span>
             </div>
             <Link
               href="/news"
-              style={{
-                fontSize: '11px',
-                color: 'var(--color-text-hint)',
-                textDecoration: 'none',
-              }}
+              className="text-[11px] no-underline"
+              style={{ color: 'var(--color-text-hint)' }}
             >
               전체보기
             </Link>
@@ -460,12 +319,8 @@ export default function DashboardClient({
 
           {!hasNews ? (
             <div
-              style={{
-                padding: '32px 20px',
-                textAlign: 'center',
-                color: 'var(--color-text-disabled)',
-                fontSize: '13px',
-              }}
+              className="px-5 py-8 text-center text-[13px]"
+              style={{ color: 'var(--color-text-disabled)' }}
             >
               {newsError
                 ? '최신 뉴스를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.'
@@ -478,10 +333,11 @@ export default function DashboardClient({
                   href={featuredNews.originalUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="lg:col-span-6 flex flex-col justify-between p-5 transition-colors"
+                  className="lg:col-span-6 flex flex-col justify-between p-5 no-underline transition-colors"
                   style={{
-                    borderBottom: '1px solid var(--color-border)',
-                    textDecoration: 'none',
+                    borderBottomWidth: '1px',
+                    borderBottomStyle: 'solid',
+                    borderBottomColor: 'var(--color-border)',
                   }}
                   onMouseEnter={(e) => {
                     (e.currentTarget as HTMLElement).style.background =
@@ -495,54 +351,46 @@ export default function DashboardClient({
                   <div>
                     <div className="flex items-center gap-2 mb-3">
                       <span
+                        className="text-[11px] font-bold px-2 py-0.5 rounded-full"
                         style={{
-                          fontSize: '11px',
-                          fontWeight: 700,
                           color: '#60a5fa',
                           background: 'rgba(37,99,235,0.16)',
-                          border: '1px solid rgba(37,99,235,0.3)',
-                          padding: '2px 8px',
-                          borderRadius: '999px',
+                          borderWidth: '1px',
+                          borderStyle: 'solid',
+                          borderColor: 'rgba(37,99,235,0.3)',
                         }}
                       >
                         {featuredNews.category}
                       </span>
                       <span
-                        style={{
-                          fontSize: '12px',
-                          color: 'var(--color-text-tertiary)',
-                        }}
+                        className="text-[12px]"
+                        style={{ color: 'var(--color-text-tertiary)' }}
                       >
                         {featuredNews.source}
                       </span>
                     </div>
 
                     <h3
-                      className="line-clamp-3"
-                      style={{
-                        fontSize: '17px',
-                        fontWeight: 800,
-                        color: 'var(--color-text-primary)',
-                        lineHeight: 1.4,
-                        letterSpacing: '-0.02em',
-                      }}
+                      className="line-clamp-3 text-[17px] font-extrabold leading-[1.4] tracking-[-0.02em]"
+                      style={{ color: 'var(--color-text-primary)' }}
                     >
                       {featuredNews.title}
                     </h3>
                   </div>
 
                   <div
-                    className="flex items-center justify-between mt-5 pt-3"
+                    className="flex items-center justify-between mt-5 pt-3 text-[12px]"
                     style={{
-                      borderTop: '1px solid var(--color-border)',
-                      fontSize: '12px',
+                      borderTopWidth: '1px',
+                      borderTopStyle: 'solid',
+                      borderTopColor: 'var(--color-border)',
                       color: 'var(--color-text-hint)',
                     }}
                   >
                     <time dateTime={featuredNews.publishedAt}>
                       {formatDate(featuredNews.publishedAt)}
                     </time>
-                    <span style={{ color: '#60a5fa', fontWeight: 600 }}>
+                    <span className="font-semibold text-[#60a5fa]">
                       원문 보기 ↗
                     </span>
                   </div>
@@ -556,13 +404,12 @@ export default function DashboardClient({
                     href={item.originalUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-between gap-3 px-4 py-3.5 transition-colors flex-1"
+                    className="flex items-center justify-between gap-3 px-4 py-3.5 no-underline transition-colors flex-1"
                     style={{
-                      borderBottom:
-                        idx < sideNews.length - 1
-                          ? '1px solid var(--color-border)'
-                          : 'none',
-                      textDecoration: 'none',
+                      borderBottomWidth:
+                        idx < sideNews.length - 1 ? '1px' : '0px',
+                      borderBottomStyle: 'solid',
+                      borderBottomColor: 'var(--color-border)',
                     }}
                     onMouseEnter={(e) => {
                       (e.currentTarget as HTMLElement).style.background =
@@ -575,38 +422,27 @@ export default function DashboardClient({
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <span
+                        className="w-12 text-center text-[11px] font-bold px-1.5 py-[3px] rounded-[6px] shrink-0"
                         style={{
-                          width: '48px',
-                          textAlign: 'center',
-                          fontSize: '11px',
-                          fontWeight: 700,
                           color: 'var(--color-text-high)',
                           background: 'var(--color-bg-tint)',
-                          border: '1px solid var(--color-border)',
-                          padding: '3px 6px',
-                          borderRadius: '6px',
-                          flexShrink: 0,
+                          borderWidth: '1px',
+                          borderStyle: 'solid',
+                          borderColor: 'var(--color-border)',
                         }}
                       >
                         {item.category}
                       </span>
                       <div className="min-w-0">
                         <p
-                          className="truncate"
-                          style={{
-                            fontSize: '13px',
-                            fontWeight: 600,
-                            color: 'var(--color-text-high)',
-                          }}
+                          className="truncate text-[13px] font-semibold"
+                          style={{ color: 'var(--color-text-high)' }}
                         >
                           {item.title}
                         </p>
                         <div
-                          className="flex items-center gap-1.5 mt-0.5"
-                          style={{
-                            fontSize: '11px',
-                            color: 'var(--color-text-hint)',
-                          }}
+                          className="flex items-center gap-1.5 mt-0.5 text-[11px]"
+                          style={{ color: 'var(--color-text-hint)' }}
                         >
                           <span>{item.source}</span>
                           <span>·</span>
@@ -617,11 +453,8 @@ export default function DashboardClient({
                       </div>
                     </div>
                     <span
-                      style={{
-                        fontSize: '12px',
-                        color: 'var(--color-text-disabled)',
-                        flexShrink: 0,
-                      }}
+                      className="text-[12px] shrink-0"
+                      style={{ color: 'var(--color-text-disabled)' }}
                     >
                       ↗
                     </span>
@@ -635,71 +468,47 @@ export default function DashboardClient({
         {/* ── Row 2: 도장찾기 | 스포츠커뮤니티 | 마이페이지 (equal 1/3 each) ── */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {/* 도장찾기 */}
-          <div style={cardStyle}>
-            <div style={cardHeaderStyle}>
+          <div className={cardClassName} style={cardSurfaceStyle}>
+            <div className={cardHeaderClassName} style={cardHeaderBorderStyle}>
               <div className="flex items-center gap-2">
                 <MapPin size={14} style={{ color: '#10b981' }} />
                 <span
-                  style={{
-                    fontSize: '13px',
-                    fontWeight: 700,
-                    color: 'var(--color-text-primary)',
-                  }}
+                  className="text-[13px] font-bold"
+                  style={{ color: 'var(--color-text-primary)' }}
                 >
                   도장 찾기
                 </span>
               </div>
               <Link
                 href="/dojangs"
-                style={{
-                  fontSize: '11px',
-                  color: 'var(--color-text-hint)',
-                  textDecoration: 'none',
-                }}
+                className="text-[11px] no-underline"
+                style={{ color: 'var(--color-text-hint)' }}
               >
                 전체보기
               </Link>
             </div>
-            <div
-              style={{
-                padding: '28px 20px',
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                gap: '16px',
-              }}
-            >
+            <div className="px-5 py-7 flex flex-col items-center gap-4">
               <div
+                className="w-[60px] h-[60px] rounded-2xl flex items-center justify-center"
                 style={{
-                  width: '60px',
-                  height: '60px',
-                  borderRadius: '16px',
                   background: 'rgba(16,185,129,0.12)',
-                  border: '1.5px solid rgba(16,185,129,0.25)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
+                  borderWidth: '1.5px',
+                  borderStyle: 'solid',
+                  borderColor: 'rgba(16,185,129,0.25)',
                 }}
               >
                 <MapPin size={28} style={{ color: '#10b981' }} />
               </div>
-              <div style={{ textAlign: 'center' }}>
+              <div className="text-center">
                 <p
-                  style={{
-                    fontSize: '14px',
-                    fontWeight: 700,
-                    color: 'var(--color-text-primary)',
-                    marginBottom: '6px',
-                  }}
+                  className="text-[14px] font-bold mb-1.5"
+                  style={{ color: 'var(--color-text-primary)' }}
                 >
                   내 근처 도장 찾기
                 </p>
                 <p
-                  style={{
-                    fontSize: '12px',
-                    color: 'var(--color-text-tertiary)',
-                    lineHeight: 1.6,
-                  }}
+                  className="text-[12px] leading-[1.6]"
+                  style={{ color: 'var(--color-text-tertiary)' }}
                 >
                   위치 기반으로
                   <br />
@@ -708,16 +517,13 @@ export default function DashboardClient({
               </div>
               <Link
                 href="/dojangs"
+                className="px-6 py-[9px] rounded-lg text-[13px] font-semibold no-underline transition-colors duration-150"
                 style={{
-                  padding: '9px 24px',
-                  borderRadius: '8px',
                   background: 'rgba(16,185,129,0.15)',
-                  border: '1px solid rgba(16,185,129,0.3)',
-                  fontSize: '13px',
-                  fontWeight: 600,
+                  borderWidth: '1px',
+                  borderStyle: 'solid',
+                  borderColor: 'rgba(16,185,129,0.3)',
                   color: '#10b981',
-                  textDecoration: 'none',
-                  transition: 'background 0.15s',
                 }}
                 onMouseEnter={(e) =>
                   ((e.currentTarget as HTMLElement).style.background =
@@ -734,41 +540,32 @@ export default function DashboardClient({
           </div>
 
           {/* 스포츠 커뮤니티 */}
-          <div style={cardStyle}>
-            <div style={cardHeaderStyle}>
+          <div className={cardClassName} style={cardSurfaceStyle}>
+            <div className={cardHeaderClassName} style={cardHeaderBorderStyle}>
               <span
-                style={{
-                  fontSize: '13px',
-                  fontWeight: 700,
-                  color: 'var(--color-text-primary)',
-                }}
+                className="text-[13px] font-bold"
+                style={{ color: 'var(--color-text-primary)' }}
               >
                 스포츠 커뮤니티
               </span>
               <Link
                 href="/community"
-                style={{
-                  fontSize: '11px',
-                  color: 'var(--color-text-hint)',
-                  textDecoration: 'none',
-                }}
+                className="text-[11px] no-underline"
+                style={{ color: 'var(--color-text-hint)' }}
               >
                 전체보기
               </Link>
             </div>
-            <div style={{ padding: '6px 0' }}>
+            <div className="py-1.5">
               {SPORTS.map(({ slug, name, icon, iconSize, color }) => (
                 <Link
                   key={slug}
                   href={`/community/sport/${slug}`}
+                  className="flex items-center gap-2.5 px-[18px] py-[9px] no-underline transition-colors duration-150"
                   style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '10px',
-                    padding: '9px 18px',
-                    borderLeft: '3px solid transparent',
-                    textDecoration: 'none',
-                    transition: 'background 0.15s',
+                    borderLeftWidth: '3px',
+                    borderLeftStyle: 'solid',
+                    borderLeftColor: 'transparent',
                   }}
                   onMouseEnter={(e) => {
                     (e.currentTarget as HTMLElement).style.background =
@@ -784,37 +581,30 @@ export default function DashboardClient({
                   }}
                 >
                   <div
+                    className="w-[26px] h-[26px] rounded-full flex items-center justify-center shrink-0"
                     style={{
-                      width: '26px',
-                      height: '26px',
-                      borderRadius: '50%',
                       background: color + '1a',
-                      border: `1.5px solid ${color}44`,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      flexShrink: 0,
+                      borderWidth: '1.5px',
+                      borderStyle: 'solid',
+                      borderColor: color + '44',
                     }}
                   >
-                    <span style={{ fontSize: iconSize, lineHeight: 1 }}>
+                    <span
+                      className="leading-none"
+                      style={{ fontSize: iconSize }}
+                    >
                       {icon}
                     </span>
                   </div>
                   <span
-                    style={{
-                      fontSize: '13px',
-                      fontWeight: 600,
-                      color: 'var(--color-text-high)',
-                    }}
+                    className="text-[13px] font-semibold"
+                    style={{ color: 'var(--color-text-high)' }}
                   >
                     {name}
                   </span>
                   <span
-                    style={{
-                      marginLeft: 'auto',
-                      fontSize: '11px',
-                      color: 'var(--color-text-disabled)',
-                    }}
+                    className="ml-auto text-[11px]"
+                    style={{ color: 'var(--color-text-disabled)' }}
                   >
                     →
                   </span>
@@ -824,62 +614,32 @@ export default function DashboardClient({
           </div>
 
           {/* 마이페이지 */}
-          <div style={cardStyle}>
-            <div style={cardHeaderStyle}>
+          <div className={cardClassName} style={cardSurfaceStyle}>
+            <div className={cardHeaderClassName} style={cardHeaderBorderStyle}>
               <span
-                style={{
-                  fontSize: '13px',
-                  fontWeight: 700,
-                  color: 'var(--color-text-primary)',
-                }}
+                className="text-[13px] font-bold"
+                style={{ color: 'var(--color-text-primary)' }}
               >
                 내 활동
               </span>
-              {!isGuest && (
-                <Link
-                  href="/mypage"
-                  style={{
-                    fontSize: '11px',
-                    color: 'var(--color-text-hint)',
-                    textDecoration: 'none',
-                  }}
-                >
-                  마이페이지 →
-                </Link>
-              )}
             </div>
 
             {isGuest ? (
-              <div
-                style={{
-                  padding: '36px 20px',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  gap: '14px',
-                }}
-              >
+              <div className="px-5 py-9 flex flex-col items-center gap-3.5">
                 <div
+                  className="w-[52px] h-[52px] rounded-full flex items-center justify-center"
                   style={{
-                    width: '52px',
-                    height: '52px',
-                    borderRadius: '50%',
                     background: 'var(--color-bg-tint)',
-                    border: '1.5px solid var(--color-border-medium)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
+                    borderWidth: '1.5px',
+                    borderStyle: 'solid',
+                    borderColor: 'var(--color-border-medium)',
                   }}
                 >
                   <Lock size={22} style={{ color: 'var(--color-text-hint)' }} />
                 </div>
                 <p
-                  style={{
-                    fontSize: '13px',
-                    color: 'var(--color-text-tertiary)',
-                    textAlign: 'center',
-                    lineHeight: 1.6,
-                  }}
+                  className="text-[13px] text-center leading-[1.6]"
+                  style={{ color: 'var(--color-text-tertiary)' }}
                 >
                   로그인하면 내 활동을
                   <br />
@@ -887,16 +647,13 @@ export default function DashboardClient({
                 </p>
                 <Link
                   href="/login"
+                  className="px-6 py-[9px] rounded-lg text-[13px] font-semibold no-underline transition-colors duration-150"
                   style={{
-                    padding: '9px 24px',
-                    borderRadius: '8px',
                     background: 'rgba(37,99,235,0.15)',
-                    border: '1px solid rgba(37,99,235,0.3)',
-                    fontSize: '13px',
-                    fontWeight: 600,
+                    borderWidth: '1px',
+                    borderStyle: 'solid',
+                    borderColor: 'rgba(37,99,235,0.3)',
                     color: '#60a5fa',
-                    textDecoration: 'none',
-                    transition: 'background 0.15s',
                   }}
                   onMouseEnter={(e) =>
                     ((e.currentTarget as HTMLElement).style.background =
@@ -911,28 +668,15 @@ export default function DashboardClient({
                 </Link>
               </div>
             ) : (
-              <div
-                style={{
-                  padding: '20px 18px',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '16px',
-                }}
-              >
+              <div className="px-[18px] py-5 flex flex-col gap-4">
                 <div className="flex items-center gap-3">
                   <div
+                    className="w-11 h-11 rounded-full overflow-hidden shrink-0 relative flex items-center justify-center"
                     style={{
-                      width: '44px',
-                      height: '44px',
-                      borderRadius: '50%',
                       background: 'rgba(37,99,235,0.2)',
-                      border: '2px solid rgba(37,99,235,0.35)',
-                      overflow: 'hidden',
-                      flexShrink: 0,
-                      position: 'relative',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
+                      borderWidth: '2px',
+                      borderStyle: 'solid',
+                      borderColor: 'rgba(37,99,235,0.35)',
                     }}
                   >
                     {profile!.avatar_url ? (
@@ -944,33 +688,22 @@ export default function DashboardClient({
                         className="object-cover"
                       />
                     ) : (
-                      <span
-                        style={{
-                          fontSize: '18px',
-                          fontWeight: 800,
-                          color: '#60a5fa',
-                        }}
-                      >
+                      <span className="text-[18px] font-extrabold text-[#60a5fa]">
                         {profile!.nickname[0]?.toUpperCase()}
                       </span>
                     )}
                   </div>
                   <div className="flex-1 min-w-0">
                     <p
-                      style={{
-                        fontSize: '14px',
-                        fontWeight: 700,
-                        color: 'var(--color-text-primary)',
-                      }}
+                      className="truncate text-[14px] font-bold"
+                      style={{ color: 'var(--color-text-primary)' }}
                     >
                       {profile!.nickname}
                     </p>
                     {profile!.sports && (
                       <p
-                        style={{
-                          fontSize: '11px',
-                          color: 'var(--color-text-tertiary)',
-                        }}
+                        className="text-[11px] mt-0.5"
+                        style={{ color: 'var(--color-text-tertiary)' }}
                       >
                         {getSportBySlug(profile!.sports)?.name ??
                           profile!.sports}
@@ -979,15 +712,13 @@ export default function DashboardClient({
                   </div>
                   {isAdmin && (
                     <span
+                      className="text-[10px] font-bold px-[7px] py-0.5 rounded-full shrink-0"
                       style={{
-                        fontSize: '10px',
-                        fontWeight: 700,
                         color: '#f59e0b',
                         background: 'rgba(245,158,11,0.15)',
-                        border: '1px solid rgba(245,158,11,0.3)',
-                        padding: '2px 7px',
-                        borderRadius: '999px',
-                        flexShrink: 0,
+                        borderWidth: '1px',
+                        borderStyle: 'solid',
+                        borderColor: 'rgba(245,158,11,0.3)',
                       }}
                     >
                       ADMIN
@@ -995,87 +726,107 @@ export default function DashboardClient({
                   )}
                 </div>
 
-                <div className="flex gap-3">
+                <div className="grid grid-cols-3 gap-2">
                   <div
+                    className="min-w-0 rounded-[10px] px-2 py-3 text-center"
                     style={{
-                      flex: 1,
-                      padding: '12px',
-                      borderRadius: '10px',
                       background: 'var(--color-bg-tint)',
-                      border: '1px solid var(--color-border)',
-                      textAlign: 'center',
+                      borderWidth: '1px',
+                      borderStyle: 'solid',
+                      borderColor: 'var(--color-border)',
                     }}
                   >
                     <div className="flex items-center justify-center gap-1 mb-1">
-                      <FileText size={12} style={{ color: '#60a5fa' }} />
+                      <FileText
+                        size={12}
+                        className="shrink-0"
+                        style={{ color: '#60a5fa' }}
+                      />
                       <span
-                        style={{
-                          fontSize: '10px',
-                          color: 'var(--color-text-tertiary)',
-                          fontWeight: 600,
-                        }}
+                        className="text-[10px] font-semibold whitespace-nowrap"
+                        style={{ color: 'var(--color-text-tertiary)' }}
                       >
                         게시글
                       </span>
                     </div>
                     <p
-                      style={{
-                        fontSize: '22px',
-                        fontWeight: 800,
-                        color: 'var(--color-text-primary)',
-                      }}
+                      className="text-[20px] font-extrabold leading-tight tabular-nums"
+                      style={{ color: 'var(--color-text-primary)' }}
                     >
-                      {stats!.postCount}
+                      {stats?.postCount ?? 0}
                     </p>
                   </div>
+
                   <div
+                    className="min-w-0 rounded-[10px] px-2 py-3 text-center"
                     style={{
-                      flex: 1,
-                      padding: '12px',
-                      borderRadius: '10px',
                       background: 'var(--color-bg-tint)',
-                      border: '1px solid var(--color-border)',
-                      textAlign: 'center',
+                      borderWidth: '1px',
+                      borderStyle: 'solid',
+                      borderColor: 'var(--color-border)',
                     }}
                   >
                     <div className="flex items-center justify-center gap-1 mb-1">
-                      <MessageSquare size={12} style={{ color: '#8b5cf6' }} />
+                      <Heart
+                        size={12}
+                        className="shrink-0"
+                        style={{ color: '#f43f5e' }}
+                      />
                       <span
-                        style={{
-                          fontSize: '10px',
-                          color: 'var(--color-text-tertiary)',
-                          fontWeight: 600,
-                        }}
+                        className="text-[10px] font-semibold whitespace-nowrap"
+                        style={{ color: 'var(--color-text-tertiary)' }}
                       >
-                        댓글
+                        좋아요
                       </span>
                     </div>
                     <p
-                      style={{
-                        fontSize: '22px',
-                        fontWeight: 800,
-                        color: 'var(--color-text-primary)',
-                      }}
+                      className="text-[20px] font-extrabold leading-tight tabular-nums"
+                      style={{ color: 'var(--color-text-primary)' }}
                     >
-                      {stats!.commentCount}
+                      {stats?.likeCount ?? 0}
+                    </p>
+                  </div>
+
+                  <div
+                    className="min-w-0 rounded-[10px] px-2 py-3 text-center"
+                    style={{
+                      background: 'var(--color-bg-tint)',
+                      borderWidth: '1px',
+                      borderStyle: 'solid',
+                      borderColor: 'var(--color-border)',
+                    }}
+                  >
+                    <div className="flex items-center justify-center gap-1 mb-1">
+                      <Bookmark
+                        size={12}
+                        className="shrink-0"
+                        style={{ color: '#10b981' }}
+                      />
+                      <span
+                        className="text-[10px] font-semibold whitespace-nowrap"
+                        style={{ color: 'var(--color-text-tertiary)' }}
+                      >
+                        저장
+                      </span>
+                    </div>
+                    <p
+                      className="text-[20px] font-extrabold leading-tight tabular-nums"
+                      style={{ color: 'var(--color-text-primary)' }}
+                    >
+                      {stats?.bookmarkCount ?? 0}
                     </p>
                   </div>
                 </div>
 
                 <Link
                   href="/mypage"
+                  className="block w-full py-[9px] rounded-lg text-center text-[12.5px] font-semibold no-underline transition-colors duration-150"
                   style={{
-                    display: 'block',
-                    padding: '9px',
                     background: 'var(--color-bg-tint)',
-                    border: '1px solid var(--color-border-medium)',
-                    borderRadius: '8px',
-                    textAlign: 'center',
-                    fontSize: '12.5px',
-                    fontWeight: 600,
+                    borderWidth: '1px',
+                    borderStyle: 'solid',
+                    borderColor: 'var(--color-border-medium)',
                     color: 'var(--color-text-secondary)',
-                    textDecoration: 'none',
-                    transition: 'background 0.15s',
                   }}
                   onMouseEnter={(e) =>
                     ((e.currentTarget as HTMLElement).style.background =

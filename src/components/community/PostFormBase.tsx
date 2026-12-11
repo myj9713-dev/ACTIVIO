@@ -11,17 +11,17 @@ export interface PostFormBaseProps {
   pageTitle: string;
   // tab — undefined이면 탭 스위처 미표시, 항상 작성 폼만 렌더
   tab?: 'write' | 'preview';
-  onTabChange?: (tab: 'write' | 'preview') => void;
+  onTabChange?: (_tab: 'write' | 'preview') => void;
   // 필드 값
   title: string;
-  onTitleChange: (v: string) => void;
+  onTitleChange: (_v: string) => void;
   content: string;
-  onContentChange: (v: string) => void;
+  onContentChange: (_v: string) => void;
   imagePreview: string | null;
-  onImageChange: (file: File, previewUrl: string) => void;
+  onImageChange: (_file: File, _previewUrl: string) => void;
   onImageRemove: () => void;
   videoPreview: string | null;
-  onVideoChange: (file: File, previewUrl: string) => void;
+  onVideoChange: (_file: File, _previewUrl: string) => void;
   onVideoRemove: () => void;
   // 게시글 유형 섹션 — 호출자가 role 분기를 처리해서 ReactNode로 전달
   categorySection: React.ReactNode;
@@ -47,6 +47,13 @@ const tabActiveStyle = {
 } as const;
 
 const tabInactiveStyle = { color: 'var(--color-text-hint)' } as const;
+
+const cardStyle = {
+  background: 'var(--color-bg-surface)',
+  borderWidth: '1px',
+  borderStyle: 'solid',
+  borderColor: 'var(--color-border)',
+} as const;
 
 export default function PostFormBase({
   pageTitle,
@@ -78,7 +85,10 @@ export default function PostFormBase({
   const showPreview = tab === 'preview';
 
   return (
-    <div className="max-w-5xl mx-auto p-6 min-h-screen" style={{ background: 'var(--color-bg-page)' }}>
+    <div
+      className="max-w-5xl mx-auto p-6 min-h-screen"
+      style={{ background: 'var(--color-bg-page)' }}
+    >
       <div className="w-full flex items-center mb-6">
         <h1 className="text-lg font-semibold mx-auto">{pageTitle}</h1>
       </div>
@@ -114,18 +124,17 @@ export default function PostFormBase({
 
       {showForm && (
         <>
-          <div
-            className="rounded-xl p-4 mb-4"
-            style={{ background: 'var(--color-bg-surface)', border: '1px solid var(--color-border)' }}
-          >
-            <p className="text-sm mb-2" style={{ color: 'var(--color-text-tertiary)' }}>게시글 유형</p>
+          <div className="rounded-xl p-4 mb-4" style={cardStyle}>
+            <p
+              className="text-sm mb-2"
+              style={{ color: 'var(--color-text-tertiary)' }}
+            >
+              게시글 유형
+            </p>
             {categorySection}
           </div>
 
-          <div
-            className="rounded-xl p-4 mb-4"
-            style={{ background: 'var(--color-bg-surface)', border: '1px solid var(--color-border)' }}
-          >
+          <div className="rounded-xl p-4 mb-4" style={cardStyle}>
             <label
               htmlFor="post-title"
               className="text-sm mb-2 block"
@@ -154,10 +163,7 @@ export default function PostFormBase({
             onRemove={onVideoRemove}
           />
 
-          <div
-            className="rounded-xl p-4 mb-6"
-            style={{ background: 'var(--color-bg-surface)', border: '1px solid var(--color-border)' }}
-          >
+          <div className="rounded-xl p-4 mb-6" style={cardStyle}>
             <label
               htmlFor="post-content"
               className="text-sm mb-2 block"
@@ -177,8 +183,8 @@ export default function PostFormBase({
         </>
       )}
 
-      {showPreview && (
-        !title && !content ? (
+      {showPreview &&
+        (!title && !content ? (
           <div
             className="flex flex-col items-center justify-center py-16 mb-6"
             style={{ color: 'var(--color-text-secondary)' }}
@@ -188,8 +194,7 @@ export default function PostFormBase({
           </div>
         ) : (
           <div className="mb-6">{previewContent}</div>
-        )
-      )}
+        ))}
 
       <PostFormActions
         onCancel={onCancel}

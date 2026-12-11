@@ -12,7 +12,7 @@ interface AdminTableToolbarProps<TFilter extends string> {
   onFilterChange: (_value: TFilter) => void;
   searchQuery: string;
   onSearchQueryChange: (_value: string) => void;
-  onSearch?: () => void;
+  onSearch?: (_nextQuery?: string) => void;
   searchPlaceholder?: string;
   searchAriaLabel?: string;
   isPending?: boolean;
@@ -31,11 +31,12 @@ export default function AdminTableToolbar<TFilter extends string>({
 }: AdminTableToolbarProps<TFilter>) {
   return (
     <section
-      className="w-full max-w-7xl px-6 py-4"
+      className="sticky top-16 z-20 w-full max-w-7xl px-4 py-3 sm:px-6 md:static md:py-4"
+      style={{ background: 'var(--color-bg-page)' }}
       aria-label="데이터 검색 및 필터"
     >
-      <div className="flex items-center justify-between gap-4">
-        <div className="flex gap-2">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+        <div className="flex flex-wrap gap-2">
           {filters.map((filter) => {
             const isActive = activeFilter === filter.value;
 
@@ -48,7 +49,7 @@ export default function AdminTableToolbar<TFilter extends string>({
                 aria-pressed={isActive}
                 disabled={isPending}
                 className={cn(
-                  'h-12 min-w-[84px] cursor-pointer rounded-md border px-4 py-2 text-sm font-medium transition-colors duration-200 disabled:cursor-wait disabled:opacity-70',
+                  'h-10 min-w-[72px] cursor-pointer rounded-md border px-3 py-1.5 text-sm font-medium transition-colors duration-200 sm:h-12 sm:min-w-[84px] sm:px-4 sm:py-2 disabled:cursor-wait disabled:opacity-70',
                   isActive
                     ? 'bg-btn-focus text-btn-focus-text'
                     : 'bg-btn-basic text-btn-text hover:bg-btn-focus hover:text-btn-focus-text',
@@ -60,14 +61,16 @@ export default function AdminTableToolbar<TFilter extends string>({
           })}
         </div>
 
-        <SearchInput
-          searchQuery={searchQuery}
-          setSearchQuery={onSearchQueryChange}
-          onSearch={onSearch}
-          placeholder={searchPlaceholder}
-          inputAriaLabel={searchAriaLabel}
-          isPending={isPending}
-        />
+        <div className="w-full sm:w-auto">
+          <SearchInput
+            searchQuery={searchQuery}
+            setSearchQuery={onSearchQueryChange}
+            onSearch={onSearch}
+            placeholder={searchPlaceholder}
+            inputAriaLabel={searchAriaLabel}
+            isPending={isPending}
+          />
+        </div>
       </div>
     </section>
   );

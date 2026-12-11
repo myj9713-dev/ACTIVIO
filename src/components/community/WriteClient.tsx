@@ -2,10 +2,16 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import type { PostCategory } from '@/types/community';
-import { createPost, uploadPostImage, uploadPostVideo } from '@/services/communityService';
-import { useAuth } from '@/hooks/useAuth';
 import { useQueryClient } from '@tanstack/react-query';
+import type { PostCategory } from '@/types/community';
+import {
+  createPost,
+  uploadPostImage,
+  uploadPostVideo,
+} from '@/services/communityService';
+import { communityKeys } from '@/hooks/useCommunity';
+import { myPageKeys } from '@/hooks/useMyPage';
+import { useAuth } from '@/hooks/useAuth';
 import { showErrorToast, showSuccessToast } from '@/lib/toast';
 import PostDetailCard from '@/components/community/PostDetailCard';
 import { useBeforeUnload } from '@/hooks/useBeforeUnload';
@@ -27,7 +33,10 @@ export default function WriteClient({ sport }: { sport?: string } = {}) {
   const [cancelModalOpen, setCancelModalOpen] = useState(false);
 
   const isDirty =
-    title.trim() !== '' || content.trim() !== '' || imageFile !== null || videoFile !== null;
+    title.trim() !== '' ||
+    content.trim() !== '' ||
+    imageFile !== null ||
+    videoFile !== null;
 
   useBeforeUnload(isDirty);
 
@@ -38,6 +47,30 @@ export default function WriteClient({ sport }: { sport?: string } = {}) {
         ? category
         : 'personal';
 
+  const invalidateAfterCreate = (finalCategory: PostCategory) => {
+    const tasks = [
+      queryClient.invalidateQueries({ queryKey: communityKeys.list }),
+      queryClient.invalidateQueries({ queryKey: myPageKeys.posts }),
+      queryClient.invalidateQueries({ queryKey: myPageKeys.postCount }),
+    ];
+
+    if (sport) {
+      tasks.push(
+        queryClient.invalidateQueries({
+          queryKey: communityKeys.sport(sport),
+        }),
+      );
+    }
+
+    if (finalCategory === 'promo') {
+      tasks.push(
+        queryClient.invalidateQueries({ queryKey: communityKeys.promo }),
+      );
+    }
+
+    return Promise.all(tasks);
+  };
+
   const handleSubmit = async () => {
     if (!title.trim() || !content.trim()) {
       showErrorToast('제목과 내용을 모두 입력해주세요.');
@@ -47,11 +80,16 @@ export default function WriteClient({ sport }: { sport?: string } = {}) {
 
     setIsLoading(true);
     try {
-      const image_url = imageFile ? await uploadPostImage(imageFile) : undefined;
-      const video_url = videoFile ? await uploadPostVideo(videoFile) : undefined;
+      const finalCategory = getFinalCategory();
+      const image_url = imageFile
+        ? await uploadPostImage(imageFile)
+        : undefined;
+      const video_url = videoFile
+        ? await uploadPostVideo(videoFile)
+        : undefined;
 
       await createPost({
-        category: getFinalCategory(),
+        category: finalCategory,
         title,
         content,
         image_url,
@@ -59,7 +97,9 @@ export default function WriteClient({ sport }: { sport?: string } = {}) {
         sport,
         user_id: user.id,
       });
-      queryClient.invalidateQueries({ queryKey: ['posts'] });
+
+      await invalidateAfterCreate(finalCategory);
+
       showSuccessToast('게시글이 업로드되었습니다.', '📝');
       setTitle('');
       setContent('');
@@ -90,7 +130,10 @@ export default function WriteClient({ sport }: { sport?: string } = {}) {
             style={
               category === type
                 ? { background: '#2563eb', color: '#fff' }
-                : { background: 'var(--color-btn-basic)', color: 'var(--color-text-secondary)' }
+                : {
+                    background: 'var(--color-btn-basic)',
+                    color: 'var(--color-text-secondary)',
+                  }
             }
           >
             {type === 'personal' ? '일반 게시글' : '도장 홍보'}
@@ -101,7 +144,10 @@ export default function WriteClient({ sport }: { sport?: string } = {}) {
       <div
         aria-label={`게시글 유형: ${user?.role === 'admin' ? '공지' : '일반 게시글'}`}
         className="py-2 px-3 rounded-lg text-sm font-medium text-center"
-        style={{ background: 'var(--color-bg-tint)', color: 'var(--color-text-primary)' }}
+        style={{
+          background: 'var(--color-bg-tint)',
+          color: 'var(--color-text-primary)',
+        }}
       >
         {user?.role === 'admin' ? '공지' : '일반 게시글'}
       </div>

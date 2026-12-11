@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { showErrorToast, showSuccessToast } from '@/lib/toast';
-import { useQueryClient } from '@tanstack/react-query';
 import { getStatus } from '@/utils/formatDate';
 import { handleShare } from '@/utils/share';
 import type { Competition } from '@/types/competition';
@@ -30,7 +29,6 @@ export default function CompetitionDetailClient({
   currentUserRole,
 }: CompetitionDetailClientProps) {
   const router = useRouter();
-  const queryClient = useQueryClient();
   const { id } = competition;
 
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
@@ -54,7 +52,6 @@ export default function CompetitionDetailClient({
 
       setDeleteModalOpen(false);
       showSuccessToast(result.message, '🗑️');
-      await queryClient.invalidateQueries({ queryKey: ['competition'] });
       await new Promise((resolve) => setTimeout(resolve, 700));
       router.push('/competitions');
       router.refresh();
@@ -72,7 +69,13 @@ export default function CompetitionDetailClient({
         href="/competitions"
         aria-label="대회일정 목록으로 돌아가기"
         className="w-fit flex items-center gap-2 px-2.5 py-2 text-sm font-medium rounded-xl transition-colors duration-200 cursor-pointer"
-        style={{ background: 'var(--color-border-medium)', border: '1px solid var(--color-border-strong)', color: 'var(--color-text-high)' }}
+        style={{
+          background: 'var(--color-border-medium)',
+          borderWidth: '1px',
+          borderStyle: 'solid',
+          borderColor: 'var(--color-border-strong)',
+          color: 'var(--color-text-high)',
+        }}
       >
         <svg
           width="16"
@@ -144,15 +147,20 @@ export default function CompetitionDetailClient({
               onClick={() => handleShare()}
               className="p-1 cursor-pointer"
             >
-              <Share2 size={18} className="text-white/40 hover:text-white/80 transition-colors light:text-black/40 light:hover:text-[#0f1117]" />
+              <Share2
+                size={18}
+                className="text-white/40 hover:text-white/80 transition-colors light:text-black/40 light:hover:text-[#0f1117]"
+              />
             </button>
           </>
         }
       />
       <a
-        href={competition.apply_url?.startsWith('http')
-          ? competition.apply_url
-          : `https://${competition.apply_url}`}
+        href={
+          competition.apply_url?.startsWith('http')
+            ? competition.apply_url
+            : `https://${competition.apply_url}`
+        }
         target="_blank"
         rel="noopener noreferrer"
         {...(status === '모집완료' && { 'aria-disabled': true })}
@@ -164,14 +172,22 @@ export default function CompetitionDetailClient({
           }`}
         style={
           status === '모집완료'
-            ? { background: 'rgba(255,255,255,0.1)', color: 'rgba(255,255,255,0.35)' }
-            : { background: '#2563eb', boxShadow: '0 4px 16px rgba(37,99,235,0.3)' }
+            ? {
+                background: 'rgba(255,255,255,0.1)',
+                color: 'rgba(255,255,255,0.35)',
+              }
+            : {
+                background: '#2563eb',
+                boxShadow: '0 4px 16px rgba(37,99,235,0.3)',
+              }
         }
         onMouseEnter={(e) => {
-          if (status !== '모집완료') (e.currentTarget as HTMLElement).style.background = '#1d4ed8';
+          if (status !== '모집완료')
+            (e.currentTarget as HTMLElement).style.background = '#1d4ed8';
         }}
         onMouseLeave={(e) => {
-          if (status !== '모집완료') (e.currentTarget as HTMLElement).style.background = '#2563eb';
+          if (status !== '모집완료')
+            (e.currentTarget as HTMLElement).style.background = '#2563eb';
         }}
       >
         {status === '모집완료' ? '모집 완료' : '대회 신청하기'}

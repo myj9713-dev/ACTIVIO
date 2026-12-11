@@ -3,6 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { isAdminRole } from '@/lib/role';
 import BfcacheRefresher from '@/components/common/BfcacheRefresher';
 import ThemeToggle from '@/components/common/ThemeToggle';
 import HomeLoggedInButtons from '@/components/home/HomeLoggedInButtons';
@@ -15,7 +16,13 @@ async function AuthButtons() {
   } = await supabase.auth.getUser();
 
   if (user) {
-    return <HomeLoggedInButtons />;
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('role')
+      .eq('id', user.id)
+      .maybeSingle();
+
+    return <HomeLoggedInButtons isAdmin={isAdminRole(profile?.role)} />;
   }
 
   return (
@@ -40,14 +47,9 @@ export default function Home() {
   return (
     <main
       aria-label="Activio 홈"
+      className="min-h-screen relative overflow-hidden flex items-center justify-center"
       style={{
-        minHeight: '100vh',
         background: 'var(--color-bg-page)',
-        position: 'relative',
-        overflow: 'hidden',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
         fontFamily: "'Plus Jakarta Sans', -apple-system, sans-serif",
       }}
     >
@@ -66,8 +68,7 @@ export default function Home() {
           src={src}
           alt=""
           aria-hidden="true"
-          className={cls}
-          style={{ objectFit: 'cover', pointerEvents: 'none', zIndex: 0 }}
+          className={`${cls} object-cover pointer-events-none z-0`}
           priority={idx === 0}
           sizes="100vw"
         />
@@ -76,36 +77,20 @@ export default function Home() {
       {/* Scrim overlay — rgba(var(--color-scrim-rgb), opacity) 로 테마 전환 */}
       <div
         aria-hidden="true"
+        className="absolute inset-0 pointer-events-none z-[1]"
         style={{
-          position: 'absolute',
-          inset: 0,
           background:
             'linear-gradient(to bottom, rgba(var(--color-scrim-rgb),0.82) 0%, rgba(var(--color-scrim-rgb),0.72) 40%, rgba(var(--color-scrim-rgb),0.92) 100%)',
-          pointerEvents: 'none',
-          zIndex: 1,
         }}
       />
 
       {/* Content */}
-      <div
-        className="landing-inner"
-        style={{
-          position: 'relative',
-          zIndex: 10,
-          textAlign: 'center',
-          padding: '0 24px',
-          maxWidth: '560px',
-        }}
-      >
+      <div className="landing-inner relative z-10 text-center px-6 max-w-[560px]">
         {/* Main heading */}
         <h1
-          className="text-[28px] sm:text-[42px]"
+          className="text-[28px] sm:text-[42px] font-extrabold leading-[1.2] tracking-[0.04em] mb-4"
           style={{
-            fontWeight: 800,
             color: 'var(--color-text-primary)',
-            lineHeight: 1.2,
-            letterSpacing: '0.04em',
-            marginBottom: '16px',
           }}
         >
           모든 스포츠인의
@@ -113,13 +98,12 @@ export default function Home() {
           새로운 아지트
           <br />
           <em
+            className="not-italic tracking-[0.08em]"
             style={{
-              fontStyle: 'normal',
               background:
                 'linear-gradient(135deg, var(--color-brand-grad-end), var(--color-brand-grad-mid))',
               WebkitBackgroundClip: 'text',
               WebkitTextFillColor: 'transparent',
-              letterSpacing: '0.08em',
             }}
           >
             ACTIVIO
@@ -128,12 +112,9 @@ export default function Home() {
 
         {/* Subtitle */}
         <p
+          className="text-[15px] leading-[1.7] mb-9 font-normal"
           style={{
-            fontSize: '15px',
             color: 'var(--color-text-tertiary)',
-            lineHeight: 1.7,
-            marginBottom: '36px',
-            fontWeight: 400,
           }}
         >
           커뮤니티 · 도장 찾기 · 대회 일정까지
@@ -141,8 +122,8 @@ export default function Home() {
           대한민국 스포츠인을 위한 통합 플랫폼
         </p>
 
-        {/* CTA buttons — 비로그인 시에만 표시 */}
-        <Suspense fallback={<div style={{ height: '50px' }} />}>
+        {/* CTA buttons */}
+        <Suspense fallback={<div className="h-[50px]" />}>
           <AuthButtons />
         </Suspense>
       </div>

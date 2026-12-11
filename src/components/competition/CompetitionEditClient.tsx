@@ -2,22 +2,28 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { updateCompetition, uploadCompetitionImage } from '@/services/competitionService';
+import {
+  updateCompetition,
+  uploadCompetitionImage,
+} from '@/services/competitionService';
 import { showErrorToast, showSuccessToast } from '@/lib/toast';
-import { useQueryClient } from '@tanstack/react-query';
 import type { CompetitionFormValues } from '@/components/competition/CompetitionForm';
 import type { Competition } from '@/types/competition';
 import { useBeforeUnload } from '@/hooks/useBeforeUnload';
 import { buildCompetitionUrl } from '@/lib/slug';
-import { revalidateCompetitions, revalidateCompetition } from '@/actions/competition/competitions';
+import {
+  revalidateCompetitions,
+  revalidateCompetition,
+} from '@/actions/competition/competitions';
 import CompetitionFormBase from '@/components/competition/CompetitionFormBase';
 
 interface CompetitionEditClientProps {
   competition: Competition;
 }
 
-export default function CompetitionEditClient({ competition }: CompetitionEditClientProps) {
-  const queryClient = useQueryClient();
+export default function CompetitionEditClient({
+  competition,
+}: CompetitionEditClientProps) {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const [cancelModalOpen, setCancelModalOpen] = useState(false);
@@ -29,7 +35,9 @@ export default function CompetitionEditClient({ competition }: CompetitionEditCl
     applyDeadline: competition.apply_deadline ?? '',
     applyUrl: competition.apply_url ?? '',
     description: competition.description ?? '',
-    participants: competition.participants ? String(competition.participants) : '',
+    participants: competition.participants
+      ? String(competition.participants)
+      : '',
     preview: competition.image_url ?? null,
     imageFile: null,
   });
@@ -41,7 +49,8 @@ export default function CompetitionEditClient({ competition }: CompetitionEditCl
     values.applyDeadline !== (competition.apply_deadline ?? '') ||
     values.applyUrl !== (competition.apply_url ?? '') ||
     values.description !== (competition.description ?? '') ||
-    values.participants !== (competition.participants ? String(competition.participants) : '') ||
+    values.participants !==
+      (competition.participants ? String(competition.participants) : '') ||
     values.imageFile !== null;
 
   useBeforeUnload(isDirty);
@@ -79,28 +88,17 @@ export default function CompetitionEditClient({ competition }: CompetitionEditCl
         image_url,
         participants: values.participants ? Number(values.participants) : 0,
       });
-      await revalidateCompetitions();
-      await revalidateCompetition(competition.id);
+      await Promise.all([
+        revalidateCompetitions(),
+        revalidateCompetition(competition.id),
+      ]);
       showSuccessToast('대회일정이 수정되었습니다.', '✅');
-      await queryClient.invalidateQueries({ queryKey: ['competition'] });
       await new Promise((resolve) => setTimeout(resolve, 700));
-
-      setValues({
-        name: values.name,
-        location: values.location,
-        eventDate: values.eventDate,
-        applyDeadline: values.applyDeadline,
-        applyUrl: values.applyUrl,
-        description: values.description,
-        participants: values.participants,
-        preview: image_url ?? values.preview,
-        imageFile: null,
-      });
-      setIsLoading(false);
-      router.refresh();
       router.push(buildCompetitionUrl(values.name, competition.id));
+      router.refresh();
     } catch {
       showErrorToast('대회 수정에 실패했습니다.');
+    } finally {
       setIsLoading(false);
     }
   };
@@ -131,7 +129,9 @@ export default function CompetitionEditClient({ competition }: CompetitionEditCl
           applyDeadline: competition.apply_deadline ?? '',
           applyUrl: competition.apply_url ?? '',
           description: competition.description ?? '',
-          participants: competition.participants ? String(competition.participants) : '',
+          participants: competition.participants
+            ? String(competition.participants)
+            : '',
           preview: competition.image_url ?? null,
           imageFile: null,
         });

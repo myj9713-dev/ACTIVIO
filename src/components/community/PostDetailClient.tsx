@@ -12,6 +12,7 @@ import { reportPost, ReportReason } from '@/services/reportService';
 import type { Post, Comment } from '@/types/community';
 import Image from 'next/image';
 import { useAuth } from '@/hooks/useAuth';
+import { communityKeys } from '@/hooks/useCommunity';
 import { myPageKeys } from '@/hooks/useMyPage';
 import { showErrorToast, showSuccessToast } from '@/lib/toast';
 import ReportModal from '@/components/community/ReportModal';
@@ -84,6 +85,28 @@ export default function PostDetailClient({
     authorRole: initialPost.role,
   });
 
+  const invalidatePostLists = () => {
+    const tasks = [
+      queryClient.invalidateQueries({ queryKey: communityKeys.list }),
+    ];
+
+    if (initialPost.sports) {
+      tasks.push(
+        queryClient.invalidateQueries({
+          queryKey: communityKeys.sport(initialPost.sports),
+        }),
+      );
+    }
+
+    if (initialPost.category === 'promo') {
+      tasks.push(
+        queryClient.invalidateQueries({ queryKey: communityKeys.promo }),
+      );
+    }
+
+    return Promise.all(tasks);
+  };
+
   const handleCommentSubmit = async () => {
     if (!userId) {
       showErrorToast('로그인이 필요합니다.');
@@ -145,8 +168,8 @@ export default function PostDetailClient({
         );
       });
 
-      queryClient.invalidateQueries({ queryKey: ['posts'] });
-      queryClient.removeQueries({ queryKey: ['mypage', 'commentCount'] });
+      invalidatePostLists();
+      queryClient.invalidateQueries({ queryKey: myPageKeys.commentCount });
     } catch {
       setComments((prev) => prev.filter((c) => c.id !== tempId));
       setComment(optimisticComment.content);
@@ -160,7 +183,7 @@ export default function PostDetailClient({
   const handleDeletePost = async () => {
     try {
       await deletePost(id);
-      await queryClient.invalidateQueries({ queryKey: ['posts'] });
+      await invalidatePostLists();
       queryClient.removeQueries({ queryKey: myPageKeys.posts });
       queryClient.removeQueries({ queryKey: myPageKeys.postCount });
       setDeletePostModalOpen(false);
@@ -195,6 +218,8 @@ export default function PostDetailClient({
       await deleteComment(commentId);
       setComments((prev) => prev.filter((c) => c.id !== commentId));
       setDeleteCommentId(null);
+      invalidatePostLists();
+      queryClient.invalidateQueries({ queryKey: myPageKeys.commentCount });
       showSuccessToast('댓글이 삭제되었습니다.', '🗑️');
     } catch {
       showErrorToast('댓글 삭제에 실패했습니다.');
@@ -259,7 +284,9 @@ export default function PostDetailClient({
         className="flex items-center gap-2 px-2.5 py-2 text-sm font-medium rounded-xl transition-colors duration-200 cursor-pointer"
         style={{
           background: 'var(--color-border-medium)',
-          border: '1px solid var(--color-border-strong)',
+          borderWidth: '1px',
+          borderStyle: 'solid',
+          borderColor: 'var(--color-border-strong)',
           color: 'var(--color-text-high)',
         }}
       >
@@ -353,12 +380,18 @@ export default function PostDetailClient({
         className="rounded-2xl"
         style={{
           background: 'var(--color-bg-surface)',
-          border: '1px solid var(--color-border)',
+          borderWidth: '1px',
+          borderStyle: 'solid',
+          borderColor: 'var(--color-border)',
         }}
       >
         <div
           className="px-5 pt-5 pb-3 flex items-center gap-2"
-          style={{ borderBottom: '1px solid var(--color-border)' }}
+          style={{
+            borderBottomWidth: '1px',
+            borderBottomStyle: 'solid',
+            borderBottomColor: 'var(--color-border)',
+          }}
         >
           <Image
             src="/postComment.svg"
@@ -420,7 +453,11 @@ export default function PostDetailClient({
               {index > 0 && (
                 <div
                   className="mb-4"
-                  style={{ borderTop: '1px solid var(--color-border)' }}
+                  style={{
+                    borderTopWidth: '1px',
+                    borderTopStyle: 'solid',
+                    borderTopColor: 'var(--color-border)',
+                  }}
                 />
               )}
               <div className="flex gap-3">

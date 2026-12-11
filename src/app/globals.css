@@ -8,11 +8,10 @@
 /* ─────────────────────────────────────────────────────────────────
    @theme inline
    · shadcn 토큰: 기존 var() 참조 유지
-   · Activio 시맨틱 토큰: 하드코딩 값 → var() 참조로 전환
-     실제 색상값은 :root (다크 기본값) / .dark / .light 에서 관리
+   · Activio 시맨틱 토큰: :root / .dark / .light CSS 변수와 연결
    ───────────────────────────────────────────────────────────────── */
 @theme inline {
-  /* shadcn 토큰 (변경 없음) */
+  /* shadcn 토큰 */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
@@ -43,7 +42,6 @@
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
   --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--card-foreground);
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
@@ -55,48 +53,46 @@
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
 
-  /* ── 텍스트 ── */
+  /* 텍스트 */
   --color-text-primary: var(--color-text-primary);
   --color-text-high: var(--color-text-high);
   --color-text-secondary: var(--color-text-secondary);
   --color-text-tertiary: var(--color-text-tertiary);
   --color-text-hint: var(--color-text-hint);
   --color-text-disabled: var(--color-text-disabled);
-  --color-input-text: var(
-    --color-text-primary
-  ); /* alias: input 텍스트 = primary */
+  --color-input-text: var(--color-text-primary);
   --color-btn-text: var(--color-btn-text);
 
-  /* ── 배경 ── */
+  /* 배경 */
   --color-bg-page: var(--color-bg-page);
   --color-bg-surface: var(--color-bg-surface);
-  --color-bg-white: var(--color-bg-surface); /* backward-compat alias */
+  --color-bg-white: var(--color-bg-surface);
   --color-bg-surface-alt: var(--color-bg-surface-alt);
   --color-bg-footer: var(--color-bg-footer);
   --color-bg-tint: var(--color-bg-tint);
   --color-surface-2: var(--color-surface-2);
-  --color-table-top: var(--color-surface-2); /* alias */
+  --color-table-top: var(--color-surface-2);
 
-  /* ── 보더·구분선 ── */
+  /* 보더·구분선 */
   --color-border: var(--color-border);
   --color-border-medium: var(--color-border-medium);
   --color-border-strong: var(--color-border-strong);
 
-  /* ── 버튼·인풋 ── */
+  /* 버튼·인풋 */
   --color-btn-basic: var(--color-btn-basic);
-  --color-input-bg: var(--color-bg-tint); /* alias: input bg = tint */
-  --color-state-basic-bg: var(--color-bg-tint); /* alias */
+  --color-input-bg: var(--color-bg-tint);
+  --color-state-basic-bg: var(--color-bg-tint);
 
-  /* ── 오버레이·효과 ── */
+  /* 오버레이·효과 */
   --color-overlay: var(--color-overlay);
   --color-highlight-shadow: var(--color-highlight-shadow);
 
-  /* ── 고정 색상 (다크/라이트 공통) ── */
+  /* 고정 색상 (다크/라이트 공통) */
   --color-btn-focus: #2563eb;
   --color-btn-focus-text: #ffffff;
   --color-state-manager-text: #60a5fa;
   --color-state-basic-text: #9ca3af;
-  --color-state-green-btn-fucus: #22c55e;
+  --color-state-green-btn-focus: #22c55e;
   --color-state-yellow-btn-focus: #fbbf24;
   --color-state-red-btn-focus: #ef4444;
   --color-state-green-bg: rgba(34, 197, 94, 0.12);
@@ -111,9 +107,10 @@
 }
 
 /* ─────────────────────────────────────────────────────────────────
-   :root — 다크 모드 기본값 (defaultTheme="dark")
+   :root, .dark — 다크 모드 기본값 (defaultTheme="dark")
    ───────────────────────────────────────────────────────────────── */
-:root {
+:root,
+.dark {
   color-scheme: dark;
 
   /* shadcn */
@@ -175,89 +172,8 @@
   --color-overlay: rgba(0, 0, 0, 0.6);
   --color-highlight-shadow: rgba(255, 255, 255, 0.05);
 
-  /* 그라디언트 스크림 — RGB 채널만 정의해서 rgba(var(--color-scrim-rgb), opacity) 로 사용 */
   --color-scrim-rgb: 17, 17, 17;
-
-  /* 이미지 히어로 전용 스크림 — 라이트/다크 무관하게 항상 어두운 값 고정 */
   --color-hero-scrim-rgb: 10, 10, 10;
-
-  /* 헤더 네비게이션 배경 (rgba 조합 대신 직접 정의) */
-  --color-nav-bg: rgba(17, 17, 17, 0.96);
-
-  /* 브랜드 그라디언트 텍스트 (ACTIVIO 타이틀) */
-  --color-brand-grad-start: #ffffff;
-  --color-brand-grad-mid: #c8c8c8;
-  --color-brand-grad-end: #888888;
-}
-
-/* ─────────────────────────────────────────────────────────────────
-   .dark — 명시적 다크 모드 (setTheme('dark') 시 html.class="dark")
-   ───────────────────────────────────────────────────────────────── */
-.dark {
-  color-scheme: dark;
-
-  /* shadcn */
-  --background: oklch(0.09 0 0);
-  --foreground: oklch(0.949 0 0);
-  --card: oklch(0.145 0 0);
-  --card-foreground: oklch(0.949 0 0);
-  --popover: oklch(0.145 0 0);
-  --popover-foreground: oklch(0.949 0 0);
-  --primary: oklch(0.5 0.243 264.376);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.18 0 0);
-  --secondary-foreground: oklch(0.949 0 0);
-  --muted: oklch(0.18 0 0);
-  --muted-foreground: oklch(0.63 0 0);
-  --accent: oklch(0.18 0 0);
-  --accent-foreground: oklch(0.949 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(1 0 0 / 8%);
-  --input: oklch(1 0 0 / 8%);
-  --ring: oklch(0.5 0.243 264.376);
-  --chart-1: oklch(0.5 0.243 264.376);
-  --chart-2: oklch(0.63 0.165 160);
-  --chart-3: oklch(0.7 0.15 60);
-  --chart-4: oklch(0.6 0.18 300);
-  --chart-5: oklch(0.65 0.2 30);
-  --sidebar: oklch(0.145 0 0);
-  --sidebar-foreground: oklch(0.949 0 0);
-  --sidebar-primary: oklch(0.5 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.18 0 0);
-  --sidebar-accent-foreground: oklch(0.949 0 0);
-  --sidebar-border: oklch(1 0 0 / 8%);
-  --sidebar-ring: oklch(0.5 0.243 264.376);
-
-  /* Activio 시맨틱 토큰 — :root 다크 기본값과 동일 */
-  --color-text-primary: #ffffff;
-  --color-text-high: rgba(255, 255, 255, 0.85);
-  --color-text-secondary: rgba(255, 255, 255, 0.65);
-  --color-text-tertiary: rgba(255, 255, 255, 0.5);
-  --color-text-hint: rgba(255, 255, 255, 0.35);
-  --color-text-disabled: rgba(255, 255, 255, 0.2);
-  --color-btn-text: #9ca3af;
-
-  --color-bg-page: #111111;
-  --color-bg-surface: #252525;
-  --color-bg-surface-alt: #181818;
-  --color-bg-footer: #0a0a0a;
-  --color-bg-tint: rgba(255, 255, 255, 0.05);
-  --color-surface-2: #262626;
-
-  --color-border: rgba(255, 255, 255, 0.07);
-  --color-border-medium: rgba(255, 255, 255, 0.12);
-  --color-border-strong: rgba(255, 255, 255, 0.18);
-
-  --color-btn-basic: rgba(255, 255, 255, 0.07);
-
-  --color-overlay: rgba(0, 0, 0, 0.6);
-  --color-highlight-shadow: rgba(255, 255, 255, 0.05);
-
-  --color-scrim-rgb: 17, 17, 17;
-
-  --color-hero-scrim-rgb: 10, 10, 10;
-
   --color-nav-bg: rgba(17, 17, 17, 0.96);
 
   --color-brand-grad-start: #ffffff;
@@ -320,7 +236,7 @@
   --color-highlight-shadow: rgba(0, 0, 0, 0.04);
 
   --color-scrim-rgb: 245, 247, 250;
-
+  --color-hero-scrim-rgb: 10, 10, 10;
   --color-nav-bg: rgba(234, 236, 241, 0.97);
 
   --color-brand-grad-start: #1a1a2e;
@@ -508,8 +424,8 @@
 /* ── 대회 컨텐츠 반응형 그리드 ── */
 @media (min-width: 1024px) {
   .competition-content-grid {
-    grid-template-columns: 1fr 300px !important;
-    padding: 32px 48px !important;
+    grid-template-columns: 1fr 300px;
+    padding: 32px 48px;
   }
 }
 
@@ -523,13 +439,12 @@
 }
 @media (min-width: 768px) {
   .footer-columns {
-    flex-direction: row !important;
-    gap: 40px !important;
+    flex-direction: row;
+    gap: 40px;
   }
   .footer-content {
-    padding: 48px 48px 0 !important;
+    padding: 48px 48px 0;
   }
-  /* 데스크탑에서는 wrapper를 투명하게 처리 → 자식들이 직접 flex row에 참여 */
   .footer-bottom-row {
     display: contents;
   }

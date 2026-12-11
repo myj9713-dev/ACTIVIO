@@ -4,7 +4,12 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
 import type { Post, PostCategory } from '@/types/community';
-import { updatePost, uploadPostImage, uploadPostVideo } from '@/services/communityService';
+import {
+  updatePost,
+  uploadPostImage,
+  uploadPostVideo,
+} from '@/services/communityService';
+import { communityKeys } from '@/hooks/useCommunity';
 import { showErrorToast, showSuccessToast } from '@/lib/toast';
 import { useBeforeUnload } from '@/hooks/useBeforeUnload';
 import { buildPostUrl } from '@/lib/slug';
@@ -22,8 +27,12 @@ export default function EditClient({ id, initialPost }: Props) {
   const [title, setTitle] = useState(initialPost.title);
   const [content, setContent] = useState(initialPost.content);
   const [category] = useState<PostCategory>(initialPost.category);
-  const [preview, setPreview] = useState<string | null>(initialPost.image_url ?? null);
-  const [videoPreview, setVideoPreview] = useState<string | null>(initialPost.video_url ?? null);
+  const [preview, setPreview] = useState<string | null>(
+    initialPost.image_url ?? null,
+  );
+  const [videoPreview, setVideoPreview] = useState<string | null>(
+    initialPost.video_url ?? null,
+  );
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [videoFile, setVideoFile] = useState<File | null>(null);
   const [imageRemoved, setImageRemoved] = useState(false);
@@ -41,6 +50,28 @@ export default function EditClient({ id, initialPost }: Props) {
 
   useBeforeUnload(isDirty);
 
+  const invalidateRelatedPosts = () => {
+    const tasks = [
+      queryClient.invalidateQueries({ queryKey: communityKeys.list }),
+    ];
+
+    if (initialPost.sports) {
+      tasks.push(
+        queryClient.invalidateQueries({
+          queryKey: communityKeys.sport(initialPost.sports),
+        }),
+      );
+    }
+
+    if (category === 'promo') {
+      tasks.push(
+        queryClient.invalidateQueries({ queryKey: communityKeys.promo }),
+      );
+    }
+
+    return Promise.all(tasks);
+  };
+
   const handleSubmit = async () => {
     if (!title.trim() || !content.trim()) {
       showErrorToast('제목과 내용을 모두 입력해주세요.');
@@ -55,36 +86,43 @@ export default function EditClient({ id, initialPost }: Props) {
     try {
       const image_url = imageFile
         ? await uploadPostImage(imageFile)
-        : imageRemoved ? null : undefined;
+        : imageRemoved
+          ? null
+          : undefined;
       const video_url = videoFile
         ? await uploadPostVideo(videoFile)
-        : videoRemoved ? null : undefined;
+        : videoRemoved
+          ? null
+          : undefined;
 
       await updatePost(id, { title, content, image_url, video_url });
-      queryClient.invalidateQueries({ queryKey: ['posts'] });
+      await invalidateRelatedPosts();
+
       showSuccessToast('게시글이 수정되었습니다.', '✅');
       await new Promise((resolve) => setTimeout(resolve, 700));
-
-      setTitle(title);
-      setContent(content);
-      setPreview(image_url ?? preview);
-      setVideoPreview(video_url ?? videoPreview);
-      setImageFile(null);
-      setVideoFile(null);
-      setIsLoading(false);
-      router.refresh();
       router.push(buildPostUrl(title, id));
+      router.refresh();
     } catch {
       showErrorToast('게시글 수정에 실패했습니다.');
+    } finally {
       setIsLoading(false);
     }
   };
 
   const categorySection = (
     <div
-      aria-label={`게시글 유형: ${category === 'promo' ? '도장 홍보' : category === 'notice' ? '공지' : '일반 게시글'}`}
+      aria-label={`게시글 유형: ${
+        category === 'promo'
+          ? '도장 홍보'
+          : category === 'notice'
+            ? '공지'
+            : '일반 게시글'
+      }`}
       className="py-2 px-3 rounded-lg text-sm font-medium text-center"
-      style={{ background: 'var(--color-bg-tint)', color: 'var(--color-text-primary)' }}
+      style={{
+        background: 'var(--color-bg-tint)',
+        color: 'var(--color-text-primary)',
+      }}
     >
       {category === 'promo'
         ? '도장 홍보'

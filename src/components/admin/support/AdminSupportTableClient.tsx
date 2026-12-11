@@ -4,6 +4,8 @@ import AdminBadge from '@/components/admin/AdminBadge';
 import AdminDataTable, {
   type AdminTableColumn,
 } from '@/components/admin/AdminDataTable';
+import AdminMobileCard from '@/components/admin/AdminMobileCard';
+import AdminTablePagination from '@/components/admin/AdminTablePagination';
 import AdminTableToolbar from '@/components/admin/AdminTableToolbar';
 import AdminSupportDojangActions from '@/components/admin/support/AdminSupportDojangActions';
 import AdminSupportReportActions from '@/components/admin/support/AdminSupportReportActions';
@@ -19,8 +21,10 @@ import type {
   AdminReportRow,
   SupportSection,
 } from '@/components/admin/support/types';
+import { useAdminTablePagination } from '@/hooks/useAdminTablePagination';
 import { useAdminTableQueryState } from '@/hooks/useAdminTableQueryState';
 import { ADMIN_TABLE_PAGE_SIZE } from '@/lib/adminTableServerPagination';
+import { cn } from '@/lib/utils';
 
 interface AdminSupportTableClientProps {
   dojangVerifications: AdminDojangVerificationRow[];
@@ -127,6 +131,7 @@ export default function AdminSupportTableClient({
     activeFilter: activeSection,
     currentPage,
     searchQuery,
+    appliedSearchQuery,
     setFilter,
     setPage,
     setSearchQuery,
@@ -137,16 +142,50 @@ export default function AdminSupportTableClient({
     defaultFilter: 'dojang',
     validFilters: SUPPORT_SECTION_FILTERS.map((filter) => filter.value),
     resetSearchOnFilterChange: true,
+    resetSearchOnMount: true,
   });
 
-  const searchPlaceholder =
-    activeSection === 'dojang'
-      ? '도장명, 주소 검색...'
-      : '신고 게시글 제목 검색...';
-  const searchAriaLabel =
-    activeSection === 'dojang'
-      ? '도장명 또는 주소 검색'
-      : '신고 게시글 제목 검색';
+  const isDojangSection = activeSection === 'dojang';
+  const hasSearchQuery = appliedSearchQuery.trim().length > 0;
+
+  const dojangEmptyMessage = hasSearchQuery
+    ? '조건에 맞는 도장 인증 요청이 없습니다.'
+    : '도장 인증 요청이 없습니다.';
+  const reportEmptyMessage = hasSearchQuery
+    ? '조건에 맞는 신고 내역이 없습니다.'
+    : '신고 내역이 없습니다.';
+  const activeEmptyMessage = isDojangSection
+    ? dojangEmptyMessage
+    : reportEmptyMessage;
+
+  const activeMobileRows: Array<AdminDojangVerificationRow | AdminReportRow> =
+    isDojangSection ? dojangVerifications : reports;
+
+  const {
+    pageSize: resolvedPageSize,
+    currentPage: safeCurrentPage,
+    totalItems: resolvedTotalItems,
+    totalPages,
+    paginatedData: paginatedMobileRows,
+    pageSizeOptions: normalizedPageSizeOptions,
+    handlePageChange,
+    handlePageSizeChange,
+  } = useAdminTablePagination<AdminDojangVerificationRow | AdminReportRow>({
+    data: activeMobileRows,
+    initialPageSize: pageSize,
+    pageSizeOptions: [pageSize],
+    currentPage,
+    totalItems: totalCount,
+    serverPagination: true,
+    onPageChange: setPage,
+  });
+
+  const searchPlaceholder = isDojangSection
+    ? '도장명, 주소 검색...'
+    : '신고 게시글 제목 검색...';
+  const searchAriaLabel = isDojangSection
+    ? '도장명 또는 주소 검색'
+    : '신고 게시글 제목 검색';
 
   return (
     <>
@@ -162,37 +201,215 @@ export default function AdminSupportTableClient({
         isPending={isPending}
       />
 
-      {activeSection === 'dojang' ? (
-        <AdminDataTable
-          caption="관리자 도장 인증 요청 목록"
-          columns={DOJANG_COLUMNS}
-          currentPage={currentPage}
-          data={dojangVerifications}
-          emptyMessage="도장 인증 요청이 없습니다."
-          getRowKey={(row) => row.id}
-          initialPageSize={pageSize}
-          isLoading={isPending}
-          onPageChange={setPage}
-          pageSizeOptions={[pageSize]}
-          serverPagination
-          totalItems={totalCount}
-        />
-      ) : (
-        <AdminDataTable
-          caption="관리자 신고 내역 목록"
-          columns={REPORT_COLUMNS}
-          currentPage={currentPage}
-          data={reports}
-          emptyMessage="신고 내역이 없습니다."
-          getRowKey={(row) => row.id}
-          initialPageSize={pageSize}
-          isLoading={isPending}
-          onPageChange={setPage}
-          pageSizeOptions={[pageSize]}
-          serverPagination
-          totalItems={totalCount}
-        />
-      )}
+      {/* 모바일 카드 뷰 (md 미만) */}
+      <section
+        className="relative w-full mb-8 md:hidden"
+        aria-busy={isPending}
+        aria-label={
+          isDojangSection
+            ? '관리자 도장 인증 요청 카드 목록'
+            : '관리자 신고 내역 카드 목록'
+        }
+      >
+        <div
+          className={cn(
+            'flex flex-col gap-3 transition-opacity duration-150',
+            isPending && 'opacity-45',
+          )}
+        >
+          {activeMobileRows.length === 0 ? (
+            <div
+              className="rounded-md px-4 py-10 text-center text-sm"
+              aria-live="polite"
+              style={{
+                background: 'var(--color-bg-surface)',
+                borderWidth: '1px',
+                borderStyle: 'solid',
+                borderColor: 'var(--color-border)',
+                color: 'var(--color-text-disabled)',
+              }}
+            >
+              {activeEmptyMessage}
+            </div>
+          ) : isDojangSection ? (
+            (paginatedMobileRows as AdminDojangVerificationRow[]).map((row) => (
+              <AdminMobileCard
+                key={row.id}
+                headerLeft={
+                  <AdminBadge
+                    label={row.status}
+                    variant={DOJANG_STATUS_BADGE_VARIANT_MAP[row.status]}
+                  />
+                }
+                headerRight={
+                  <span
+                    className="text-xs tabular-nums shrink-0"
+                    style={{ color: 'var(--color-text-tertiary)' }}
+                  >
+                    요청 {row.requested_at || '-'}
+                  </span>
+                }
+                title={row.dojang_name}
+                subtitle={row.address ? `📍 ${row.address}` : undefined}
+                meta={
+                  <div className="flex w-full flex-col gap-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="truncate">
+                        대표 {row.representative}
+                      </span>
+                      <span className="shrink-0 tabular-nums">{row.phone}</span>
+                    </div>
+                    <span
+                      className="truncate text-xs"
+                      style={{ color: 'var(--color-text-tertiary)' }}
+                      title={row.email}
+                    >
+                      {row.email}
+                    </span>
+                  </div>
+                }
+                actions={<AdminSupportDojangActions row={row} />}
+              />
+            ))
+          ) : (
+            (paginatedMobileRows as AdminReportRow[]).map((row) => (
+              <AdminMobileCard
+                key={row.id}
+                headerLeft={
+                  <>
+                    <AdminBadge
+                      label={row.post_status_label}
+                      variant={
+                        REPORT_POST_STATUS_BADGE_VARIANT_MAP[
+                          row.post_status_label
+                        ]
+                      }
+                    />
+                    <AdminBadge
+                      label={row.process_status}
+                      variant={
+                        REPORT_STATUS_BADGE_VARIANT_MAP[row.process_status]
+                      }
+                    />
+                    {row.action_result !== '-' && (
+                      <AdminBadge
+                        label={row.action_result}
+                        variant={
+                          REPORT_ACTION_BADGE_VARIANT_MAP[row.action_result]
+                        }
+                      />
+                    )}
+                  </>
+                }
+                headerRight={
+                  <span
+                    className="text-xs tabular-nums shrink-0"
+                    style={{ color: 'var(--color-text-tertiary)' }}
+                  >
+                    신고 {row.reported_at || '-'}
+                  </span>
+                }
+                title={row.post_title}
+                subtitle={row.reason ? `사유: ${row.reason}` : undefined}
+                meta={
+                  <div className="flex w-full items-center justify-between gap-2 tabular-nums">
+                    <span className="truncate">신고자 {row.reporter}</span>
+                    <span className="shrink-0">
+                      처리 {row.handled_at || '-'}
+                    </span>
+                  </div>
+                }
+                actions={<AdminSupportReportActions row={row} />}
+              />
+            ))
+          )}
+        </div>
+
+        {activeMobileRows.length > 0 && (
+          <div
+            className="mt-3 rounded-md px-3"
+            style={{
+              background: 'var(--color-bg-surface)',
+              borderWidth: '1px',
+              borderStyle: 'solid',
+              borderColor: 'var(--color-border)',
+            }}
+          >
+            <AdminTablePagination
+              currentPage={safeCurrentPage}
+              totalPages={totalPages}
+              totalItems={resolvedTotalItems}
+              pageSize={resolvedPageSize}
+              pageSizeOptions={normalizedPageSizeOptions}
+              showPageSizeSelector={false}
+              disabled={isPending}
+              onPageChange={handlePageChange}
+              onPageSizeChange={handlePageSizeChange}
+            />
+          </div>
+        )}
+
+        {isPending ? (
+          <div
+            className="absolute inset-0 z-10 flex items-center justify-center rounded-md backdrop-blur-[1px]"
+            style={{ background: 'var(--color-overlay)' }}
+            role="status"
+            aria-live="polite"
+          >
+            <div
+              className="flex items-center gap-3 rounded-md px-4 py-3 text-sm font-medium"
+              style={{
+                background: 'var(--color-bg-surface-alt)',
+                borderWidth: '1px',
+                borderStyle: 'solid',
+                borderColor: 'var(--color-border-medium)',
+                color: 'var(--color-text-high)',
+              }}
+            >
+              <span
+                className="size-5 rounded-full border-2 border-zinc-200 border-t-btn-focus animate-spin"
+                aria-hidden="true"
+              />
+              데이터를 불러오는 중입니다
+            </div>
+          </div>
+        ) : null}
+      </section>
+
+      {/* 데스크톱 테이블 뷰 (md 이상) */}
+      <div className="hidden md:block">
+        {isDojangSection ? (
+          <AdminDataTable
+            caption="관리자 도장 인증 요청 목록"
+            columns={DOJANG_COLUMNS}
+            currentPage={currentPage}
+            data={dojangVerifications}
+            emptyMessage={dojangEmptyMessage}
+            getRowKey={(row) => row.id}
+            initialPageSize={pageSize}
+            isLoading={isPending}
+            onPageChange={setPage}
+            pageSizeOptions={[pageSize]}
+            serverPagination
+            totalItems={totalCount}
+          />
+        ) : (
+          <AdminDataTable
+            caption="관리자 신고 내역 목록"
+            columns={REPORT_COLUMNS}
+            currentPage={currentPage}
+            data={reports}
+            emptyMessage={reportEmptyMessage}
+            getRowKey={(row) => row.id}
+            initialPageSize={pageSize}
+            isLoading={isPending}
+            onPageChange={setPage}
+            pageSizeOptions={[pageSize]}
+            serverPagination
+            totalItems={totalCount}
+          />
+        )}
+      </div>
     </>
   );
 }

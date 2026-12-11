@@ -46,7 +46,9 @@ export default function AdminLayout({
 }) {
   return (
     <div className="min-h-screen bg-bg-page">
-      <AdminTopNav />
+      <Suspense fallback={null}>
+        <AdminTopNav />
+      </Suspense>
       <main className="flex justify-center pt-16">
         <div className="w-full max-w-7xl">
           <AdminHeader />

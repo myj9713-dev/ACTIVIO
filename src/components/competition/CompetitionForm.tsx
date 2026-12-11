@@ -22,32 +22,22 @@ interface CompetitionFormProps {
   onChange: (values: CompetitionFormValues) => void;
 }
 
-const sectionStyle = {
+const sectionCardStyle = {
   background: 'var(--color-bg-surface)',
-  border: '1px solid var(--color-border)',
-  borderRadius: '12px',
-  padding: '16px',
-  marginBottom: '16px',
+  borderWidth: '1px',
+  borderStyle: 'solid',
+  borderColor: 'var(--color-border)',
 } as const;
 
 const labelStyle = {
-  fontSize: '13px',
   color: 'var(--color-text-tertiary)',
-  marginBottom: '8px',
-  display: 'block',
 } as const;
 
 const inputStyle = {
-  width: '100%',
   background: 'var(--color-bg-tint)',
-  border: '1px solid var(--color-border-medium)',
-  borderRadius: '8px',
-  paddingLeft: '36px',
-  paddingRight: '12px',
-  paddingTop: '8px',
-  paddingBottom: '8px',
-  fontSize: '13px',
-  outline: 'none',
+  borderWidth: '1px',
+  borderStyle: 'solid',
+  borderColor: 'var(--color-border-medium)',
   color: 'var(--color-text-high)',
 } as const;
 
@@ -66,9 +56,10 @@ export default function CompetitionForm({
 
   return (
     <div role="form" aria-label="대회 정보 입력 폼">
-      <div style={sectionStyle}>
+      <div className="rounded-xl p-4 mb-4" style={sectionCardStyle}>
         <label
           htmlFor="competition-name"
+          className="block text-[13px] mb-2"
           style={labelStyle}
         >
           대회 제목{' '}
@@ -93,11 +84,15 @@ export default function CompetitionForm({
         onChange={(file, previewUrl) => {
           onChange({ ...values, imageFile: file, preview: previewUrl });
         }}
+        onRemove={() => {
+          onChange({ ...values, imageFile: null, preview: null });
+        }}
       />
 
-      <div style={sectionStyle}>
+      <div className="rounded-xl p-4 mb-4" style={sectionCardStyle}>
         <label
           htmlFor="event-date"
+          className="block text-[13px] mb-2"
           style={labelStyle}
         >
           대회 날짜{' '}
@@ -121,14 +116,16 @@ export default function CompetitionForm({
             onChange={(e) => update('eventDate', e.target.value)}
             onClick={(e) => (e.target as HTMLInputElement).showPicker?.()}
             aria-required="true"
-            style={{ ...inputStyle, cursor: 'pointer' }}
+            className="w-full pl-9 pr-3 py-2 rounded-lg text-[13px] outline-none cursor-pointer"
+            style={inputStyle}
           />
         </div>
       </div>
 
-      <div style={sectionStyle}>
+      <div className="rounded-xl p-4 mb-4" style={sectionCardStyle}>
         <label
           htmlFor="apply-deadline"
+          className="block text-[13px] mb-2"
           style={labelStyle}
         >
           신청 마감 날짜{' '}
@@ -152,14 +149,16 @@ export default function CompetitionForm({
             onChange={(e) => update('applyDeadline', e.target.value)}
             onClick={(e) => (e.target as HTMLInputElement).showPicker?.()}
             aria-required="true"
-            style={{ ...inputStyle, cursor: 'pointer' }}
+            className="w-full pl-9 pr-3 py-2 rounded-lg text-[13px] outline-none cursor-pointer"
+            style={inputStyle}
           />
         </div>
       </div>
 
-      <div style={sectionStyle}>
+      <div className="rounded-xl p-4 mb-4" style={sectionCardStyle}>
         <label
           htmlFor="competition-location"
+          className="block text-[13px] mb-2"
           style={labelStyle}
         >
           대회 장소{' '}
@@ -182,14 +181,16 @@ export default function CompetitionForm({
             value={values.location}
             onChange={(e) => update('location', e.target.value)}
             aria-required="true"
+            className="w-full pl-9 pr-3 py-2 rounded-lg text-[13px] outline-none"
             style={inputStyle}
           />
         </div>
       </div>
 
-      <div style={sectionStyle}>
+      <div className="rounded-xl p-4 mb-4" style={sectionCardStyle}>
         <label
           htmlFor="competition-participants"
+          className="block text-[13px] mb-2"
           style={labelStyle}
         >
           모집 인원
@@ -208,13 +209,18 @@ export default function CompetitionForm({
             value={values.participants}
             onChange={(e) => update('participants', e.target.value)}
             min={1}
+            className="w-full pl-9 pr-3 py-2 rounded-lg text-[13px] outline-none"
             style={inputStyle}
           />
         </div>
       </div>
 
-      <div style={sectionStyle}>
-        <label htmlFor="apply-url" style={labelStyle}>
+      <div className="rounded-xl p-4 mb-4" style={sectionCardStyle}>
+        <label
+          htmlFor="apply-url"
+          className="block text-[13px] mb-2"
+          style={labelStyle}
+        >
           참가 신청 링크
         </label>
         <div className="relative">
@@ -230,14 +236,16 @@ export default function CompetitionForm({
             placeholder="https://example.com/register"
             value={values.applyUrl}
             onChange={(e) => update('applyUrl', e.target.value)}
+            className="w-full pl-9 pr-3 py-2 rounded-lg text-[13px] outline-none"
             style={inputStyle}
           />
         </div>
       </div>
 
-      <div style={{ ...sectionStyle, marginBottom: '24px' }}>
+      <div className="rounded-xl p-4 mb-6" style={sectionCardStyle}>
         <label
           htmlFor="competition-description"
+          className="block text-[13px] mb-2"
           style={labelStyle}
         >
           대회 설명

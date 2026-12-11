@@ -12,51 +12,31 @@ const NAV_LINKS = [
 export default function Footer() {
   return (
     <footer
+      className="mt-auto"
       style={{
         background: 'var(--color-bg-footer)',
-        borderTop: '1px solid var(--color-border)',
-        marginTop: 'auto',
+        borderTopWidth: '1px',
+        borderTopStyle: 'solid',
+        borderTopColor: 'var(--color-border)',
       }}
     >
-      <div
-        className="footer-content"
-        style={{
-          maxWidth: '1280px',
-          margin: '0 auto',
-          padding: '40px 20px 0',
-        }}
-      >
-        <div
-          className="footer-columns"
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'space-between',
-            gap: '32px',
-          }}
-        >
+      <div className="footer-content max-w-[1280px] mx-auto px-5 pt-10 md:px-12 md:pt-12">
+        <div className="footer-columns flex flex-col justify-between gap-8 md:flex-row md:gap-10">
           {/* Brand */}
-          <div style={{ flex: '0 0 auto' }}>
+          <div className="shrink-0">
             <Link
               href="/home"
+              className="inline-block mb-3 no-underline font-extrabold text-[16px] tracking-[0.08em]"
               style={{
-                fontWeight: 800,
-                fontSize: '16px',
-                letterSpacing: '0.08em',
                 color: 'var(--color-text-primary)',
-                textDecoration: 'none',
-                display: 'inline-block',
-                marginBottom: '12px',
               }}
             >
               ACTIVIO
             </Link>
             <p
+              className="text-[12.5px] leading-[1.7] max-w-[220px]"
               style={{
-                fontSize: '12.5px',
                 color: 'var(--color-text-secondary)',
-                lineHeight: '1.7',
-                maxWidth: '220px',
               }}
             >
               스포츠인과 도장을
@@ -72,37 +52,21 @@ export default function Footer() {
             {/* Nav links */}
             <nav aria-label="푸터 내비게이션">
               <p
+                className="text-[10px] font-bold tracking-[0.14em] uppercase mb-3.5"
                 style={{
-                  fontSize: '10px',
-                  fontWeight: 700,
-                  letterSpacing: '0.14em',
-                  textTransform: 'uppercase',
                   color: 'var(--color-text-tertiary)',
-                  marginBottom: '14px',
                 }}
               >
                 메뉴
               </p>
-              <ul
-                style={{
-                  listStyle: 'none',
-                  padding: 0,
-                  margin: 0,
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '10px',
-                }}
-              >
+              <ul className="list-none p-0 m-0 flex flex-col gap-2.5">
                 {NAV_LINKS.map(({ label, href }) => (
                   <li key={href}>
                     <Link
                       href={href}
-                      className="hover:!text-white transition-colors duration-200"
+                      className="hover:text-[var(--color-text-primary)] transition-colors duration-200 no-underline text-[13.5px] font-medium"
                       style={{
-                        fontSize: '13.5px',
-                        fontWeight: 500,
                         color: 'var(--color-text-tertiary)',
-                        textDecoration: 'none',
                       }}
                     >
                       {label}
@@ -113,24 +77,19 @@ export default function Footer() {
             </nav>
 
             {/* Platform info */}
-            <div style={{ flex: '0 0 auto', textAlign: 'right' }}>
+            <div className="shrink-0 text-right">
               <p
+                className="text-[10px] font-bold tracking-[0.14em] uppercase mb-3.5"
                 style={{
-                  fontSize: '10px',
-                  fontWeight: 700,
-                  letterSpacing: '0.14em',
-                  textTransform: 'uppercase',
                   color: 'var(--color-text-tertiary)',
-                  marginBottom: '14px',
                 }}
               >
                 플랫폼
               </p>
               <p
+                className="text-[12.5px] leading-[1.9]"
                 style={{
-                  fontSize: '12.5px',
                   color: 'var(--color-text-secondary)',
-                  lineHeight: '1.9',
                 }}
               >
                 Next.js · Supabase
@@ -145,22 +104,24 @@ export default function Footer() {
 
         {/* Divider + Copyright */}
         <div
+          className="mt-9 py-[18px] flex items-center justify-between"
           style={{
-            borderTop: '1px solid var(--color-border)',
-            marginTop: '36px',
-            padding: '18px 0',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
+            borderTopWidth: '1px',
+            borderTopStyle: 'solid',
+            borderTopColor: 'var(--color-border)',
           }}
         >
           <p
-            style={{ fontSize: '11.5px', color: 'var(--color-text-tertiary)' }}
+            className="text-[11.5px]"
+            style={{ color: 'var(--color-text-tertiary)' }}
           >
-            © 2025 Activio. All rights reserved.
+            © 2026 Activio. All rights reserved.
           </p>
-          <p style={{ fontSize: '11.5px', color: 'var(--color-text-hint)' }}>
-            프론트엔드 부트캠프 16기 수료 프로젝트 V2
+          <p
+            className="text-[11.5px]"
+            style={{ color: 'var(--color-text-hint)' }}
+          >
+            멋사 30기 로켓단 개인 오너십 프로젝트
           </p>
         </div>
       </div>

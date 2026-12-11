@@ -13,6 +13,7 @@ import {
 import ConfirmModal from '@/components/common/ConfirmModal';
 import type { AdminPostStatus } from '@/components/admin/posts/types';
 import { ROUTES } from '@/constants/routes';
+import { communityKeys } from '@/hooks/useCommunity';
 import { showErrorToast, showSuccessToast } from '@/lib/toast';
 
 interface AdminPostActionsProps {
@@ -23,6 +24,11 @@ interface AdminPostActionsProps {
 }
 
 type ConfirmAction = 'toggleHidden' | 'delete' | 'restore' | null;
+
+const actionButtonClass =
+  'inline-flex items-center justify-center rounded-md p-2 text-text-secondary transition-colors duration-200 hover:bg-white/[0.08] hover:text-text-primary light:hover:bg-gray-100 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50';
+const actionPlaceholderClass =
+  'inline-flex h-[34px] w-[34px] items-center justify-center text-sm text-text-disabled';
 
 export default function AdminPostActions({
   id,
@@ -37,13 +43,16 @@ export default function AdminPostActions({
 
   const isDeleted = Boolean(deleted_at);
   const canViewDetail = status !== 'hidden';
-  const actionButtonClass =
-    'inline-flex items-center justify-center rounded-md p-2 text-zinc-500 transition-colors duration-200 hover:bg-gray-100 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50';
-  const actionPlaceholderClass =
-    'inline-flex h-[34px] w-[34px] items-center justify-center text-sm text-zinc-400';
 
   const handleView = () => {
     window.open(ROUTES.COMMUNITY_DETAIL(id), '_blank', 'noopener,noreferrer');
+  };
+
+  const handleActionSuccess = (message: string, icon: string) => {
+    setConfirmAction(null);
+    showSuccessToast(message, icon);
+    queryClient.removeQueries({ queryKey: communityKeys.all });
+    router.refresh();
   };
 
   const executeToggleHidden = () => {
@@ -58,10 +67,7 @@ export default function AdminPostActions({
         return;
       }
 
-      setConfirmAction(null);
-      showSuccessToast(result.message, status === 'hidden' ? '👀' : '🙈');
-      queryClient.removeQueries({ queryKey: ['posts'] });
-      router.refresh();
+      handleActionSuccess(result.message, status === 'hidden' ? '👀' : '🙈');
     });
   };
 
@@ -74,10 +80,7 @@ export default function AdminPostActions({
         return;
       }
 
-      setConfirmAction(null);
-      showSuccessToast(result.message, '🗑️');
-      queryClient.removeQueries({ queryKey: ['posts'] });
-      router.refresh();
+      handleActionSuccess(result.message, '🗑️');
     });
   };
 
@@ -90,10 +93,7 @@ export default function AdminPostActions({
         return;
       }
 
-      setConfirmAction(null);
-      showSuccessToast(result.message, '♻️');
-      queryClient.removeQueries({ queryKey: ['posts'] });
-      router.refresh();
+      handleActionSuccess(result.message, '♻️');
     });
   };
 
