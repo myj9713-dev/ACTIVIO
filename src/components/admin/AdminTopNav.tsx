@@ -209,11 +209,14 @@ export default function AdminTopNav() {
             <div className="relative" ref={dropdownRef}>
               <button
                 type="button"
-                onClick={() => setDropdownOpen((v) => !v)}
+                onClick={() => {
+                  setMenuOpen(false);
+                  setDropdownOpen((v) => !v);
+                }}
                 className="flex items-center gap-2.5 px-3 py-1.5 rounded-full border border-white/10
-                           bg-white/[0.05] hover:bg-white/[0.09] hover:border-white/20
-                           transition-all duration-200 cursor-pointer
-                           light:border-black/[0.1] light:bg-black/[0.04] light:hover:bg-black/[0.08] light:hover:border-black/[0.15]"
+                         bg-white/[0.05] hover:bg-white/[0.09] hover:border-white/20
+                         transition-all duration-200 cursor-pointer
+                         light:border-black/[0.1] light:bg-black/[0.04] light:hover:bg-black/[0.08] light:hover:border-black/[0.15]"
                 aria-expanded={dropdownOpen}
                 aria-haspopup="true"
                 aria-label="계정 메뉴 열기"
@@ -325,26 +328,6 @@ export default function AdminTopNav() {
                 </Link>
               );
             })}
-
-            {!loading && user && (
-              <button
-                type="button"
-                onClick={handleOpenChatNotifications}
-                className="flex items-center justify-between px-5 py-4 rounded-xl text-base font-semibold
-                           text-white/60 hover:text-white hover:bg-white/[0.06] transition-colors
-                           light:text-[#6b7280] light:hover:text-[#0f1117] light:hover:bg-black/[0.06]"
-              >
-                <span>채팅 알림</span>
-                {badgeText && (
-                  <span
-                    aria-hidden="true"
-                    className="inline-flex min-w-5 items-center justify-center rounded-full bg-red-600 px-1.5 py-0.5 text-xs font-bold text-white"
-                  >
-                    {badgeText}
-                  </span>
-                )}
-              </button>
-            )}
 
             {!loading && user && (
               <div
