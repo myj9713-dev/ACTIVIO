@@ -84,6 +84,35 @@ export async function getSportPosts(
   );
 }
 
+export async function getNoticePosts(page = 0, pageSize = 10): Promise<Post[]> {
+  const from = page * pageSize;
+  const to = from + pageSize - 1;
+
+  const { data, error } = await getSupabaseBrowserClient()
+    .from('posts')
+    .select('*, active_comment_counts(count), profiles(nickname, avatar_url)')
+    .is('deleted_at', null)
+    .eq('status', 'published')
+    .eq('category', 'notice')
+    .order('created_at', { ascending: false })
+    .range(from, to);
+
+  if (error) throw error;
+
+  const rows = (data ?? []) as unknown as PostQueryRow[];
+
+  return rows.map(
+    (post) =>
+      ({
+        ...post,
+        comment_count: post.active_comment_counts?.[0]?.count ?? 0,
+        nickname: post.profiles?.nickname,
+        avatar_url: post.profiles?.avatar_url,
+        profiles: undefined,
+      }) as unknown as Post,
+  );
+}
+
 export async function getPromoPosts(limit = 20) {
   const { data, error } = await getSupabaseBrowserClient()
     .from('posts')

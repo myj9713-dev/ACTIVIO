@@ -15,7 +15,7 @@ import Postcard from '@/components/community/Postcard';
 import PromoAdSidebar from '@/components/community/PromoAdSidebar';
 import PromoAdBannerMobile from '@/components/community/PromoAdBannerMobile';
 import { useInfiniteScroll } from '@/hooks/useInfiniteScroll';
-import { usePosts } from '@/hooks/useCommunity';
+import { useNoticePosts } from '@/hooks/useCommunity';
 import { useAuth } from '@/hooks/useAuth';
 import { SPORTS } from '@/constants/sports';
 import type { Post } from '@/types/community';
@@ -73,7 +73,7 @@ export default function CommunityClient({
   );
 
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } =
-    usePosts(initialPosts);
+    useNoticePosts(initialPosts);
 
   const posts = useMemo(() => {
     const flatPosts = data.pages.flatMap((page) => page);
