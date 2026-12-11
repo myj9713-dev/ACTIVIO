@@ -210,6 +210,7 @@ export default function WriteClient({ sport }: { sport?: string } = {}) {
       cancelModalOpen={cancelModalOpen}
       onCancelModalClose={() => setCancelModalOpen(false)}
       onCancelConfirm={() => {
+        setCancelModalOpen(false);
         setTitle('');
         setContent('');
         setImageFile(null);
