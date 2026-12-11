@@ -23,6 +23,23 @@ const NAV_ITEMS = [
   { label: '도장찾기', href: '/dojangs' },
 ];
 
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+const dropdownItemFocusHandlers = {
+  onFocus: (e: React.FocusEvent<HTMLElement>) => {
+    const el = e.currentTarget;
+    el.style.outline = 'none';
+    el.style.boxShadow = 'inset 0 0 0 2px #2563eb';
+    el.style.background = 'var(--color-bg-tint)';
+  },
+  onBlur: (e: React.FocusEvent<HTMLElement>) => {
+    const el = e.currentTarget;
+    el.style.boxShadow = 'none';
+    el.style.background = '';
+  },
+};
+
 export default function TopNav() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -35,7 +52,12 @@ export default function TopNav() {
 
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const dropdownMenuRef = useRef<HTMLDivElement>(null);
+  const profileTriggerRef = useRef<HTMLButtonElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
 
   const isOnMypageChatTab =
     pathname === '/mypage' && searchParams.get('tab') === 'chat';
@@ -63,7 +85,27 @@ export default function TopNav() {
     activeRoomId: null,
   });
 
+  const closeMenu = useCallback((restoreFocus = false) => {
+    setMenuOpen(false);
+    if (restoreFocus) {
+      requestAnimationFrame(() => {
+        menuButtonRef.current?.focus();
+      });
+    }
+  }, []);
+
+  const closeDropdown = useCallback((restoreFocus = false) => {
+    setDropdownOpen(false);
+    if (restoreFocus) {
+      requestAnimationFrame(() => {
+        profileTriggerRef.current?.focus();
+      });
+    }
+  }, []);
+
+  // 바깥 클릭 시 드롭다운 닫기
   useEffect(() => {
+    if (!dropdownOpen) return;
     function handleClickOutside(e: MouseEvent) {
       if (
         dropdownRef.current &&
@@ -74,7 +116,136 @@ export default function TopNav() {
     }
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
+  }, [dropdownOpen]);
+
+  // 모바일 메뉴 열릴 때 내부 첫 요소로 포커스 이동
+  useEffect(() => {
+    if (!menuOpen) return;
+    const first =
+      menuRef.current?.querySelector<HTMLElement>(FOCUSABLE_SELECTOR);
+    first?.focus();
+  }, [menuOpen]);
+
+  // 프로필 드롭다운 열릴 때 내부 첫 요소로 포커스 이동
+  useEffect(() => {
+    if (!dropdownOpen) return;
+    const first =
+      dropdownMenuRef.current?.querySelector<HTMLElement>(FOCUSABLE_SELECTOR);
+    first?.focus();
+  }, [dropdownOpen]);
+
+  // 프로필 드롭다운 밖으로 포커스가 이동하면 자동 닫기
+  useEffect(() => {
+    if (!dropdownOpen) return;
+    function handleFocusIn(e: FocusEvent) {
+      const target = e.target as Node | null;
+      const insideMenu = dropdownMenuRef.current?.contains(target);
+      const insideTrigger = profileTriggerRef.current?.contains(target);
+      if (!insideMenu && !insideTrigger) {
+        setDropdownOpen(false);
+      }
+    }
+    document.addEventListener('focusin', handleFocusIn);
+    return () => document.removeEventListener('focusin', handleFocusIn);
+  }, [dropdownOpen]);
+
+  // Escape 및 메뉴 / 드롭다운 내부 Tab 순환 트랩
+  useEffect(() => {
+    if (!menuOpen && !dropdownOpen) return;
+
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        if (menuOpen) {
+          e.preventDefault();
+          closeMenu(true);
+        } else if (dropdownOpen) {
+          e.preventDefault();
+          closeDropdown(true);
+        }
+        return;
+      }
+
+      if (e.key !== 'Tab') return;
+
+      if (menuOpen && menuRef.current) {
+        const focusable = Array.from(
+          menuRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
+        );
+        if (focusable.length === 0) return;
+
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+
+        if (!menuRef.current.contains(document.activeElement)) {
+          e.preventDefault();
+          (e.shiftKey ? last : first).focus();
+          return;
+        }
+
+        if (e.shiftKey) {
+          if (document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+          }
+        } else {
+          if (document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
+        return;
+      }
+
+      if (dropdownOpen && dropdownMenuRef.current) {
+        const focusable = Array.from(
+          dropdownMenuRef.current.querySelectorAll<HTMLElement>(
+            FOCUSABLE_SELECTOR,
+          ),
+        );
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+
+        if (e.shiftKey) {
+          if (document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+          }
+        } else {
+          if (document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
+      }
+
+      if (dropdownOpen && dropdownMenuRef.current) {
+        const focusable = Array.from(
+          dropdownMenuRef.current.querySelectorAll<HTMLElement>(
+            FOCUSABLE_SELECTOR,
+          ),
+        );
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+
+        if (e.shiftKey) {
+          if (document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+          }
+        } else {
+          if (document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
+      }
+    }
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [menuOpen, dropdownOpen, closeMenu, closeDropdown]);
 
   const handleOpenChatNotifications = () => {
     setDropdownOpen(false);
@@ -163,13 +334,21 @@ export default function TopNav() {
         <div className="flex-1 md:hidden" />
 
         <button
+          ref={menuButtonRef}
           type="button"
           className="md:hidden flex items-center justify-center w-9 h-9 rounded-lg
                    text-white bg-white/[0.1] border border-white/[0.18]
                    hover:bg-white/[0.18] hover:border-white/[0.3] transition-colors mr-1
                    light:text-[#374151] light:bg-black/[0.06] light:border-black/[0.12]
                    light:hover:bg-black/[0.1] light:hover:border-black/[0.2]"
-          onClick={() => setMenuOpen((v) => !v)}
+          onClick={() => {
+            setDropdownOpen(false);
+            if (menuOpen) {
+              closeMenu(false);
+            } else {
+              setMenuOpen(true);
+            }
+          }}
           aria-label={menuOpen ? '메뉴 닫기' : '메뉴 열기'}
           aria-expanded={menuOpen}
         >
@@ -194,6 +373,7 @@ export default function TopNav() {
           ) : user ? (
             <div className="relative" ref={dropdownRef}>
               <button
+                ref={profileTriggerRef}
                 type="button"
                 onClick={() => {
                   setMenuOpen(false);
@@ -229,6 +409,7 @@ export default function TopNav() {
 
               {dropdownOpen && (
                 <div
+                  ref={dropdownMenuRef}
                   className="absolute right-0 top-full mt-2 w-44 rounded-xl overflow-hidden
                            border border-white/10 light:border-black/[0.1] shadow-2xl"
                   style={{ background: 'var(--color-bg-surface)' }}
@@ -237,7 +418,8 @@ export default function TopNav() {
                     <>
                       <Link
                         href="/admin"
-                        onClick={() => setDropdownOpen(false)}
+                        onClick={() => closeDropdown(false)}
+                        {...dropdownItemFocusHandlers}
                         className="flex items-center gap-3 px-4 py-3 text-sm text-[#d1d5db]
                                  hover:bg-white/[0.06] hover:text-white transition-colors
                                  light:text-[#374151] light:hover:bg-black/[0.05] light:hover:text-[#0f1117]"
@@ -250,7 +432,8 @@ export default function TopNav() {
                   )}
                   <Link
                     href="/mypage"
-                    onClick={() => setDropdownOpen(false)}
+                    onClick={() => closeDropdown(false)}
+                    {...dropdownItemFocusHandlers}
                     className="flex items-center gap-3 px-4 py-3 text-sm text-[#d1d5db]
                              hover:bg-white/[0.06] hover:text-white transition-colors
                              light:text-[#374151] light:hover:bg-black/[0.05] light:hover:text-[#0f1117]"
@@ -263,8 +446,9 @@ export default function TopNav() {
                     type="button"
                     onClick={() => {
                       logout();
-                      setDropdownOpen(false);
+                      closeDropdown(false);
                     }}
+                    {...dropdownItemFocusHandlers}
                     className="w-full flex items-center gap-3 px-4 py-3 text-sm text-[#d1d5db]
                              hover:bg-white/[0.06] hover:text-white transition-colors cursor-pointer
                              light:text-[#374151] light:hover:bg-black/[0.05] light:hover:text-[#0f1117]"
@@ -301,6 +485,7 @@ export default function TopNav() {
 
       {menuOpen && (
         <div
+          ref={menuRef}
           className="md:hidden fixed top-16 inset-x-0 z-50"
           style={{
             background: 'var(--color-bg-page)',
@@ -315,7 +500,7 @@ export default function TopNav() {
           >
             <Link
               href="/dashboard"
-              onClick={() => setMenuOpen(false)}
+              onClick={() => closeMenu(false)}
               className={`px-5 py-4 rounded-xl text-base font-semibold transition-colors duration-200
                 ${pathname === '/dashboard' ? 'text-white bg-white/10 light:text-[#0f1117] light:bg-black/[0.06]' : 'text-white/60 hover:text-white hover:bg-white/[0.06] light:text-[#6b7280] light:hover:text-[#0f1117] light:hover:bg-black/[0.06]'}`}
             >
@@ -324,7 +509,7 @@ export default function TopNav() {
 
             <Link
               href="/news"
-              onClick={() => setMenuOpen(false)}
+              onClick={() => closeMenu(false)}
               className={`px-5 py-4 rounded-xl text-base font-semibold transition-colors duration-200
                 ${pathname?.startsWith('/news') ? 'text-white bg-white/10 light:text-[#0f1117] light:bg-black/[0.06]' : 'text-white/60 hover:text-white hover:bg-white/[0.06] light:text-[#6b7280] light:hover:text-[#0f1117] light:hover:bg-black/[0.06]'}`}
             >
@@ -337,7 +522,7 @@ export default function TopNav() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  onClick={() => setMenuOpen(false)}
+                  onClick={() => closeMenu(false)}
                   className={`px-5 py-4 rounded-xl text-base font-semibold transition-colors duration-200
                     ${
                       isActive
@@ -353,7 +538,7 @@ export default function TopNav() {
             {!loading && user && (
               <Link
                 href="/mypage"
-                onClick={() => setMenuOpen(false)}
+                onClick={() => closeMenu(false)}
                 aria-current={pathname === '/mypage' ? 'page' : undefined}
                 className={`px-5 py-4 rounded-xl text-base font-semibold transition-colors duration-200
                   ${
@@ -369,7 +554,7 @@ export default function TopNav() {
             {!loading && user && isAdminRole(user.role) && (
               <Link
                 href="/admin"
-                onClick={() => setMenuOpen(false)}
+                onClick={() => closeMenu(false)}
                 className="flex items-center gap-3 px-5 py-4 rounded-xl text-base font-semibold
                            text-white/60 hover:text-white hover:bg-black transition-colors
                            light:text-[#6b7280] light:hover:text-[#0f1117] light:hover:bg-black/[0.06]"
@@ -385,14 +570,14 @@ export default function TopNav() {
               >
                 <Link
                   href="/login"
-                  onClick={() => setMenuOpen(false)}
+                  onClick={() => closeMenu(false)}
                   className="flex-1 py-3 text-center rounded-xl text-sm font-medium text-white/70 hover:text-white bg-white/[0.06] hover:bg-white/[0.1] transition-colors light:text-[#6b7280] light:hover:text-[#0f1117] light:bg-black/[0.06] light:hover:bg-black/[0.1]"
                 >
                   로그인
                 </Link>
                 <Link
                   href="/register"
-                  onClick={() => setMenuOpen(false)}
+                  onClick={() => closeMenu(false)}
                   className="flex-1 py-3 text-center rounded-xl text-sm font-semibold text-white bg-[#2563eb] hover:bg-[#1d4ed8] transition-colors"
                 >
                   회원가입

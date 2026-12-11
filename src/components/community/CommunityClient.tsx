@@ -335,8 +335,7 @@ export default function CommunityClient({
             <div
               role="list"
               aria-label="공지 목록"
-              className="flex flex-col gap-[1px] rounded-xl overflow-hidden"
-              style={{ background: 'var(--color-bg-tint)' }}
+              className="flex flex-col gap-2 overflow-visible"
             >
               {filteredPosts.map((post) => (
                 <div
