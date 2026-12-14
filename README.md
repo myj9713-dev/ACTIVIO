@@ -38,7 +38,7 @@
 
 | 역할      | 이메일           | 비밀번호    |
 | :-------- | :--------------- | :---------- |
-| 일반 유저 | user@naver.com   | test1234!   |
+| 일반 유저 | test@naver.com   | test1234!   |
 | 도장 계정 | dojang@gmail.com | dojang1234! |
 | 관리자    | admin@naver.com  | admin1234!  |
 
@@ -64,8 +64,8 @@ flowchart TD
     J -- "예" --> L{역할: admin?}
     L -- "예" --> M["관리자 대시보드\n→ 차트 ⑤에서 계속"]
     L -- "아니오" --> N{역할: dojang?}
-    N -- "예" --> O["도장 계정 진입\n→ 차트 ②에서 계속"]
-    N -- "아니오" --> P["일반 유저 진입\n→ 차트 ②③⑥에서 계속"]
+    N -- "예" --> O["도장 계정 진입\n→ 차트 ②⑦에서 계속"]
+    N -- "아니오" --> P["일반 유저 진입\n→ 차트 ②③⑥⑦에서 계속"]
 
     classDef decision fill:#ddd6fe,stroke:#7c3aed,color:#3b0764
     classDef action  fill:#ede9fe,stroke:#7c3aed,color:#3b0764
@@ -240,6 +240,33 @@ flowchart TD
     class D,G,H db
 ```
 
+### ⑦ 마이페이지 및 프로필 관리
+
+```mermaid
+flowchart TD
+    A([마이페이지 진입]) --> B["내 프로필 및 활동 카운트 조회\n게시글 , 좋아요 , 저장"]
+    B --> C{선택 탭}
+    C -- "내 게시글 / 좋아요 / 저장" --> D["목록 조회 및 이동\nPostList · LikeList · BookmarkList"]
+    C -- "채팅" --> E["채팅방 목록 및 미읽음 동기화\n→ 차트 ⑥에서 계속"]
+    C -- "설정" --> F["SettingsTab\n닉네임 · 종목 · 소개 · 아바타 편집"]
+    F --> G{저장 / 탈퇴 선택}
+    G -- "프로필 저장" --> H["닉네임 중복 확인 및\navatars 스토리지 업로드/삭제"]
+    H --> I["profiles 갱신 및 기존 파일 정리\n캐시 갱신 + profile-updated 전파"]
+    I --> J(["MyPage · TopNav 즉시 반영"])
+    G -- "회원 탈퇴" --> K["확인 모달 후 계정 삭제 처리\n세션 정리 및 /login 이동"]
+    K --> L([탈퇴 완료])
+
+    classDef decision fill:#ddd6fe,stroke:#7c3aed,color:#3b0764
+    classDef action  fill:#ede9fe,stroke:#7c3aed,color:#3b0764
+    classDef db      fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+    classDef success fill:#d1fae5,stroke:#059669,color:#064e3b
+
+    class C,G decision
+    class B,D,F,I,K action
+    class E,H db
+    class J,L success
+```
+
 ---
 
 ## 주요 기능 시연
@@ -302,6 +329,17 @@ Naver Maps API로 지도를 렌더링하고, 카카오 Local API로 도장을 �
 
 `1:1 채팅하기` 선택 시 정렬된 참여자 ID 쌍으로 기존 채팅방을 조회하거나 새로 생성해 `/chat/[roomId]`로 이동하며, Supabase Realtime(`postgres_changes`)으로 새 메시지 수신, 읽음 상태(`is_read`) 갱신, 메시지 소프트 삭제(`deleted_at`)를 실시간 동기화합니다. 읽지 않은 메시지는 헤더·마이페이지 알림 배지로 집계되고, 마이페이지 채팅 탭에서는 전체/안 읽음 필터, 읽음 표시, 첫 미읽음 위치 이동, 메시지 삭제 및 채팅방 나가기(`user1_deleted_at` / `user2_deleted_at`)를 지원합니다.
 
+### H. 마이페이지 — 내 활동 조회 · 프로필 이미지 관리 · 계정 설정
+
+![마이페이지 내 게시글](public/docs/screenshotmypage-mypost.v2.png)
+![마이페이지 좋아요](public/docs/screenshotmypage-mylike.v2.png)
+![마이페이지 저장](public/docs/screenshotmypage-mybookmark.v2.png)
+![마이페이지 설정](public/docs/screenshotmypage-setting.v2.png)
+
+마이페이지에서 내가 작성한 게시글·좋아요한 게시글·저장한 게시글 목록과 활동 통계를 확인하고, 설정 탭에서 프로필 정보를 관리할 수 있습니다.
+
+일반·도장 회원가입 및 마이페이지 설정에서 프로필 사진 업로드·실시간 미리보기·변경·삭제를 지원하며, 미등록·삭제·이미지 로드 실패 시 닉네임 첫 글자와 해시 컬러 기반 `ProfileAvatar`로 자동 폴백됩니다. 프로필 저장 시 Supabase Storage `avatars` 버킷에 새 이미지를 반영하고 기존 파일을 정리한 뒤 `activio:profile-updated` 이벤트와 쿼리 캐시 갱신으로 `MyPage`와 `TopNav`에 즉시 반영하며, 확인 모달을 거친 회원탈퇴 기능도 제공합니다.
+
 ---
 
 ## 기술 스택
@@ -336,7 +374,7 @@ Naver Maps API로 지도를 렌더링하고, 카카오 Local API로 도장을 �
 | Supabase (PostgreSQL) | RLS 정책과 `service_role` 관리자 클라이언트를 병행해 역할별 데이터 접근 통제, Soft Delete(`deleted_at`) 및 상태 제약 관리 |
 | Supabase Auth         | 이메일/비밀번호 인증과 Google OAuth 콜백(`/auth/callback`) 세션 교환, 역할·계정 상태 기반 진입 제어                       |
 | Supabase Realtime     | `chat_messages` 변경(`INSERT`/`UPDATE`/`DELETE`) 구독으로 1:1 채팅 실시간 반영, 읽음 처리 및 미읽음 알림 배지 동기화      |
-| Supabase Storage      | 게시글 이미지·동영상, 사업자등록증, 대회 이미지 버킷 분리 관리                                                            |
+| Supabase Storage      | 게시글 이미지·동영상, 프로필 아바타(`avatars`), 사업자등록증, 대회 이미지 버킷 분리 관리 및 RLS·기존 파일 정리 적용       |
 
 **상태 관리**
 
@@ -344,11 +382,11 @@ Naver Maps API로 지도를 렌더링하고, 카카오 Local API로 도장을 �
 ![Zustand](https://img.shields.io/badge/Zustand-433E38?style=flat-square&logo=react&logoColor=white)
 ![Zod](https://img.shields.io/badge/Zod-3E67B1?style=flat-square&logo=zod&logoColor=white)
 
-| 기술              | 선택 이유                                                                                              |
-| ----------------- | ------------------------------------------------------------------------------------------------------ |
-| TanStack Query v5 | 무한 스크롤(`useInfiniteQuery`), 낙관적 업데이트(좋아요/북마크), `HydrationBoundary`로 SSR 워터폴 방지 |
-| Zustand           | 인증 상태, 모달, 전역 알림/채팅 상태 관리 및 선택자 구독으로 불필요한 리렌더 방지                      |
-| Zod               | 폼 스키마를 `schemas/`에 정의하고 `z.infer<>`로 TypeScript 타입과 동기화                               |
+| 기술              | 선택 이유                                                                                                                       |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| TanStack Query v5 | 무한 스크롤(`useInfiniteQuery`), 낙관적 업데이트(좋아요/북마크), `HydrationBoundary`로 SSR 워터폴 방지                          |
+| Zustand           | 인증 상태, 모달, 전역 알림/채팅 상태 관리 및 프로필 갱신 이벤트(`activio:profile-updated`)·선택자 구독으로 불필요한 리렌더 방지 |
+| Zod               | 폼 스키마를 `schemas/`에 정의하고 `z.infer<>`로 TypeScript 타입과 동기화                                                        |
 
 **인프라 , 도구**
 
@@ -376,6 +414,7 @@ Naver Maps API로 지도를 렌더링하고, 카카오 Local API로 도장을 �
 - `posts.sport` 컬럼에 종목 슬러그(NULL 허용)를 두고 종목별 게시글과 공지(`notice`)를 한 테이블로 관리하며, 게시글 조회 시 `deleted_at IS NULL` 조건을 적용합니다.
 - `profiles` 테이블에 `role`(`user_role`), `account_status`(`account_status`), `sports` 컬럼을 두어 사용자 역할, 계정 상태, 관심 종목 정보를 관리합니다.
 - 게시글(`posts`), 댓글(`comments`), 대회(`competition`), 채팅방(`chat_rooms`), 채팅 메시지(`chat_messages`)는 물리 삭제 대신 `deleted_at` 타임스탬프를 기록하는 Soft Delete 구조를 적용하며, 채팅방 참여자별 이탈 시점(`user1_deleted_at` / `user2_deleted_at`)을 별도로 관리합니다.
+- `avatar_url`이 `null`일 경우 클라이언트 `ProfileAvatar`에서 이니셜 기본 아바타로 폴백합니다.
 
 ### 주요 테이블 구성
 
@@ -479,6 +518,11 @@ revalidateTag(`post-${id}`, 'max'); revalidateTag(`comments-${postId}`, 'max');
 
 - `getOrCreateChatRoom`에서 두 사용자 ID를 오름차순 정렬(`sortUserIds`)해 `user1_id`, `user2_id`로 기존 방을 찾거나 생성하며, 이전에 방을 나갔던 경우(`user1_deleted_at` / `user2_deleted_at`) 재진입 시 해당 컬럼을 `null`로 초기화합니다. 메시지 전송 시에도 상대방의 나가기 시각(`user1_deleted_at` / `user2_deleted_at`)을 초기화해 새 메시지 수신 시 목록에 다시 노출되도록 처리합니다.
 - `useMypageChat` 훅은 메시지 전송 시 낙관적 메시지(`temp-...`)를 먼저 반영하고, 전송 실패 시 `failed` 상태로 표시해 `retryMessage`로 재전송할 수 있게 구성했으며, 외부 메시지의 생성·수정·삭제 이벤트(`handleIncomingMessage`, `handleExternalMessageUpdated`, `handleExternalMessageDeleted`)와 미읽음 카운트(`markMessagesAsRead`)를 동기화합니다.
+
+### 7. 프로필 이미지 관리 · 스토리지 정리 · 전역 상태 동기화
+
+- 일반·도장 회원가입 및 마이페이지 설정(`SettingsTab`)에서 선택한 프로필 이미지를 `avatars` 스토리지 버킷에 업로드하고 `profiles.avatar_url`을 갱신하며, 이미지 미등록·삭제·로드 실패 시 `ProfileAvatar`가 닉네임 첫 글자와 해시 컬러 기반 기본 아바타로 폴백 처리합니다.
+- 프로필 저장 시 새 이미지 업로드 후 DB 업데이트에 실패하면 업로드한 파일을 롤백하고, 기존 이미지가 교체되거나 삭제된 경우에는 기존 스토리지 파일을 정리합니다. 저장 완료 시 `myPageKeys.profile` 캐시 갱신과 `activio:profile-updated` 이벤트 전파로 `MyPage`와 `TopNav`의 프로필 상태를 즉시 동기화합니다.
 
 ---
 
@@ -697,11 +741,9 @@ npm run build
 
 ### v3 업데이트 예정
 
-| 기능                                    | 설명                                                                                                                 |
-| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `profiles.belt_level` 컬럼 마이그레이션 | 운동 종목 저장에 `belt_level`을 활용 중인 영역을 명시적 컬럼으로 분리/정리                                           |
-| 프로필 이미지 업로드 및 수정            | 회원가입 및 마이페이지에서 프로필 이미지를 직접 업로드·변경할 수 있도록 기능 추가                                    |
-| 인기글 정렬                             | 좋아요, 조회수 기반 정렬/탭 추가                                                                                     |
-| Kakao 소셜 로그인 추가                  | 기존 Google OAuth에 이어 Kakao OAuth 연동 추가                                                                       |
-| 도장 리뷰 시스템                        | 수련생이 도장에 평점과 후기를 남기는 기능                                                                            |
-| 대회 목록 조회 클라이언트 서비스 일원화 | 서버 전용(`lib/getCompetitions.ts`) 조회와 클라이언트 서비스(`competitionService.ts`) 간 역할 및 캐시/조회 경로 통일 |
+| 기능                            | 설명                                                                                                                                       |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| 인기글 정렬                     | 좋아요, 조회수 기반 정렬/탭 추가                                                                                                           |
+| Kakao 소셜 로그인 추가          | 기존 Google OAuth에 이어 Kakao OAuth 연동 추가                                                                                             |
+| 도장 리뷰 시스템                | 수련생이 도장에 평점과 후기를 남기는 기능                                                                                                  |
+| 대회 목록 조회·캐시 경로 일원화 | 페이지 내 캐시 조회(page.tsx)와 클라이언트 조회(lib/getCompetitions.ts), 서비스(competitionService.ts)로 나뉜 대회 조회·무효화 경로를 정리 |
