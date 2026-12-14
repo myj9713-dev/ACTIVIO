@@ -1,8 +1,10 @@
 export interface ProfileUpdateForm {
   nickname: string;
   bio: string;
-  sports: string | null;
   avatar_url: string | null;
+  sports: string | null;
+  avatarFile?: File | null;
+  removeAvatar?: boolean;
 }
 
 export interface MyPost {

@@ -43,3 +43,6 @@ next-env.d.ts
 # claude / superpowers
 .superpowers/
 .claude/
+
+# playwright auth state
+scripts/auth.json

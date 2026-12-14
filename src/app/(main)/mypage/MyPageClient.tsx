@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
-import Image from 'next/image';
+import { ProfileAvatar } from '@/components/common/ProfileAvatar';
 import {
   useMyProfile,
   useMyPostCount,
@@ -267,12 +267,13 @@ export default function MyPageClient() {
                   borderColor: 'var(--color-border-medium)',
                 }}
               >
-                <Image
-                  src={profile.avatar_url ?? '/basic.svg'}
-                  alt={`${profile.nickname ?? '프로필'} 아바타`}
-                  width={108}
-                  height={108}
-                  className="rounded-full object-cover w-full h-full"
+                <ProfileAvatar
+                  src={profile.avatar_url}
+                  nickname={profile.nickname}
+                  seed={profile.id}
+                  size={108}
+                  sizeClassName="w-full h-full"
+                  textClassName="text-4xl font-extrabold"
                 />
               </div>
               <div

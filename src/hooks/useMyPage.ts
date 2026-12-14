@@ -18,6 +18,7 @@ import {
   fetchMyBookmarkCount,
 } from '@/services/bookmarkService';
 import { ProfileUpdateForm } from '@/types/mypage';
+import { PROFILE_UPDATED_EVENT } from '@/hooks/useAuth';
 
 const MY_PAGE_SIZE = 10;
 
@@ -55,6 +56,9 @@ export const useUpdateMyProfile = () => {
     mutationFn: (data: ProfileUpdateForm) => updateMyProfile(data),
     onSuccess: (profile) => {
       queryClient.setQueryData(myPageKeys.profile, profile);
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new Event(PROFILE_UPDATED_EVENT));
+      }
     },
   });
 };

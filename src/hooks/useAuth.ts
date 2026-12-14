@@ -5,6 +5,8 @@ import { getSupabaseBrowserClient } from '../lib/supabase/client';
 import { getCurrentUser, AuthUser } from '../lib/auth';
 import { useQueryClient } from '@tanstack/react-query';
 
+export const PROFILE_UPDATED_EVENT = 'activio:profile-updated';
+
 export function useAuth() {
   const [user, setUser] = useState<AuthUser>(null);
   const [loading, setLoading] = useState(true);
@@ -39,8 +41,16 @@ export function useAuth() {
         getCurrentUser().then(setUser);
       }
     };
+    const handleProfileUpdated = () => {
+      void getCurrentUser().then(setUser);
+    };
+
     window.addEventListener('pageshow', handlePageShow);
-    return () => window.removeEventListener('pageshow', handlePageShow);
+    window.addEventListener(PROFILE_UPDATED_EVENT, handleProfileUpdated);
+    return () => {
+      window.removeEventListener('pageshow', handlePageShow);
+      window.removeEventListener(PROFILE_UPDATED_EVENT, handleProfileUpdated);
+    };
   }, []);
 
   const logout = async () => {
