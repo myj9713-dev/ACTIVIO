@@ -32,6 +32,7 @@
   },
   "devDependencies": {
     "@anthropic-ai/claude-code": "^2.1.178",
+    "@axe-core/playwright": "^4.14.1",
     "@tailwindcss/postcss": "^4",
     "@types/navermaps": "^3.9.2",
     "@types/node": "^20",
@@ -40,6 +41,7 @@
     "critters": "^0.0.25",
     "eslint": "^9",
     "eslint-config-next": "16.2.4",
+    "playwright": "^1.66.0",
     "prettier": "^3.8.3",
     "prettier-plugin-tailwindcss": "^0.7.2",
     "tailwindcss": "^4",

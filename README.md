@@ -1,80 +1,83 @@
-# Activio
+# Activio (v2)
 
 > 유도, 주짓수, 레슬링, 복싱, 태권도, MMA — 모든 무술 종목 수련자, 도장, 코치를 하나의 공간에서 연결하는 스포츠 커뮤니티 플랫폼
 
-배포 링크: https://activio-red.vercel.app/
+배포 링크: https://activio-v2.vercel.app/  
+저장소: https://github.com/myj9713-dev/ACTIVIO.git
 
 ---
 
 ## 개발 배경
 
-무술을 배우고 싶어도 어디서 시작해야 할지 막막한 경험이 있었습니다. </br>
+무술을 배우고 싶어도 어디서 시작해야 할지 막막한 경험이 있었습니다.  
 도장을 찾으려면 지인에게 묻거나 검색 결과를 일일이 확인해야 했고, 막상 찾아가도 어떤 코치가 어떤 수업을 하는지 사전에 알 방법이 없었습니다.
 
-수련자 입장에서 불편했던 건 두 가지였습니다. </br>
-하나는 정보 분산입니다. 유도, 주짓수, 복싱처럼 종목이 다르면 커뮤니티가 완전히 다른 곳에 흩어져 있어 공통 관심사를 가진 사람끼리 교류하기 어려웠습니다. </br>
+수련자 입장에서 불편했던 건 두 가지였습니다.  
+하나는 정보 분산입니다. 유도, 주짓수, 복싱처럼 종목이 다르면 커뮤니티가 완전히 다른 곳에 흩어져 있어 공통 관심사를 가진 사람끼리 교류하기 어려웠습니다.  
 다른 하나는 검증 수단의 부재입니다. 도장의 실력과 분위기는 직접 방문하기 전까지 확인할 방법이 없었고, 초보자일수록 선택 기준이 없어 잘못된 곳에 등록하는 일이 반복됐습니다.
 
 도장 운영자 쪽에서도 고충이 있었습니다. 홍보 채널이 없어 수련생을 모집하기 위해 각종 플랫폼을 개별 관리해야 했고, 대회 정보나 공지를 수련생에게 빠르게 전달하는 공식 수단이 없었습니다.
 
-개발을 공부하면서 이 문제들을 시스템으로 풀어보고 싶었습니다. </br>
-종목별 커뮤니티에서 수련 경험과 기술을 공유하고 도장이 홍보 게시글로 직접 수련생에게 다가가며, 대회 일정까지 한 곳에서 확인할 수 있다면 무술 생태계의 정보 비대칭이 줄어들 것이라고 봤습니다. </br>
-**Activio**는 거기서 출발했습니다.
+이 문제들을 시스템으로 풀어보고자 **Black Belt**를 시작했고, 디자인 리팩토링**Activio.v1**을 거친 뒤 **v2에서는 1인 개발로 인프라 독립과 핵심 기능 고도화**를 진행했습니다.  
+기존 팀원 계정에 연결된 DB와 스토리지 의존성을 걷어내고 개인 Supabase 환경으로 이관해 독자적인 운영·테스트 환경을 확보했습니다. 또한 이메일 로그인 외에 소셜 로그인을 더해 진입 장벽을 낮추고, 유저 간 즉각적인 소통을 위한 실시간 1:1 채팅과 최신 소식을 모아보는 뉴스 피드를 더해 게시판 중심 구조를 확장했습니다.
 
 ---
 
 ## 프로젝트 소개
 
-| 항목      | 내용                                    |
-| --------- | --------------------------------------- |
-| 배포 URL  | https://activio-red.vercel.app/ |
-| 개발 기간 | 2026.04 ~ 진행 중                       |
-| 개발 인원 | 4인 (프론트엔드)                        |
+> 부트캠프 팀 프로젝트(`Black Belt`)를 기반으로 **문유정 1인(프론트엔드)**이 개인 인프라 독립 및 신규 기능(소셜 로그인, 실시간 1:1 채팅, 뉴스 피드) 확장을 진행한 **v2 기준** 문서입니다.
+
+| 항목      | 내용                                       |
+| :-------- | :----------------------------------------- |
+| 배포 URL  | https://activio-v2.vercel.app/             |
+| 저장소    | https://github.com/myj9713-dev/ACTIVIO.git |
+| 개발 기간 | 2026.11.16 ~ 2026.12.15                    |
+| 개발 인원 | 1인 (프론트엔드)                           |
 
 **테스트 계정**
 
-| 역할      | 이메일          | 비밀번호   |
-| --------- | --------------- | ---------- |
-| 일반 유저 | user@naver.com   | test1234!  |
-| 도장 계정 | dojang@gmail.com | dojang1234!  |
-| 관리자    | admin@naver.com  | admin1234! |
-
-**팀원 소개**
-
-| 이름   | 역할                                                                              | GitHub                                             |
-| ------ | --------------------------------------------------------------------------------- | -------------------------------------------------- |
-| 사민재 | 환경설정, DB 구성, 커뮤니티, 대회일정, 도장찾기, 헤더, 캐싱 최적화,접근성 개선,리디자인 | [@smj123432-lab](https://github.com/smj123432-lab) |
-| 문유정 | 피그마 목업 제작, 발표, 게시글, 공유, 댓글, 캐싱 최적화, 접근성 개선, 리디자인              | [@myj9713-dev](https://github.com/myj9713-dev)     |
-| 이정론 | 관리자 페이지 (유저 관리, 도장 승인, 대회 일정, 고객지원),캐싱 최적화, 접근성 개선, 리디자인                | [@holymolyRon](https://github.com/holymolyRon)     |
-| 이찬미 | 로그인 아이디/비밀번호 찾기, 마이페이지, 캐싱 최적화, 접근성 개선, 리디자인                             | [@lcmbook55](https://github.com/lcmbook55)         |
+| 역할      | 이메일           | 비밀번호    |
+| :-------- | :--------------- | :---------- |
+| 일반 유저 | user@naver.com   | test1234!   |
+| 도장 계정 | dojang@gmail.com | dojang1234! |
+| 관리자    | admin@naver.com  | admin1234!  |
 
 ---
 
 ## 비즈니스 로직 플로우
 
-### ① 인증 , 역할 분기
+### ① 인증 · 소셜 로그인 및 역할 분기
 
 ```mermaid
 flowchart TD
-    A([사용자 접속]) --> B["세션 확인\nsupabase.auth.getUser"]
+    A([사용자 접속]) --> B["세션 확인\nsupabase.auth.getUser / getSession"]
     B --> C{로그인 상태?}
-    C -- "아니오" --> D["공개 페이지\n커뮤니티 , 대회 , 도장찾기"]
+    C -- "아니오" --> D["공개 페이지\n커뮤니티 , 대회 , 도장찾기 , 뉴스"]
     D --> E["use cache 조회\n읽기 전용 종료"]
-    C -- "예" --> F{역할: admin?}
-    F -- "예" --> G["관리자 대시보드\n→ 차트 ⑤에서 계속"]
-    F -- "아니오" --> H{역할: dojang?}
-    H -- "예" --> I["도장 계정 진입\n→ 차트 ②에서 계속"]
-    H -- "아니오" --> J["일반 유저 진입\n→ 차트 ②③에서 계속"]
+    C -- "예" --> F{인증 방식}
+    F -- "이메일 로그인" --> G["loginUser 검증\nuseAuthStore 동기화"]
+    F -- "Google OAuth" --> H["/auth/callback\nexchangeCodeForSession"]
+    H --> I["safeNext 검증\n오픈 리다이렉트 차단"]
+    G --> J{"account_status\n정상 활성 상태?"}
+    I --> J
+    J -- "아니오" --> K([접근 제한 / 정지 안내])
+    J -- "예" --> L{역할: admin?}
+    L -- "예" --> M["관리자 대시보드\n→ 차트 ⑤에서 계속"]
+    L -- "아니오" --> N{역할: dojang?}
+    N -- "예" --> O["도장 계정 진입\n→ 차트 ②에서 계속"]
+    N -- "아니오" --> P["일반 유저 진입\n→ 차트 ②③⑥에서 계속"]
 
     classDef decision fill:#ddd6fe,stroke:#7c3aed,color:#3b0764
     classDef action  fill:#ede9fe,stroke:#7c3aed,color:#3b0764
     classDef side    fill:#f3f4f6,stroke:#9ca3af,color:#374151
+    classDef error   fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
     classDef done    fill:#d1fae5,stroke:#059669,color:#064e3b
 
-    class C,F,H decision
-    class B action
+    class C,F,J,L,N decision
+    class B,G,H,I action
     class D,E side
-    class G,I,J done
+    class K error
+    class M,O,P done
 ```
 
 ### ② 게시글 CRUD
@@ -82,18 +85,18 @@ flowchart TD
 ```mermaid
 flowchart TD
     subgraph WRITE["작성 , 수정"]
-        A([작성 요청]) --> B["카테고리 선택\npersonal , promo , notice"]
+        A([작성 요청]) --> B["카테고리 및 종목 선택\npersonal , promo , notice / sport"]
         B --> C{권한 검증?}
         C -- "실패" --> D([403 Forbidden])
         C -- "통과" --> E[POST /api/posts]
-        E --> F["Supabase INSERT\ndeleted_at IS NULL"]
+        E --> F["Supabase INSERT\nstatus 반영 , deleted_at IS NULL"]
         F --> G([revalidateTag , 완료])
     end
 
     subgraph DEL["삭제 — Soft Delete"]
         H([삭제 요청]) --> I{"본인 또는 admin?"}
         I -- "아니오" --> J([403 Forbidden])
-        I -- "예" --> K[deleted_at = NOW]
+        I -- "예" --> K["deleted_at = NOW\n및 status/목록 반영"]
         K --> L([revalidateTag , 완료])
     end
 
@@ -108,7 +111,7 @@ flowchart TD
     class E,F,K db
 ```
 
-### ③ 댓글 , 좋아요
+### ③ 댓글 · 좋아요 · 저장(북마크)
 
 ```mermaid
 flowchart TD
@@ -120,11 +123,23 @@ flowchart TD
     end
 
     subgraph LIKE["좋아요"]
-        F([좋아요 클릭]) --> G[UI 낙관적 업데이트]
-        G --> H[Supabase likes 토글]
-        H --> I{서버 응답?}
-        I -- "성공" --> J([반영 완료])
-        I -- "실패" --> K["UI 롤백\n이전 상태 복원"]
+        F([좋아요 클릭]) --> G{로그인 상태?}
+        G -- "아니오" --> H([401 Unauthorized])
+        G -- "예" --> I[UI 낙관적 업데이트]
+        I --> J[Supabase likes 토글]
+        J --> K{서버 응답?}
+        K -- "성공" --> L([반영 완료])
+        K -- "실패" --> M["UI 롤백\n이전 상태 복원"]
+    end
+
+    subgraph BOOKMARK["저장 , 북마크"]
+        N([북마크 클릭]) --> O{로그인 상태?}
+        O -- "아니오" --> P([401 Unauthorized])
+        O -- "예" --> Q[UI 낙관적 업데이트]
+        Q --> R[Supabase bookmarks 토글]
+        R --> S{서버 응답?}
+        S -- "성공" --> T([반영 완료])
+        S -- "실패" --> U["UI 롤백\n이전 상태 복원"]
     end
 
     classDef decision fill:#ddd6fe,stroke:#7c3aed,color:#3b0764
@@ -133,11 +148,11 @@ flowchart TD
     classDef action  fill:#ede9fe,stroke:#7c3aed,color:#3b0764
     classDef db      fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
 
-    class B,I decision
-    class C,K error
-    class E,J success
-    class G action
-    class D,H db
+    class B,G,K,O,S decision
+    class C,H,M,P,U error
+    class E,L,T success
+    class I,Q action
+    class D,J,R db
 ```
 
 ### ④ 도장 찾기
@@ -150,7 +165,7 @@ flowchart TD
     C --> E["Kakao Local API\nPromise.allSettled ×6 병렬"]
     D --> E
     E --> F[id 기준 중복 제거]
-    F --> G{검색어 입력?}
+    F --> G{검색어 입력 후 Enter/검색?}
     G -- "없음" --> H["지도 마커,카드 목록 표시"]
     G -- "있음" --> I["지역 + 종목 키워드 조합\nKakao 재검색"]
     I --> H
@@ -172,70 +187,120 @@ flowchart TD
 ```mermaid
 flowchart TD
     A([관리자 대시보드 진입]) --> B["createAdminClient\nservice_role , RLS 우회"]
-    B --> C{작업: 신고 처리?}
-    C -- "예" --> D[reports_status 업데이트]
-    D --> E[Resend 알림 이메일 발송]
-    E --> F([신고 처리 완료])
-    C -- "아니오" --> G{작업: 계정 관리?}
-    G -- "예" --> H{"유저 제재 vs\n도장 승인?"}
-    H -- "유저 제재" --> I["account_status\n정지 또는 삭제"]
-    H -- "도장 승인" --> J["dojang_status\npending → approved"]
-    I --> K([처리 완료])
-    J --> L([처리 완료])
-    G -- "아니오" --> M["대회 CRUD\nadmin 전용 등록,수정,삭제"]
-    M --> N([대회 처리 완료])
+    B --> C{작업: 게시글 관리?}
+    C -- "예" --> D["posts status · deleted_at 갱신\n숨김 , 복구 , 삭제 처리"]
+    D --> E([게시글 처리 완료])
+    C -- "아니오" --> F{작업: 신고 처리?}
+    F -- "예" --> G["reports_status · action_type\n및 handled_at 업데이트"]
+    G --> H[Resend 알림 이메일 발송]
+    H --> I([신고 처리 완료])
+    F -- "아니오" --> J{작업: 계정 관리?}
+    J -- "예" --> K{"유저 제재 vs\n도장 승인?"}
+    K -- "유저 제재" --> L["account_status\n정지 또는 삭제"]
+    K -- "도장 승인" --> M["dojang_status\npending → approved"]
+    L --> N([처리 완료])
+    M --> O([처리 완료])
+    J -- "아니오" --> P["대회 CRUD\nadmin 전용 등록,수정,삭제"]
+    P --> Q([대회 처리 완료])
 
     classDef decision fill:#ddd6fe,stroke:#7c3aed,color:#3b0764
     classDef action  fill:#ede9fe,stroke:#7c3aed,color:#3b0764
     classDef db      fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
     classDef success fill:#d1fae5,stroke:#059669,color:#064e3b
 
-    class C,G,H decision
-    class D,E,I,J,M action
+    class C,F,J,K decision
+    class D,G,H,L,M,P action
     class B db
-    class F,K,L,N success
+    class E,I,N,O,Q success
+```
+
+### ⑥ 프로필 연동 실시간 1:1 채팅 , 알림 배지
+
+```mermaid
+flowchart TD
+    A([작성자 프로필 클릭]) --> B["ProfileActionMenu\n프로필 보기 / 1:1 채팅하기"]
+    B --> C{1:1 채팅하기 선택}
+    C --> D["getOrCreateChatRoom\n정렬된 user1_id, user2_id 조회"]
+    D --> E{기존 방 존재?}
+    E -- "예" --> F["이탈 상태면 user1/user2_deleted_at 초기화\n/chat/[roomId] 이동"]
+    E -- "아니오" --> G["chat_rooms 생성 후\n/chat/[roomId] 이동"]
+    F --> H["Supabase Realtime 구독\nchat_messages INSERT / UPDATE / DELETE"]
+    G --> H
+    H --> I{현재 보고 있는 방인가?}
+    I -- "예" --> J["메시지 즉시 반영 및\nmarkMessagesAsRead 처리"]
+    I -- "아니오" --> K["글로벌 미읽음 배지 증가\n마이페이지 채팅 탭 연동"]
+
+    classDef decision fill:#ddd6fe,stroke:#7c3aed,color:#3b0764
+    classDef action  fill:#ede9fe,stroke:#7c3aed,color:#3b0764
+    classDef db      fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+    classDef success fill:#d1fae5,stroke:#059669,color:#064e3b
+
+    class C,E,I decision
+    class B,F,J,K action
+    class D,G,H db
 ```
 
 ---
 
 ## 주요 기능 시연
 
-### A. 종목별 커뮤니티 — 게시글 CRUD , 미디어 업로드 , 무한 스크롤
+### A. 종목별 커뮤니티 — 게시글 CRUD · 미디어 업로드 · 무한 스크롤
 
-![커뮤니티](public/docs/screenshot-community.png)
+![커뮤니티](public/docs/screenshot-community-v2.png)
 
-`/community/sport/[slug]` 경로로 종목별(유도, 주짓수, 레슬링, 복싱, 태권도, MMA) 커뮤니티를 나눴습니다. </br>
-로그인한 사람은 텍스트, 이미지, 동영상 게시글을 쓸 수 있고, 댓글, 좋아요, 북마크로 반응합니다. 목록은 TanStack Query `useInfiniteQuery`로 무한 스크롤하고, 검색창은 0.5초 디바운스를 걸어 키워드 검색과 카테고리 필터를 붙였습니다.
+`/community/sport/[slug]` 경로로 종목별(유도, 주짓수, 레슬링, 복싱, 태권도, MMA) 커뮤니티를 구성했습니다.
 
-도장 계정(`role = 'dojang'`)은 `category = 'promo'` 홍보글을 쓸 수 있고, 해당 글은 커뮤니티 좌측 `PromoAdSidebar`에 최대 5개, 4초 자동 슬라이드로 뜹니다.
+로그인한 사용자는 텍스트, 이미지, 동영상 게시글을 작성할 수 있고, 댓글·좋아요·북마크(`bookmarks`)로 반응할 수 있습니다. 목록은 TanStack Query `useInfiniteQuery`로 무한 스크롤하고, 검색창은 한글 조합 상태를 고려해 Enter 키 입력 또는 검색 버튼 클릭 시 키워드 검색과 카테고리 필터를 적용합니다.
 
-### B. 도장 찾기 — 카카오 지도 종목별 키워드 병렬 검색
+도장 계정(`role = 'dojang'`)은 `category = 'promo'` 홍보글을 작성할 수 있으며, 커뮤니티 좌측 `PromoAdSidebar`에 노출됩니다.
 
-![도장찾기](public/docs/screenshot-dojang.png)
+### B. 도장 찾기 — 지도 종목별 키워드 병렬 검색
 
-카카오 Maps API로 지도를 그리고, 카카오 Local API로 도장을 찾습니다. 
-</br> 진입 시 유도, 주짓수, 복싱, MMA, 레슬링, 태권도 6개 키워드를 동시에 날려 `id` 기준으로 중복을 제거한 뒤 전국 도장을 기본으로 올립니다. 위치 권한이 있으면 반경 5km 결과로 자동 전환됩니다. 
-</br> 검색창은 디바운스 검색으로 지역명, 종목명 조합 쿼리를 날립니다.
+![도장찾기](public/docs/screenshot-dojang-v2.png)
 
-`NEXT_PUBLIC_` 접두사가 붙은 환경변수는 번들에 그대로 실려 나가므로, 카카오 REST API 키는 서버 전용 환경변수로 격리하고 API Route로만 통하게 했습니다.
+Naver Maps API로 지도를 렌더링하고, 카카오 Local API로 도장을 검색합니다.
 
-### C. 대회 일정 — 등록 , 상세 , 신청 링크
+진입 시 유도, 주짓수, 복싱, MMA, 레슬링, 태권도 6개 종목 키워드를 병렬로 조회해 `id` 기준으로 중복을 제거한 뒤 기본 결과를 구성하며, 위치 권한이 허용되면 반경 5km 기준으로 전환됩니다. 검색창은 Enter 키 입력 또는 검색 버튼 클릭 시 지역명·종목명 조합 쿼리를 조회합니다.
 
-![대회일정](public/docs/screenshot-competition.png)
+### C. 대회 일정 — 등록 · 상세 · 신청 링크
 
-대회는 admin만 등록, 수정, 삭제할 수 있습니다. 
-</br> 목록은 모집 상태(모집중, 마감임박, 모집완료) 탭과 무한 스크롤로 보여주고, 탭 상태는 URL 쿼리 파라미터로 유지합니다. 
-</br> 삭제는 Soft Delete(`deleted_at` 업데이트)로 처리하고, 조회할 때는 항상 `deleted_at IS NULL` 필터를 겁니다.
+![대회일정](public/docs/screenshot-competition-v2.png)
 
-### D. 관리자 시스템 — 유저 제재 , 도장 승인 , 신고 처리
+대회는 `admin`만 등록·수정·삭제할 수 있습니다.  
+목록은 모집 상태 탭과 무한 스크롤로 제공하며, 탭 상태는 URL 쿼리 파라미터로 유지합니다. 삭제는 Soft Delete(`deleted_at` 업데이트)로 처리하고, 조회 시 `deleted_at IS NULL` 필터를 적용합니다.
 
-![관리자](public/docs/screenshot-admin.png)
+### D. 관리자 시스템 — 유저 제재 · 도장 승인 · 신고 처리
 
-`AdminTopNav` 아래 게시글 관리, 유저 관리, 대회 관리, 고객지원, 대시보드 5개 섹션이 있습니다. 
-</br>유저 정지, 계정 삭제는 `service_role` 키를 쓰는 `createAdminClient()`로 RLS를 우회해 처리합니다. 
-</br>도장 승인은 `dojang_status`를 `pending → approved`로 바꾸고, 신고가 접수되면 Resend로 관리자 이메일 알림을 보냅니다.
+![관리자](public/docs/screenshot-admin.v2.png)
 
-관리자 테이블은 URL 쿼리 파라미터로 상태를 관리하고 Supabase `.range()`로 서버 페이지네이션합니다.
+`AdminTopNav` 아래 게시글 관리, 유저 관리, 대회 관리, 고객지원, 대시보드 섹션을 제공합니다.
+
+유저 정지·계정 삭제는 `service_role` 기반 관리자 클라이언트로 처리하며, 도장 승인은 `dojang_status`를 `pending → approved`로 변경하고, 신고 처리 시 `reports_status·action_type·handled_at`을 갱신하며 신고 접수 시 Resend로 알림 메일을 발송합니다.
+
+### E. 소셜 로그인(Google OAuth) & 역할 기반 진입
+
+![로그인 및 인증](public/docs/screenshot-auth-v2.png)
+
+이메일/비밀번호 로그인 외에 Google OAuth 소셜 로그인을 연동했습니다.
+
+`/auth/callback`에서 인증 코드를 세션으로 교환한 뒤 `profiles.role`과 계정 상태(`account_status`)를 확인해 역할별 홈 경로로 이동하며, 리다이렉트 경로(`next`)는 내부 상대 경로 여부를 검증해 오픈 리다이렉트를 차단합니다.
+
+### F. 대시보드 뉴스 피드 — 종목별 스포츠 뉴스 큐레이션
+
+![뉴스 피드](public/docs/screenshot-news.png)
+
+대시보드 및 `/news` 페이지에서 유도, 주짓수, 레슬링, 복싱, 태권도, MMA 관련 최신 기사를 수집해 보여줍니다.
+
+종목별 검색 쿼리와 제목 키워드 검증·비관련 키워드 필터링 및 URL·제목 기준 중복 제거를 거쳐 `use cache(sports-news)`로 캐싱하며, 기사 제목·출처·게시일·원문 링크를 중심으로 노출합니다.
+
+### G. 프로필 연동 실시간 1:1 채팅 · 알림 배지 · 마이페이지 채팅
+
+![1:1 채팅방](public/docs/screenshot-chat-v2.png)
+![마이페이지 채팅](public/docs/screenshot-chat-mypage-v2.png)
+
+게시글·댓글 작성자 이름을 클릭하면 `ProfileActionMenu`가 열리며, 키보드(`Tab` 순환, `Escape` 닫기 및 포커스 복귀) 접근성을 지원합니다.
+
+`1:1 채팅하기` 선택 시 정렬된 참여자 ID 쌍으로 기존 채팅방을 조회하거나 새로 생성해 `/chat/[roomId]`로 이동하며, Supabase Realtime(`postgres_changes`)으로 새 메시지 수신, 읽음 상태(`is_read`) 갱신, 메시지 소프트 삭제(`deleted_at`)를 실시간 동기화합니다. 읽지 않은 메시지는 헤더·마이페이지 알림 배지로 집계되고, 마이페이지 채팅 탭에서는 전체/안 읽음 필터, 읽음 표시, 첫 미읽음 위치 이동, 메시지 삭제 및 채팅방 나가기(`user1_deleted_at` / `user2_deleted_at`)를 지원합니다.
 
 ---
 
@@ -243,34 +308,35 @@ flowchart TD
 
 **프레임워크 , 언어**
 
-![Next.js](https://img.shields.io/badge/Next.js_(App_Router)-000000?style=flat-square&logo=next.js&logoColor=white)
+![Next.js](<https://img.shields.io/badge/Next.js_(App_Router)-000000?style=flat-square&logo=next.js&logoColor=white>)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
 ![React](https://img.shields.io/badge/React_19-61DAFB?style=flat-square&logo=react&logoColor=black)
 
-| 기술                 | 선택 이유                                                                                                           |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| Next.js (App Router) | `use cache` 디렉티브 + `revalidateTag`로 공개 데이터를 정적 캐싱하고, 인증 데이터는 Suspense 스트리밍으로 분리 처리 |
-| TypeScript (strict)  | 역할 타입(`user`\|`dojang`\|`admin`), 게시글 카테고리, 운동 종목 슬러그 등 도메인 규칙을 타입 레벨에서 강제         |
-| React 19             | 서버/클라이언트 컴포넌트 경계를 명확히 하여 TTI 최적화                                                              |
+| 기술                 | 선택 이유                                                                                                                             |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Next.js (App Router) | `use cache` 디렉티브 + `revalidateTag`로 공개 데이터·뉴스 피드를 캐싱하고, 인증·실시간 데이터와 서버/클라이언트 경계를 분리 처리      |
+| TypeScript (strict)  | 역할 타입(`user`\|`dojang`\|`admin`), 계정/신고/도장 상태 타입, 게시글 카테고리, 운동 종목 슬러그 등 도메인 규칙을 타입 레벨에서 강제 |
+| React 19             | 서버/클라이언트 컴포넌트 경계를 명확히 하고 훅·접근성·실시간 UI 상태를 구조화해 TTI 최적화                                            |
 
 **스타일**
 
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS_v4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
 
-| 기술            | 선택 이유                                                                                                        |
-| --------------- | ---------------------------------------------------------------------------------------------------------------- |
-| Tailwind CSS v4 | `@custom-variant light`로 라이트 모드 오버라이드 구현, CSS 변수 토큰 기반 테마 시스템으로 하드코딩 없이 유지보수 |
+| 기술            | 선택 이유                                                                                                         |
+| --------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Tailwind CSS v4 | `@custom-variant light`로 라이트/다크 모드 오버라이드 구현, CSS 변수 토큰 기반 테마 시스템으로 일관된 UI 유지보수 |
 
 **백엔드 , 데이터베이스**
 
 ![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?style=flat-square&logo=supabase&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white)
 
-| 기술                  | 선택 이유                                                                                    |
-| --------------------- | -------------------------------------------------------------------------------------------- |
-| Supabase (PostgreSQL) | RLS 정책으로 역할별 데이터 접근을 DB 레벨에서 통제, CHECK 제약으로 허용되지 않은 상태값 차단 |
-| Supabase Auth         | 이메일 기반 인증, 세션, 토큰 관리, 역할별 분기 처리                                           |
-| Supabase Storage      | 게시글 이미지, 동영상, 사업자등록증, 대회 이미지 버킷 분리 관리                               |
+| 기술                  | 선택 이유                                                                                                                 |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Supabase (PostgreSQL) | RLS 정책과 `service_role` 관리자 클라이언트를 병행해 역할별 데이터 접근 통제, Soft Delete(`deleted_at`) 및 상태 제약 관리 |
+| Supabase Auth         | 이메일/비밀번호 인증과 Google OAuth 콜백(`/auth/callback`) 세션 교환, 역할·계정 상태 기반 진입 제어                       |
+| Supabase Realtime     | `chat_messages` 변경(`INSERT`/`UPDATE`/`DELETE`) 구독으로 1:1 채팅 실시간 반영, 읽음 처리 및 미읽음 알림 배지 동기화      |
+| Supabase Storage      | 게시글 이미지·동영상, 사업자등록증, 대회 이미지 버킷 분리 관리                                                            |
 
 **상태 관리**
 
@@ -278,335 +344,315 @@ flowchart TD
 ![Zustand](https://img.shields.io/badge/Zustand-433E38?style=flat-square&logo=react&logoColor=white)
 ![Zod](https://img.shields.io/badge/Zod-3E67B1?style=flat-square&logo=zod&logoColor=white)
 
-| 기술              | 선택 이유                                                                                       |
-| ----------------- | ----------------------------------------------------------------------------------------------- |
-| TanStack Query v5 | 무한 스크롤(`useInfiniteQuery`), 낙관적 업데이트(좋아요), `HydrationBoundary`로 SSR 워터폴 방지 |
-| Zustand           | 인증 상태, 모달 등 전역 UI 상태 관리, `useAuthStore` 단일 구독으로 불필요한 리렌더 방지          |
-| Zod               | 폼 스키마를 `schemas/`에 정의하고 `z.infer<>`로 TypeScript 타입과 동기화                        |
+| 기술              | 선택 이유                                                                                              |
+| ----------------- | ------------------------------------------------------------------------------------------------------ |
+| TanStack Query v5 | 무한 스크롤(`useInfiniteQuery`), 낙관적 업데이트(좋아요/북마크), `HydrationBoundary`로 SSR 워터폴 방지 |
+| Zustand           | 인증 상태, 모달, 전역 알림/채팅 상태 관리 및 선택자 구독으로 불필요한 리렌더 방지                      |
+| Zod               | 폼 스키마를 `schemas/`에 정의하고 `z.infer<>`로 TypeScript 타입과 동기화                               |
 
 **인프라 , 도구**
 
 ![Vercel](https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white)
-![KakaoMap](https://img.shields.io/badge/Kakao_Maps_API-FFCD00?style=flat-square&logo=kakao&logoColor=black)
+![NaverMap](https://img.shields.io/badge/Naver_Maps_API-03C75A?style=flat-square&logo=naver&logoColor=white)
+![KakaoLocal](https://img.shields.io/badge/Kakao_Local_API-FFCD00?style=flat-square&logo=kakao&logoColor=black)
 ![Resend](https://img.shields.io/badge/Resend-000000?style=flat-square&logo=resend&logoColor=white)
 
-| 기술            | 선택 이유                                                                             |
-| --------------- | ------------------------------------------------------------------------------------- |
-| Vercel          | main 브랜치 자동 배포, Edge Network CDN, 환경변수 격리                                |
-| Kakao Maps API  | 국내 도로명 주소 정확도가 높고 지도 렌더링, 마커 연동이 용이                           |
-| Kakao Local API | 키워드 기반 장소 검색, REST API 키를 서버 전용 환경변수로 분리해 클라이언트 노출 차단 |
-| Resend          | 신고 접수 알림 이메일 자동 발송                                                       |
+| 기술            | 선택 이유                                                                     |
+| --------------- | ----------------------------------------------------------------------------- |
+| Vercel          | `main` 브랜치 자동 배포, Edge Network CDN, 환경변수 격리                      |
+| Naver Maps API  | 도장 찾기 지도 렌더링 및 마커·정보창 연동                                     |
+| Kakao Local API | 6개 격투 종목 키워드 기반 장소 검색 및 위치 반경(5km) / 지역+종목 조합 검색   |
+| 네이버 뉴스 API | 종목별 격투 스포츠 뉴스 수집 및 키워드 필터링·중복 제거 후 `use cache`로 제공 |
+| Resend          | 신고 접수·처리 알림 이메일 자동 발송                                          |
 
 ---
 
 ## 데이터베이스 설계 (ERD)
 
-![ERD](public/docs/erd.png)
+![ERD](public/docs/erd-v2.png)
 
 **설계 의도**
 
-`posts.sport` 컬럼에 종목 슬러그(NULL 허용)를 두고 공지(`notice`)와 종목별 게시글을 한 테이블로 관리합니다. 종목 커뮤니티 조회 시 `sport = 'slug'`로 걸러내고, 공지는 `sport IS NULL`로 따로 뽑습니다.
+- `posts.sport` 컬럼에 종목 슬러그(NULL 허용)를 두고 종목별 게시글과 공지(`notice`)를 한 테이블로 관리하며, 게시글 조회 시 `deleted_at IS NULL` 조건을 적용합니다.
+- `profiles` 테이블에 `role`(`user_role`), `account_status`(`account_status`), `sports` 컬럼을 두어 사용자 역할, 계정 상태, 관심 종목 정보를 관리합니다.
+- 게시글(`posts`), 댓글(`comments`), 대회(`competition`), 채팅방(`chat_rooms`), 채팅 메시지(`chat_messages`)는 물리 삭제 대신 `deleted_at` 타임스탬프를 기록하는 Soft Delete 구조를 적용하며, 채팅방 참여자별 이탈 시점(`user1_deleted_at` / `user2_deleted_at`)을 별도로 관리합니다.
 
-`profiles.belt_level` 컬럼은 원래 띠 단계용이었는데, DB 마이그레이션 없이 운동 종목 슬러그를 임시로 넣어두고 있습니다. 명시적인 `sport` 컬럼으로 분리하는 게 맞고, 개선 항목에 올려뒀습니다.
+### 주요 테이블 구성
 
-게시글, 댓글, 대회는 row를 실제로 지우지 않고 `deleted_at`만 업데이트합니다. 조회 쿼리 어디서든 `deleted_at IS NULL` 필터가 빠지면 삭제된 데이터가 그대로 내려갑니다.
+- **`profiles`**: `auth.users.id`와 연결되는 사용자 프로필(`id`, `nickname`, `avatar_url`, `bio`, `created_at`, `role`, `email_value`, `name`, `account_status`, `sports`)
+- **`posts`**: 게시글(`id`, `user_id`, `title`, `content`, `category`, `view_count`, `report_count`, `created_at`, `updated_at`, `image_url`, `status`, `deleted_at`, `sport`, `video_url`)
+- **`comments`**: 댓글(`id`, `post_id`, `user_id`, `content`, `created_at`, `deleted_at`)
+- **`likes` / `bookmarks`**: 게시글 좋아요 및 저장/북마크(`id`, `user_id`, `post_id`, `created_at`)
+- **`reports`**: 게시글 신고 및 처리 이력(`id`, `reporter_id`, `post_id`, `reason`, `created_at`, `reports_status`, `handled_at`, `action_type`)
+- **`dojang`**: 도장 인증 정보(`id`, `profile_id`, `business_number`, `representative`, `phone_value`, `address`, `business_file_url`, `dojang_status`, `created_at`, `updated_at`)
+- **`competition`**: 대회 일정(`id`, `name`, `location`, `event_data`, `created_at`, `description`, `image_url`, `participants`, `apply_url`, `apply_deadline`, `user_id`, `view_count`, `deleted_at`)
+- **`chat_rooms` / `chat_messages`**: 1:1 채팅방(`id`, `user1_id`, `user2_id`, `last_message`, `last_message_at`, `created_at`, `user1_deleted_at`, `user2_deleted_at`, `deleted_at`) 및 메시지(`id`, `room_id`, `sender_id`, `content`, `is_read`, `created_at`, `deleted_at`)
 
 ---
 
 ## 핵심 비즈니스 로직
 
-### 1. 3-tier Supabase 클라이언트 분리
+### 1. Supabase 클라이언트 분리
 
-`use cache` 스코프 안에서는 `cookies()`를 호출할 수 없어 인증 클라이언트를 사용하지 못합니다. 목적별로 클라이언트를 세 가지로 분리해 이 제약을 해결했습니다.
+`use cache` 스코프 안에서는 `cookies()`를 호출할 수 없으므로 캐시 가능한 공개 조회용 클라이언트, 쿠키 기반 서버 클라이언트, 브라우저 클라이언트, `service_role` 관리자 클라이언트를 용도별로 분리했습니다.
 
 ```typescript
-// lib/supabase/public.ts  — cookies() 없음, use cache 스코프에서 사용 가능
-// lib/supabase/server.ts  — cookies() 있음, 인증 필요 서버 컴포넌트
-// lib/supabase/admin.ts   — service_role key, RLS 우회 (서버 전용)
+// lib/supabase/public.ts  — getSupabasePublicClient() (cookies() 없음, use cache 스코프용)
+// lib/supabase/client.ts  — getSupabaseBrowserClient() (브라우저 싱글턴)
+// lib/supabase/server.ts  — createSupabaseServerClient() (cookies() 기반 서버용)
+// lib/supabase/admin.ts   — createSupabaseServiceRoleClient() (service_role key, RLS 우회)
 
-export function createAdminClient() {
-  return createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!, // NEXT_PUBLIC_ 없음 — 클라이언트 번들 미포함
-  );
+export function createSupabaseServiceRoleClient() {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+  if (!supabaseUrl || !serviceRoleKey) {
+    throw new Error('Supabase service role environment variables are missing.');
+  }
+
+  return createClient(supabaseUrl, serviceRoleKey, {
+    auth: {
+      autoRefreshToken: false,
+      persistSession: false,
+    },
+  });
 }
 ```
 
-| 클라이언트       | cookies | use cache | 용도                            |
-| ---------------- | :-----: | :-------: | ------------------------------- |
-| `supabasePublic` |  없음   |   가능    | 커뮤니티, 대회, 도장 공개 데이터  |
-| `supabaseServer` |  있음   |   불가    | 마이페이지, 글 작성 등 인증 필요 |
-| `supabaseAdmin`  |  없음   |     —     | 패널티 부여, 도장 승인, 신고 처리 |
+| 클라이언트                          | cookies | use cache | 용도                                              |
+| ----------------------------------- | :-----: | :-------: | ------------------------------------------------- |
+| `getSupabasePublicClient()`         |  없음   |   가능    | 게시글·댓글 등 공개 데이터 조회                   |
+| `getSupabaseBrowserClient()`        |    —    |   불가    | 클라이언트 1:1 채팅·실시간 구독 등 브라우저 작업  |
+| `createSupabaseServerClient()`      |  있음   |   불가    | 인증 확인, 게시글/댓글 작성·수정·삭제, OAuth 콜백 |
+| `createSupabaseServiceRoleClient()` |  없음   |     —     | 관리자(`service_role`) 권한 작업                  |
 
 ### 2. `use cache` + `revalidateTag` 캐싱 전략
 
-공개 데이터는 서비스 파일을 `.server.ts`로 분리하고 `use cache` 디렉티브를 적용합니다. 데이터 변경 시 `revalidateTag`로 즉시 무효화합니다.
+공개 조회 함수에 `'use cache'`, `cacheTag(...)`, `cacheLife('minutes')`를 적용하고, 데이터 생성·수정·삭제 시 `revalidateTag(..., 'max')`로 관련 태그를 무효화합니다.
 
 ```typescript
-// services/communityService.server.ts
-export async function getPosts(page?: number, pageSize?: number) {
+export async function getPost(id: string): Promise<Post | null> {
   'use cache';
-  cacheTag('posts-list');
+  cacheTag(`post-${id}`);
   cacheLife('minutes');
 
-  const supabase = createPublicSupabaseClient();
-  return supabase
+  const { data, error } = await getSupabasePublicClient()
     .from('posts')
-    .select('*, profiles(*), comments(count)')
+    .select('*, profiles(nickname, avatar_url, sports, role)')
+    .eq('id', id)
     .is('deleted_at', null)
-    .eq('status', 'published')
-    .order('created_at', { ascending: false });
+    .maybeSingle();
+
+  if (error) throw error;
+  if (!data) return null;
+  ...
 }
 
-// API Route에서 캐시 무효화
-revalidateTag('posts-list');
-revalidateTag(`post-${id}`);
+// 데이터 변경 후 태그 무효화
+revalidateTag('posts-list', 'max');
+revalidateTag(`post-${id}`, 'max'); revalidateTag(`comments-${postId}`, 'max');
 ```
 
 ### 3. Soft Delete 패턴
 
-게시글, 댓글, 대회 삭제는 실제 row를 제거하지 않고 `deleted_at` 컬럼을 업데이트합니다.
+게시글, 댓글, 채팅 메시지 삭제는 row를 물리 삭제하지 않고 `deleted_at`에 ISO 타임스탬프를 기록하며, 조회 시 `.is('deleted_at', null)` 조건을 적용합니다. 채팅 메시지가 삭제되면 남아 있는 최신 메시지를 기준으로 `chat_rooms`의 `last_message`와 `last_message_at`도 함께 동기화합니다.
 
-```typescript
-// 삭제 — deleted_at 업데이트
-await supabase
-  .from('posts')
-  .update({ deleted_at: new Date().toISOString() })
-  .eq('id', id);
+### 4. 인증 · OAuth 콜백 및 역할 기반 접근 제어 (RBAC)
 
-// 조회 — deleted_at IS NULL 필터 필수
-await supabase.from('posts').select('*').is('deleted_at', null);
-```
+- `/auth/callback`에서 `exchangeCodeForSession(code)`으로 세션을 교환한 뒤 `profiles.role`을 조회해 `getHomePathByRole(role)` 기반 경로로 이동하며, `next` 파라미터는 `'/'`로 시작하고 `'//'`가 아닌 내부 상대 경로만 허용합니다.
+- 게시글 작성(`POST /api/posts`)에서는 `profiles.role`에 따라 허용 카테고리(`admin: ['notice']`, `manager: ['personal', 'promo']`, `user: ['personal']`)를 제한하고, 수정·삭제(`PUT`/`DELETE /api/posts/[id]`)는 `canManageContent`로, 댓글 수정·삭제(`PUT`/`DELETE /api/comments/[id]`)는 작성자 본인(`user_id`) 일치 여부로 검증합니다.
 
-### 4. 역할 기반 접근 제어 (RBAC)
+| 기능                         |        user        |  manager / dojang  |    admin    |
+| ---------------------------- | :----------------: | :----------------: | :---------: |
+| 일반 게시글 작성(`personal`) |         ✅         |         ✅         |     ✅      |
+| 홍보 게시글 작성(`promo`)    |         ❌         |         ✅         |     ✅      |
+| 공지 작성(`notice`)          |         ❌         |         ❌         |     ✅      |
+| 게시글 수정·삭제             | 작성자 / 권한 정책 | 작성자 / 권한 정책 |     ✅      |
+| 댓글 수정·삭제               |    작성자 본인     |    작성자 본인     | 작성자 본인 |
+| 관리자·운영 기능             |         ❌         |         ❌         |     ✅      |
 
-Supabase RLS 정책으로 DB 레벨에서 역할별 접근을 통제합니다.
+### 5. 댓글 남용·중복·동시성 제어
 
-| 기능                | user | dojang | admin |
-| ------------------- | :--: | :----: | :---: |
-| 게시글 조회         |  ✅  |   ✅   |  ✅   |
-| 일반 게시글 작성    |  ✅  |   ✅   |  ✅   |
-| 홍보 게시글 작성    |  ❌  |   ✅   |  ✅   |
-| 공지 작성           |  ❌  |   ❌   |  ✅   |
-| 타인 게시글 삭제    |  ❌  |   ❌   |  ✅   |
-| 대회 등록, 수정      |  ❌  |   ❌   |  ✅   |
-| 관리자 페이지       |  ❌  |   ❌   |  ✅   |
-| 유저 제재, 도장 승인 |  ❌  |   ❌   |  ✅   |
+`POST /api/comments`에서 인증 확인 후 `checkCommentAbuse`를 실행해 기준 위반 시 `429`를 반환하며, DB 측에서도 `get_last_comment_time`, `get_recent_comments_content`, `get_recent_commenters` RPC 및 트리거(`check_comment_cooltime`)를 통해 쿨타임·중복·동시 요청 레이스 컨디션을 방어합니다.
 
-### 5. 댓글 Race Condition 방지
+### 6. 실시간 1:1 채팅 · 재입장 복구 · 낙관적 업데이트
 
-클라이언트 레벨 쿨타임 체크는 `Promise.all`로 동시 요청이 들어오면 모두 통과하는 Race Condition이 발생합니다.
-
-```typescript
-// 1단계: API Route로 이전 — 서버에서 쿨타임, 중복 검사 후 INSERT
-// 2단계: DB 트리거(check_comment_cooltime)로 INSERT 자체를 막아 Race Condition 완전 차단
-// 3단계: 텍스트 정규화로 invisible 문자, 공백, 대소문자 우회 차단
-function normalize(text: string): string {
-  return text
-    .replace(/[​‌﻿­]/g, '') // invisible 문자 제거
-    .replace(/\s/g, '')
-    .toLowerCase();
-}
-```
+- `getOrCreateChatRoom`에서 두 사용자 ID를 오름차순 정렬(`sortUserIds`)해 `user1_id`, `user2_id`로 기존 방을 찾거나 생성하며, 이전에 방을 나갔던 경우(`user1_deleted_at` / `user2_deleted_at`) 재진입 시 해당 컬럼을 `null`로 초기화합니다. 메시지 전송 시에도 상대방의 나가기 시각(`user1_deleted_at` / `user2_deleted_at`)을 초기화해 새 메시지 수신 시 목록에 다시 노출되도록 처리합니다.
+- `useMypageChat` 훅은 메시지 전송 시 낙관적 메시지(`temp-...`)를 먼저 반영하고, 전송 실패 시 `failed` 상태로 표시해 `retryMessage`로 재전송할 수 있게 구성했으며, 외부 메시지의 생성·수정·삭제 이벤트(`handleIncomingMessage`, `handleExternalMessageUpdated`, `handleExternalMessageDeleted`)와 미읽음 카운트(`markMessagesAsRead`)를 동기화합니다.
 
 ---
 
 ## 성능 최적화 , 코드 품질
 
+### 주요 경로 데스크톱 성능 측정 (PageSpeed Insights, 2026-12-14)
+
+| 경로                | 성능 | 접근성 | 권장사항 | 검색엔진 최적화 | 비고                |
+| ------------------- | :--: | :----: | :------: | :-------------: | ------------------- |
+| `/dashboard`        |  98  |   96   |    96    |       63        | 색인 차단 경고 확인 |
+| `/news`             | 100  |   93   |    96    |       100       | —                   |
+| `/community`        | 100  |   93   |    96    |       100       | —                   |
+| `/competitions`     | 100  |   91   |    96    |       100       | —                   |
+| `/dojangs`          |  96  |   97   |    92    |       100       | 지도 연동 경로      |
+| `/mypage?tab=posts` |  95  |   96   |   100    |       60        | 인증/개인화 경로    |
+
 ### 서버 컴포넌트 캐싱
 
-커뮤니티 목록, 대회, 도장찾기 같은 공개 데이터는 `supabasePublic` + `use cache`로 올려두고, 글을 쓰거나 수정, 삭제할 때만 `revalidateTag`로 해당 태그를 날립니다. 
-</br>마이페이지, 글 작성처럼 인증이 필요한 데이터는 캐시 없이 매 요청마다 새로 가져옵니다.
+커뮤니티 목록, 상세, 댓글 등 공개 데이터는 `getSupabasePublicClient()` + `use cache` (`cacheTag`, `cacheLife`)로 캐싱하고, 데이터가 변경될 때 `revalidateTag(..., 'max')`로 관련 태그를 무효화합니다.  
+마이페이지, 글 작성, 채팅처럼 인증이나 실시간성이 필요한 데이터는 캐시 없이 매 요청마다 새로 가져옵니다.
 
 ### `<img>` → `next/image` 교체
 
-9곳에서 `<img>`를 직접 쓰고 있어 lazy loading, WebP 변환, 사이즈 최적화가 빠져 있었습니다. 
-</br>`next/image`로 바꾸고 `fill`, `priority`, `sizes`를 각 위치에 맞게 지정했더니 `/community` Lighthouse Performance가 65점 → 74점으로 올랐습니다.
+`<img>`를 직접 쓰던 영역을 `next/image`로 전환하고 `fill`, `priority`, `sizes`를 각 위치에 맞게 지정해 주요 경로 데스크톱 성능 점수를 95~100점대로 확보했습니다.
 
-### 낙관적 업데이트
+### 낙관적 업데이트 및 실시간 동기화
 
-좋아요 기능은 TanStack Query `onMutate`에서 캐시를 먼저 갱신하고 서버 응답을 기다립니다. 실패 시 `onError`에서 이전 상태로 자동 복원됩니다.
+좋아요/북마크와 채팅 전송 등 인터랙션에는 낙관적 업데이트와 실패 시 롤백·재시도 흐름을 적용해 체감 응답성을 높였습니다.
 
 ```typescript
 useMutation({
   mutationFn: toggleLike,
   onMutate: async ({ postId, liked }) => {
-    await queryClient.cancelQueries({ queryKey: ['posts'] })
-    const previous = queryClient.getQueryData(['posts'])
-    queryClient.setQueryData(['posts'], (old) => /* optimistic update */)
-    return { previous }
+    await queryClient.cancelQueries({ queryKey: ['posts'] });
+    const previous = queryClient.getQueryData(['posts']);
+    queryClient.setQueryData(['posts'], (old) => /* optimistic update */);
+    return { previous };
   },
   onError: (_err, _vars, context) => {
-    queryClient.setQueryData(['posts'], context?.previous)
+    queryClient.setQueryData(['posts'], context?.previous);
   },
-})
+});
 ```
 
-### 접근성 위반 33건 → 0건
+### 접근성 점검 및 개선 현황 (Playwright + axe-core, 로그인 세션 기준)
 
-axe-core로 전수 점검했더니 ARIA 패턴 critical 4건, 중복 landmark serious 4건, WCAG AA 색상 대비 미달 serious 25건이 나왔습니다. 
-</br>`role="tablist"` 수정, landmark 구조 재설계, 색상 토큰 재조정으로 33건 전부 잡았고 Lighthouse Accessibility 100점을 찍었습니다.
+주요 6개 경로에 대해 로그인 세션을 유지한 상태로 `@axe-core/playwright` 점검을 수행했습니다.
 
-### 컴포넌트 중복 코드 추출, 통합
-
-작성, 수정, 목록 컴포넌트 6개에 같은 로직이 복붙되어 있었고 합치면 1,054줄이었습니다. 
-</br>`PostFormBase`, `CompetitionFormBase` 공통 컴포넌트와 `useCommunityListState` 훅으로 뽑아낸 뒤 6개 파일 합계가 1,054줄 → 532줄(-49.5%)로 줄었습니다.
+- 주요 라우트별 위반 규칙: `aria-allowed-role`, `color-contrast`, `label-content-name-mismatch` 및 `/competitions`의 `button-name`
+- Lighthouse 데스크톱 접근성 점수는 91~97점대를 유지하고 있으며, 남은 대비(`color-contrast`), 레이블 매칭(`label-content-name-mismatch`), 역할/버튼 이름(`aria-allowed-role`, `button-name`) 항목을 순차적으로 개선해 나갈 예정입니다.
 
 ---
 
 ## 보안 설계
 
-### Supabase RLS (Row Level Security)
+### Supabase RLS 및 서버 전용 관리자 클라이언트
 
-역할별 데이터 접근 제어를 DB 레벨에서 처리합니다. 클라이언트가 직접 Supabase를 호출하더라도 RLS 정책이 없으면 접근할 수 없습니다.
+역할별 데이터 접근 제어를 DB 레벨 RLS 정책으로 통제하며, RLS 우회나 관리자 권한 작업에는 `SUPABASE_SERVICE_ROLE_KEY` 기반 관리자 클라이언트를 사용합니다.
 
-- `posts` 테이블: 공개 게시글은 누구나 읽을 수 있지만 등록은 인증 사용자만 가능
-- `profiles` 테이블: 본인 행만 UPDATE 가능
-- 패널티 부여, 도장 승인처럼 RLS를 우회해야 하는 작업은 `createAdminClient()`를 통해 API Route 서버 환경에서만 처리
+- `posts` / `comments`: 공개 조회 및 인증 사용자 작성·수정·삭제(`deleted_at` Soft Delete) 및 권한 검증(`canManageContent` 등) 병행
+- `profiles` / `dojang`: 역할(`role`, `manager`), 관심 종목(`sports`), 도장 등록 정보 관리 및 회원가입 실패 시 생성된 프로필·Auth 계정 롤백 처리
+- 서버 전용 `service_role` 키는 `NEXT_PUBLIC_` 접두사를 붙이지 않아 클라이언트 번들 노출을 차단
 
-### API Route 인증 및 필드 주입 차단
+### API Route 세션 검증 · 입력값 검증 · 필드 주입 차단
 
-모든 데이터 변경 API Route는 요청 초입에 `supabase.auth.getUser()`로 세션을 검증하고, 세션이 없으면 즉시 401을 반환합니다. 요청 바디는 허용된 필드만 명시적으로 destructure합니다.
+데이터 변경 API Route는 요청 바디에서 허용된 필드만 명시적으로 추출하고 입력값을 검증합니다.
+
+- `POST /api/posts`, `PUT`/`DELETE /api/posts/[id]`, `POST`/`PUT`/`DELETE /api/comments/[id]`, `POST /api/reports` 등은 `supabase.auth.getUser()`로 세션을 검증해 미인증 시 `401`을 반환합니다.
+- `POST /api/reports`는 허용된 신고 사유(`isReportReason`) 검증과 동일 신고자·대상에 대한 중복 신고 차단(`409` `ALREADY_REPORTED`)을 수행하며, 신고 카운트 증가(`increment_report_count`)와 Resend 알림 메일 발송을 연결합니다(메일 발송 실패가 신고 접수 성공을 방해하지 않도록 분리 처리).
 
 ```typescript
 // 변경 전: body 전체 spread → 임의 필드 주입 가능
 const body = await request.json();
 supabase.from('posts').insert({ ...body, user_id: user.id });
 
-// 변경 후: 허용된 필드만 destructure
-const { title, content, category, sport, image_url } = await request.json();
-supabase
-  .from('posts')
-  .insert({ title, content, category, sport, image_url, user_id: user.id });
+// 변경 후: 허용된 필드만 명시적으로 추출
+const { category, title, content, image_url, video_url, sport } =
+  await request.json();
+supabase.from('posts').insert({
+  title,
+  content,
+  image_url,
+  video_url,
+  sport: sport ?? null,
+  category: finalCategory,
+  user_id: user.id,
+});
 ```
 
-### 환경변수 관리
+### 환경변수 분리 및 외부 연동 관리
 
-카카오 REST API 키는 `KAKAO_REST_API_KEY`로 서버 전용 환경변수에 저장합니다. 
-</br>`NEXT_PUBLIC_` 접두사가 붙은 환경변수는 브라우저 번들에 포함되기 때문에, 클라이언트가 직접 호출하는 대신 API Route를 프록시로 사용합니다.
+클라이언트 노출이 필요한 값(`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_NAVER_MAP_CLIENT_ID`, `NEXT_PUBLIC_KAKAO_LOCAL_API_KEY`)과 서버 전용 시크릿(`SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`, `ADMIN_REPORT_EMAIL`, `REPORT_EMAIL_FROM`, `NAVER_NEWS_CLIENT_ID`, `NAVER_NEWS_CLIENT_SECRET`)을 분리해 관리합니다.  
+Resend 알림 메일은 커스텀 도메인 미등록 상태에서 `@resend.dev` 발신 주소로 발송되며, 발신자 표기(`REPORT_EMAIL_FROM`)를 프로젝트 환경에 맞게 설정해 사용합니다.
 
 ---
 
 ## 기술적 도전 및 트러블슈팅
 
-### 1. Soft Delete 필터 누락 — 삭제 데이터 응답 포함
+### 1. 뉴스 검색 시 비스포츠 기사 유입 및 동일 제목 중복 노출
 
-**문제**: API 3곳에서 `deleted_at IS NULL` 필터가 빠져 있어 삭제된 게시글, 댓글이 응답에 섞여 나왔습니다.
+**문제**: 스포츠 뉴스 피드에서 `유도` 탭 선택 시 주식·코인·부동산·행정 등 비스포츠 기사가 섞이고, `MMA` 탭에서는 동일 언론사(`mk.co.kr`)의 재송고 기사가 중복 노출되거나 `OR` 쿼리 조합 시 오래된 기사가 나타났습니다.
 
-**해결**: `api/posts`, `api/comments`, `api/comments/[id]` 조회 쿼리 전체에 `.is('deleted_at', null)` 필터를 추가했습니다. 삭제 데이터 노출 0건으로 차단됐습니다.
+**해결**: 네이버 뉴스 검색의 본문 매칭 특성과 재송고 URL 변경 가능성을 고려해 `CATEGORY_QUERY_MAP`을 스포츠 맥락으로 보강하고 `MMA` 쿼리는 `sort: 'date'`와 호환되도록 `'종합격투기'`로 단순화했습니다. 또한 `display` 조회량을 넉넉히 확보한 뒤 제목 화이트리스트/블랙리스트 필터링과 공백·특수문자 제거·소문자 정규화 제목 키(`seenTitles` `Set`) 기반 중복 제거를 함께 적용했습니다.
 
-### 2. admin 콘텐츠 관리 권한 오류
+### 2. 1:1 채팅 삭제·실시간 반영 및 전역 알림 배지 불일치
 
-**문제**: `user, dojang, admin` 역할 시스템에서 admin이 다른 사용자 게시글을 삭제할 때 권한 오류가 발생했습니다. 역할을 중첩 조건으로 체크하다가 admin 분기가 제대로 걸리지 않은 것이 원인이었습니다.
+**문제**: 1:1 채팅방(`ChatRoomPage`)에서 메시지를 삭제해도 상대방 화면에 즉시 반영되지 않거나, 채팅방 진입 및 실시간 메시지 수신 시 전역 알림 스토어(`useChatNotificationStore`)의 방별 안 읽음 카운트와 DB 읽음 상태가 어긋났습니다.
 
-**해결**: `contentPermissions.ts`의 `canManageContent` 함수를 `currentUserRole === 'admin' || currentUserId === authorUserId` 단순 조건으로 정리해 admin이 모든 역할의 콘텐츠를 관리할 수 있도록 했습니다.
+**해결**: `ChatRoomPage`에 내 메시지 삭제 확인 모달과 `chatService.deleteChatMessage` 연동을 추가하고, Supabase Realtime 구독에서 `UPDATE`(`deleted_at` 기준 필터링 제거)와 `DELETE`(`old.id` 기준 제거) 이벤트를 함께 처리했습니다. 또한 방 진입 및 메시지 수신 시 `clearRoomUnread` / `removeRoomUnread`와 `markMessagesAsRead`를 함께 실행해 전역 알림 상태와 서버 읽음 상태를 동기화했습니다.
 
-### 3. SSR initialData → queryKey 직렬화로 인한 불필요한 refetch
+### 3. 실시간 새 메시지 수신 시 대화 목록 배지 및 미리보기 미갱신
 
-**문제**: `useCommunity`, `useCompetition`에서 SSR initialData를 `JSON.stringify`로 직렬화한 값을 queryKey에 넣었습니다. 마운트마다 참조가 달라져 TanStack Query가 캐시 미스로 판단하고 API를 재요청했습니다.
+**문제**: 실시간 새 메시지가 들어올 때 마이페이지 대화 목록에서 방별 `unreadCount` 배지와 `lastMessage` 미리보기가 즉시 갱신되지 않는 현상이 있었습니다.
 
-**해결**: queryKey를 `['posts']`, `['competition']` 고정 문자열로 바꾸고 `initialDataUpdatedAt`을 상수로 처리해 마운트 시 불필요한 refetch를 없앴습니다.
+**해결**: 상위(`MyPageClient`)의 `chatRooms` 갱신 경로와 하위(`MypageChatSection` / `useMypageChat`)의 `onRoomsChange`, `onRegisterIncomingHandler` 콜백 흐름을 분리해 상태 덮어쓰기 및 누락 지점을 정리했고, 현재 열린 방과 비활성 방의 실시간 수신 처리를 구분해 읽지 않은 방의 `unreadCount` 증가와 `lastMessage` 갱신이 함께 반영되도록 개선했습니다.
 
 ---
 
 ## 폴더 구조
 
-```
+```text
 src/
-├── actions/                       # Server Actions
-│   ├── admin/                     # 관리자 액션 (posts, users, dojang, reports, competitions)
-│   └── competition/
-│
-├── app/
-│   ├── (admin)/admin/             # 관리자 전용
-│   │   ├── competitions/
-│   │   ├── posts/
-│   │   ├── support/
-│   │   └── users/
-│   ├── (auth)/                    # 인증
-│   │   ├── find-password/
-│   │   ├── login/
-│   │   └── register/
-│   ├── (main)/                    # 메인 서비스
-│   │   ├── community/
-│   │   │   ├── [slug]/            # 게시글 상세, 수정
-│   │   │   │   └── edit/
-│   │   │   ├── sport/[sport]/     # 종목별 커뮤니티, 작성
-│   │   │   │   └── write/
-│   │   │   └── write/            # 공지 작성
-│   │   ├── competitions/
-│   │   │   ├── [slug]/
-│   │   │   │   └── edit/
-│   │   │   └── write/
-│   │   ├── dashboard/
-│   │   ├── dojangs/               # 도장 찾기 (Kakao Maps)
-│   │   └── mypage/
-│   ├── api/                       # Route Handlers
-│   │   ├── check-nickname/
-│   │   ├── comments/[id]/
-│   │   ├── delete-account/
-│   │   ├── posts/[id]/
-│   │   ├── register/              # 일반 회원가입
-│   │   ├── register-dojang/
-│   │   ├── reports/
-│   │   └── reset-password/
-│   └── home/
-│
-├── components/
-│   ├── admin/                     # AdminTopNav, 관리자 테이블, 액션
-│   │   ├── competitions/
-│   │   ├── dashboard/
-│   │   ├── posts/
-│   │   ├── support/
-│   │   └── users/
-│   ├── common/                    # ConfirmModal, SearchInput, Field 등
-│   ├── community/                 # PostCard, PostFormBase, PromoAdSidebar
-│   ├── competition/               # CompetitionCard, CompetitionFormBase
-│   ├── dashboard/
-│   ├── dojang/                    # DojangClient (Kakao Maps)
-│   ├── error/
-│   ├── home/
-│   ├── layout/                    # TopNav, Sidebar, Footer
-│   ├── mypage/
-│   └── ui/                        # shadcn/ui 기반
-│
-├── hooks/
-│   ├── useAuth.ts
-│   ├── useBookmark.ts
-│   ├── useCommunity.ts            # TanStack Query 래핑
-│   ├── useCommunityListState.ts   # 목록 필터, 검색 상태 공통 훅
-│   ├── useCompetition.ts
-│   ├── useDebounce.ts             # 0.5초 검색 디바운스
-│   ├── useInfiniteScroll.ts       # IntersectionObserver
-│   ├── useLike.ts                 # 낙관적 업데이트
-│   └── useMyPage.ts
-│
-├── lib/
-│   ├── supabase/
-│   │   ├── client.ts              # 브라우저용
-│   │   ├── server.ts              # 서버 컴포넌트용 (cookies)
-│   │   └── public.ts              # 공개 데이터용 (use cache 호환)
-│   ├── CommentAbuseGuard.ts       # 댓글 어뷰징 방지
-│   ├── contentPermissions.ts      # 역할별 콘텐츠 권한
-│   ├── auth.ts
-│   └── reportNotificationEmail.ts
-│
-├── services/
-│   ├── communityService.ts        # 클라이언트용 CRUD
-│   ├── communityService.server.ts # 서버용 (use cache)
-│   ├── competitionService.ts
-│   ├── competitionService.server.ts
-│   ├── authService.ts
-│   ├── bookmarkService.ts
-│   ├── reportService.ts
-│   └── userService.ts
-│
-├── store/
-│   └── authStore.ts               # Zustand 인증 상태
-│
-├── constants/                     # sports, routes, adminMeta, categoryMap 등
-├── types/                         # TypeScript 타입 정의
-└── utils/                         # formatDate, timeAgo, share
+├── actions/                          # Server Actions
+│   ├── admin/                        # 관리자 액션 (_shared, competitions, dojang, posts, reports, users)
+│   └── competition/                  # 대회 관련 Server Actions
+├── app/                              # Next.js App Router
+│   ├── (admin)/
+│   │   └── admin/                    # 관리자 전용 페이지
+│   ├── (auth)/                       # 인증 페이지 (find-password, login, register)
+│   ├── (main)/                       # 메인 서비스 라우트
+│   │   ├── chat/                     # 1:1 채팅
+│   │   ├── community/                # 커뮤니티 피드·상세·작성·수정
+│   │   ├── competitions/             # 대회 일정·상세·작성·수정
+│   │   ├── dashboard/                # 대시보드
+│   │   ├── dojangs/                  # 도장 찾기
+│   │   ├── mypage/                   # 마이페이지 (내 글, 좋아요, 북마크, 채팅, 설정)
+│   │   ├── news/                     # 스포츠 뉴스 피드
+│   │   └── users/                    # 사용자 프로필/페이지
+│   ├── api/                          # Route Handlers (게시글, 댓글, 신고, 회원가입, 도장 등록, 탈퇴 등)
+│   ├── auth/
+│   │   └── callback/                 # OAuth 콜백 핸들러
+│   ├── home/                         # 홈 진입 라우트
+│   ├── error.tsx                     # 라우트 에러 바운더리
+│   ├── global-error.tsx              # 전역 에러 바운더리
+│   ├── globals.css                   # 전역 스타일 및 테마 토큰
+│   ├── layout.tsx                    # 루트 레이아웃
+│   ├── not-found.tsx                 # 404 페이지
+│   ├── page.tsx                      # 루트 진입 페이지
+│   └── providers.tsx                 # 전역 Provider (QueryClient, 테마 등)
+├── components/                       # UI 컴포넌트
+│   ├── admin/                        # 관리자 테이블, 배지, 툴바, 페이지네이션 및 도메인별 뷰
+│   ├── auth/                         # GoogleLoginButton 등 인증 컴포넌트
+│   ├── chat/                         # 채팅 알림 버튼, 프로필 액션 메뉴
+│   ├── common/                       # ConfirmModal, PostListBase, SearchInput, ThemeToggle 등 공용 UI
+│   ├── community/                    # PostCard, PostDetailClient, PostFormBase, ReportModal 등
+│   ├── competition/                  # CompetitionCard, CompetitionFormBase 등 대회 UI
+│   ├── dashboard/                    # DashboardClient
+│   ├── dojang/                       # DojangCard, DojangClient
+│   ├── error/                        # ErrorScreen, ErrorScreenActions
+│   ├── home/                         # HomeLoggedInButtons
+│   ├── layout/                       # TopNav, Footer, FooterWrapper
+│   ├── mypage/                       # ProfileCard, SettingsTab, MypageChatSection, 목록 탭
+│   ├── news/                         # NewsFeedList
+│   └── ui/                           # shadcn/ui 기반 기본 UI 컴포넌트
+├── constants/                        # 상수 및 매핑 (adminMeta, bgImages, categoryMap, routes, sports, user)
+├── hooks/                            # 커스텀 훅 (인증, 채팅 실시간/알림, 커뮤니티, 대회, 마이페이지, 관리자)
+├── lib/                              # 유틸리티, 권한 검증, 데이터 조회, 이메일 알림 및 Supabase 클라이언트
+│   └── supabase/                     # client.ts, public.ts, server.ts
+├── services/                         # API/DB 서비스 레이어 및 뉴스 수집 로직
+│   └── news/                         # fetchNaverNews.ts, fetchSportsNews.ts
+├── store/                            # 전역 상태 스토어 (authStore, chatNotificationStore)
+├── types/                            # 도메인/DB/지도 타입 정의 (Database.types.ts, navermaps, kakao.d.ts 등)
+├── utils/                            # 날짜 포맷, 상대 시간, 공유 유틸리티
+└── proxy.ts                          # 요청 프록시/미들웨어 엔트리
 ```
 
 ---
@@ -624,6 +670,8 @@ SUPABASE_SERVICE_ROLE_KEY=
 RESEND_API_KEY=
 ADMIN_REPORT_EMAIL=
 REPORT_EMAIL_FROM=
+NAVER_NEWS_CLIENT_ID=
+NAVER_NEWS_CLIENT_SECRET=
 ```
 
 **개발 서버 실행**
@@ -647,13 +695,13 @@ npm run build
 
 ---
 
-## v3 업데이트 예정
+### v3 업데이트 예정
 
-| 기능                                       | 설명                                                                                            |
-| ------------------------------------------ | ----------------------------------------------------------------------------------------------- |
-| `profiles.belt_level` 컬럼 마이그레이션    | 운동 종목을 저장하기 위해 `belt_level` 컬럼을 재활용 중 — 명시적인 `sport` 컬럼으로 분리 필요  |
-| 인기글 정렬                                | 좋아요, 조회수 기반 인기글 탭 추가                                                               |
-| 소셜 로그인                                | Google, Kakao OAuth 연동                                                                         |
-| 도장 리뷰 시스템                           | 수련생이 도장에 평점과 후기를 남기는 기능                                                       |
-| `getCompetitions()` 클라이언트 서비스 구현 | 현재 서버 사이드(`lib/getCompetitions.ts`)로만 처리 중인 목록 조회를 클라이언트 서비스로도 구현 |
-
+| 기능                                    | 설명                                                                                                                 |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `profiles.belt_level` 컬럼 마이그레이션 | 운동 종목 저장에 `belt_level`을 활용 중인 영역을 명시적 컬럼으로 분리/정리                                           |
+| 프로필 이미지 업로드 및 수정            | 회원가입 및 마이페이지에서 프로필 이미지를 직접 업로드·변경할 수 있도록 기능 추가                                    |
+| 인기글 정렬                             | 좋아요, 조회수 기반 정렬/탭 추가                                                                                     |
+| Kakao 소셜 로그인 추가                  | 기존 Google OAuth에 이어 Kakao OAuth 연동 추가                                                                       |
+| 도장 리뷰 시스템                        | 수련생이 도장에 평점과 후기를 남기는 기능                                                                            |
+| 대회 목록 조회 클라이언트 서비스 일원화 | 서버 전용(`lib/getCompetitions.ts`) 조회와 클라이언트 서비스(`competitionService.ts`) 간 역할 및 캐시/조회 경로 통일 |
