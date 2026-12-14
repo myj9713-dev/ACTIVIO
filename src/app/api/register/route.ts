@@ -2,16 +2,71 @@ import { createClient } from '@supabase/supabase-js';
 import { NextRequest, NextResponse } from 'next/server';
 import { SPORTS } from '@/constants/sports';
 
-const SPORT_SLUGS = SPORTS.map((s) => s.slug);
+type SportSlug = (typeof SPORTS)[number]['slug'];
+const SPORT_SLUGS: SportSlug[] = SPORTS.map((s) => s.slug);
+const BUCKET_NAME = 'avatars';
+const MAX_AVATAR_SIZE = 3 * 1024 * 1024;
+const ALLOWED_TYPES: Record<string, string> = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+};
+
+async function parseRegisterPayload(req: NextRequest) {
+  const contentType = req.headers.get('content-type') ?? '';
+  if (contentType.includes('multipart/form-data')) {
+    const formData = await req.formData();
+    const avatarEntry = formData.get('avatar');
+    const avatarFile =
+      avatarEntry instanceof File && avatarEntry.size > 0 ? avatarEntry : null;
+
+    return {
+      email: String(formData.get('email') ?? ''),
+      password: String(formData.get('password') ?? ''),
+      name: formData.get('name') ? String(formData.get('name')) : undefined,
+      nickname: String(formData.get('nickname') ?? ''),
+      sport: String(formData.get('sport') ?? ''),
+      avatarFile,
+    };
+  }
+
+  const body = await req.json();
+  return {
+    email: String(body.email ?? ''),
+    password: String(body.password ?? ''),
+    name: body.name,
+    nickname: String(body.nickname ?? ''),
+    sport: String(body.sport ?? ''),
+    avatarFile: null,
+  };
+}
 
 export async function POST(req: NextRequest) {
-  const { email, password, name, nickname, sport } = await req.json();
+  const { email, password, name, nickname, sport, avatarFile } =
+    await parseRegisterPayload(req);
 
-  if (!sport || !SPORT_SLUGS.includes(sport)) {
+  if (!sport || !SPORT_SLUGS.includes(sport as SportSlug)) {
     return NextResponse.json(
       { error: '운동 종목을 선택해주세요.' },
       { status: 400 },
     );
+  }
+
+  const validSport = sport as SportSlug;
+
+  if (avatarFile) {
+    if (!ALLOWED_TYPES[avatarFile.type]) {
+      return NextResponse.json(
+        { error: 'JPG, PNG, WEBP 형식의 이미지만 업로드할 수 있습니다.' },
+        { status: 400 },
+      );
+    }
+    if (avatarFile.size > MAX_AVATAR_SIZE) {
+      return NextResponse.json(
+        { error: '프로필 이미지는 3MB 이하만 등록할 수 있습니다.' },
+        { status: 400 },
+      );
+    }
   }
 
   const supabaseAdmin = createClient(
@@ -29,16 +84,45 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: error.message }, { status: 400 });
   }
 
+  let avatarUrl: string | null = null;
+  let uploadedPath: string | null = null;
+
+  if (avatarFile) {
+    const ext = ALLOWED_TYPES[avatarFile.type];
+    const filePath = `${data.user.id}/${Date.now()}.${ext}`;
+    const arrayBuffer = await avatarFile.arrayBuffer();
+
+    const { error: uploadError } = await supabaseAdmin.storage
+      .from(BUCKET_NAME)
+      .upload(filePath, Buffer.from(arrayBuffer), {
+        contentType: avatarFile.type,
+        cacheControl: '3600',
+        upsert: false,
+      });
+
+    if (!uploadError) {
+      uploadedPath = filePath;
+      const { data: publicData } = supabaseAdmin.storage
+        .from(BUCKET_NAME)
+        .getPublicUrl(filePath);
+      avatarUrl = publicData.publicUrl;
+    }
+  }
+
   const { error: profileError } = await supabaseAdmin.from('profiles').upsert({
     id: data.user.id,
     name,
     nickname,
-    sports: sport,
+    sports: validSport,
     email_value: email,
     role: 'user',
+    avatar_url: avatarUrl,
   });
 
   if (profileError) {
+    if (uploadedPath) {
+      await supabaseAdmin.storage.from(BUCKET_NAME).remove([uploadedPath]);
+    }
     await supabaseAdmin.auth.admin.deleteUser(data.user.id);
     return NextResponse.json({ error: profileError.message }, { status: 500 });
   }

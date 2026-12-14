@@ -12,6 +12,7 @@ import { registerDojang, uploadBusinessFile } from '@/services/authService';
 import { showSuccessToast, showErrorToast } from '@/lib/toast';
 import Field from '@/components/common/Field';
 import InputWithIcon from '@/components/common/InputWithIcon';
+import { AvatarPickerField } from '@/components/common/AvatarPickerField';
 import SportSelect from './components/SportSelect';
 import NicknameField from './components/NicknameField';
 import BusinessFileUpload from './components/BusinessFileUpload';
@@ -67,6 +68,8 @@ export default function DojangForm() {
   const [serverError, setServerError] = useState('');
   const [businessFile, setBusinessFile] = useState<File | null>(null);
   const [isUploading, setIsUploading] = useState(false);
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
 
   const {
     register,
@@ -95,12 +98,34 @@ export default function DojangForm() {
     reset();
     setServerError('');
     setBusinessFile(null);
+    return () => {
+      setAvatarPreview((prev) => {
+        if (prev) URL.revokeObjectURL(prev);
+        return null;
+      });
+    };
   }, [reset]);
 
   const nickname = watch('nickname');
   const sportValue = watch('sport');
   const password = watch('password');
   const { nicknameStatus } = useNicknameCheck(nickname);
+
+  const handleSelectAvatar = (file: File) => {
+    setAvatarPreview((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return URL.createObjectURL(file);
+    });
+    setAvatarFile(file);
+  };
+
+  const handleRemoveAvatar = () => {
+    setAvatarPreview((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return null;
+    });
+    setAvatarFile(null);
+  };
 
   const handleAddressSearch = () => {
     new window.daum.Postcode({
@@ -137,6 +162,7 @@ export default function DojangForm() {
         phone: data.phone,
         address: data.address,
         businessFileUrl,
+        avatarFile,
       });
       showSuccessToast('회원가입이 완료되었습니다! 로그인해주세요 🎉');
       router.push('/login');
@@ -162,6 +188,16 @@ export default function DojangForm() {
         strategy="lazyOnload"
       />
       <form className="space-y-5" onSubmit={handleSubmit(onSubmit)}>
+        <Field label="프로필 이미지 (선택)" htmlFor="dojang-avatar">
+          <AvatarPickerField
+            previewUrl={avatarPreview}
+            nickname={nickname}
+            hasImage={Boolean(avatarFile)}
+            onSelectFile={handleSelectAvatar}
+            onRemoveImage={handleRemoveAvatar}
+          />
+        </Field>
+
         <Field label="대표자명" htmlFor="ownerName">
           <InputWithIcon
             id="ownerName"

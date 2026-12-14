@@ -6,6 +6,7 @@ import {
   MIN_NICKNAME_LENGTH,
   NICKNAME_MIN_LENGTH_MESSAGE,
 } from '@/constants/user';
+import { uploadAvatarImage, removeAvatarByUrl } from '@/services/avatarService';
 
 async function getAuthUser() {
   const {
@@ -49,7 +50,8 @@ export async function updateMyProfile(
   form: ProfileUpdateForm,
 ): Promise<Profile> {
   const user = await getAuthUser();
-  const nickname = form.nickname.trim();
+  const { avatarFile, removeAvatar, ...profileFields } = form;
+  const nickname = profileFields.nickname.trim();
 
   if (nickname.length < MIN_NICKNAME_LENGTH) {
     throw new Error(NICKNAME_MIN_LENGTH_MESSAGE);
@@ -73,20 +75,45 @@ export async function updateMyProfile(
     throw new Error('이미 사용 중인 닉네임입니다.');
   }
 
-  const normalizedSports = normalizeSportSlug(form.sports);
+  const normalizedSports = normalizeSportSlug(profileFields.sports);
+  const previousAvatarUrl = profileFields.avatar_url;
+  let nextAvatarUrl: string | null = previousAvatarUrl;
+  let newlyUploadedUrl: string | null = null;
+
+  if (avatarFile) {
+    newlyUploadedUrl = await uploadAvatarImage(user.id, avatarFile);
+    nextAvatarUrl = newlyUploadedUrl;
+  } else if (removeAvatar) {
+    nextAvatarUrl = null;
+  }
 
   const { data, error } = await getSupabaseBrowserClient()
     .from('profiles')
     .update({
-      ...form,
+      ...profileFields,
       nickname,
       sports: normalizedSports,
+      avatar_url: nextAvatarUrl,
     })
     .eq('id', user.id)
     .select('*')
     .single();
 
-  if (error) throw error;
+  if (error) {
+    if (newlyUploadedUrl) {
+      await removeAvatarByUrl(newlyUploadedUrl);
+    }
+    throw error;
+  }
+
+  if (
+    previousAvatarUrl &&
+    previousAvatarUrl !== nextAvatarUrl &&
+    (avatarFile || removeAvatar)
+  ) {
+    await removeAvatarByUrl(previousAvatarUrl);
+  }
+
   return {
     ...data,
     sports: normalizeSportSlug(data.sports),

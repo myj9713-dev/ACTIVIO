@@ -1,6 +1,6 @@
 'use client';
 
-import Image from 'next/image';
+import { ProfileAvatar } from '@/components/common/ProfileAvatar';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -387,21 +387,14 @@ export default function TopNav() {
                 aria-haspopup="true"
                 aria-label="계정 메뉴 열기"
               >
-                <div className="w-7 h-7 rounded-full bg-white/15 light:bg-black/[0.08] flex items-center justify-center overflow-hidden shrink-0">
-                  {user.image ? (
-                    <Image
-                      src={user.image}
-                      alt=""
-                      width={28}
-                      height={28}
-                      className="object-cover"
-                    />
-                  ) : (
-                    <span className="text-xs font-semibold text-white light:text-[#0f1117] select-none">
-                      {user.name?.[0] ?? '?'}
-                    </span>
-                  )}
-                </div>
+                <ProfileAvatar
+                  src={user.image}
+                  nickname={user.name}
+                  seed={user.id}
+                  size={28}
+                  sizeClassName="w-7 h-7"
+                  textClassName="text-xs font-semibold"
+                />
                 <span className="text-sm font-medium text-white light:text-[#0f1117] max-w-[96px] truncate hidden sm:block">
                   {user.name ?? '사용자'}
                 </span>
