@@ -11,6 +11,7 @@ import { registerGeneral } from '@/services/authService';
 import { showSuccessToast, showErrorToast } from '@/lib/toast';
 import Field from '@/components/common/Field';
 import InputWithIcon from '@/components/common/InputWithIcon';
+import { AvatarPickerField } from '@/components/common/AvatarPickerField';
 import SportSelect from './components/SportSelect';
 import NicknameField from './components/NicknameField';
 import PasswordStrength from './components/PasswordStrength';
@@ -50,6 +51,8 @@ export default function GeneralForm() {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const [serverError, setServerError] = useState('');
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
 
   const {
     register,
@@ -72,12 +75,34 @@ export default function GeneralForm() {
   useEffect(() => {
     reset();
     setServerError('');
+    return () => {
+      setAvatarPreview((prev) => {
+        if (prev) URL.revokeObjectURL(prev);
+        return null;
+      });
+    };
   }, [reset]);
 
   const nickname = watch('nickname');
   const sportValue = watch('sport');
   const password = watch('password');
   const { nicknameStatus } = useNicknameCheck(nickname);
+
+  const handleSelectAvatar = (file: File) => {
+    setAvatarPreview((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return URL.createObjectURL(file);
+    });
+    setAvatarFile(file);
+  };
+
+  const handleRemoveAvatar = () => {
+    setAvatarPreview((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return null;
+    });
+    setAvatarFile(null);
+  };
 
   const onSubmit = async (data: GeneralFormType) => {
     if (nicknameStatus !== 'available') {
@@ -94,6 +119,7 @@ export default function GeneralForm() {
         name: data.name,
         nickname: data.nickname,
         sport: data.sport,
+        avatarFile,
       });
       showSuccessToast('회원가입이 완료되었습니다! 로그인해주세요 🎉');
       router.push('/login');
@@ -113,6 +139,16 @@ export default function GeneralForm() {
 
   return (
     <form className="space-y-5" onSubmit={handleSubmit(onSubmit)}>
+      <Field label="프로필 이미지 (선택)" htmlFor="avatar">
+        <AvatarPickerField
+          previewUrl={avatarPreview}
+          nickname={nickname}
+          hasImage={Boolean(avatarFile)}
+          onSelectFile={handleSelectAvatar}
+          onRemoveImage={handleRemoveAvatar}
+        />
+      </Field>
+
       <Field label="이름" htmlFor="name">
         <InputWithIcon
           id="name"

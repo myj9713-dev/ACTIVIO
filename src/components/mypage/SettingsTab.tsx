@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useUpdateMyProfile, useDeleteMyAccount } from '@/hooks/useMyPage';
 import { Profile } from '@/types/user';
 import { Pencil, User, Mail } from 'lucide-react';
@@ -15,6 +15,8 @@ import {
 import { useRouter } from 'next/navigation';
 import { LimitedInput } from '@/components/common/LimitedInput';
 import { LimitedTextarea } from '@/components/common/LimitedTextarea';
+import { ProfileAvatar } from '@/components/common/ProfileAvatar';
+import { AvatarPickerField } from '@/components/common/AvatarPickerField';
 import { SPORTS } from '@/constants/sports';
 import {
   MIN_NICKNAME_LENGTH,
@@ -35,12 +37,33 @@ export default function SettingsTab({ profile }: SettingsTabProps) {
   const [sportSlug, setSportSlug] = useState(
     getProfileSportValue(profile.sports),
   );
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
+  const [isAvatarRemoved, setIsAvatarRemoved] = useState(false);
+
   const [formError, setFormError] = useState('');
   const [isEditing, setIsEditing] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [showSaveConfirm, setShowSaveConfirm] = useState(false);
   const [showCancelConfirm, setShowCancelConfirm] = useState(false);
   const [showDeleteSuccess, setShowDeleteSuccess] = useState(false);
+
+  useEffect(() => {
+    return () => {
+      if (avatarPreview) {
+        URL.revokeObjectURL(avatarPreview);
+      }
+    };
+  }, [avatarPreview]);
+
+  const resetAvatarDraft = () => {
+    setAvatarPreview((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return null;
+    });
+    setAvatarFile(null);
+    setIsAvatarRemoved(false);
+  };
 
   const trimmedNickname = nickname.trim();
   const nicknameError = useMemo(() => {
@@ -55,10 +78,20 @@ export default function SettingsTab({ profile }: SettingsTabProps) {
     isEditing && nickname.length > 0 && nickname !== trimmedNickname;
   const profileSportValue = getProfileSportValue(profile.sports);
 
+  const isAvatarChanged =
+    Boolean(avatarFile) || (isAvatarRemoved && Boolean(profile.avatar_url));
+
   const isChanged =
     trimmedNickname !== (profile.nickname ?? '') ||
     bio !== (profile.bio ?? '') ||
-    sportSlug !== profileSportValue;
+    sportSlug !== profileSportValue ||
+    isAvatarChanged;
+
+  const displayedAvatarUrl = useMemo(() => {
+    if (avatarPreview) return avatarPreview;
+    if (isAvatarRemoved) return null;
+    return profile.avatar_url ?? null;
+  }, [avatarPreview, isAvatarRemoved, profile.avatar_url]);
 
   const router = useRouter();
   const { mutate: updateProfile, isPending: isUpdating } = useUpdateMyProfile();
@@ -66,10 +99,29 @@ export default function SettingsTab({ profile }: SettingsTabProps) {
 
   const deleteDescription = `${isAdmin(profile.role) ? '관리자 계정을 삭제하면' : '계정을 삭제하면'} 모든 데이터가 영구적으로 삭제되며 복구할 수 없습니다.`;
 
+  const handleSelectAvatar = (file: File) => {
+    setAvatarPreview((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return URL.createObjectURL(file);
+    });
+    setAvatarFile(file);
+    setIsAvatarRemoved(false);
+  };
+
+  const handleRemoveAvatar = () => {
+    setAvatarPreview((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return null;
+    });
+    setAvatarFile(null);
+    setIsAvatarRemoved(true);
+  };
+
   const handleStartEditing = () => {
     setNickname(profile.nickname ?? '');
     setBio(profile.bio ?? '');
     setSportSlug(getProfileSportValue(profile.sports));
+    resetAvatarDraft();
     setFormError('');
     setIsEditing(true);
   };
@@ -78,6 +130,7 @@ export default function SettingsTab({ profile }: SettingsTabProps) {
     setNickname(profile.nickname ?? '');
     setBio(profile.bio ?? '');
     setSportSlug(getProfileSportValue(profile.sports));
+    resetAvatarDraft();
     setFormError('');
     setIsEditing(false);
   };
@@ -98,11 +151,14 @@ export default function SettingsTab({ profile }: SettingsTabProps) {
         bio,
         avatar_url: profile.avatar_url ?? null,
         sports: isAdmin(profile.role) ? profile.sports : sportSlug || null,
+        avatarFile,
+        removeAvatar: isAvatarRemoved,
       },
       {
         onSuccess: () => {
           showSuccessToast('프로필이 수정되었습니다.');
           setNickname(trimmedNickname);
+          resetAvatarDraft();
           setFormError('');
           setIsEditing(false);
         },
@@ -160,6 +216,40 @@ export default function SettingsTab({ profile }: SettingsTabProps) {
               <Pencil className="w-3 h-3" />
               수정 모드입니다. 내용을 변경 후 저장하세요.
             </p>
+          )}
+        </div>
+
+        {/* 프로필 이미지 */}
+        <div className="flex flex-col gap-2">
+          <label className="text-sm font-medium text-text-primary">
+            프로필 이미지
+          </label>
+          {isEditing ? (
+            <AvatarPickerField
+              previewUrl={displayedAvatarUrl}
+              nickname={trimmedNickname || profile.nickname || undefined}
+              seed={profile.id}
+              hasImage={Boolean(displayedAvatarUrl)}
+              onSelectFile={handleSelectAvatar}
+              onRemoveImage={handleRemoveAvatar}
+              helperText="이미지를 삭제하면 닉네임 첫 글자 기본 프로필로 전환됩니다. (JPG, PNG, WEBP · 최대 3MB)"
+            />
+          ) : (
+            <div className="flex items-center gap-4 rounded-2xl bg-input-bg px-4 py-3">
+              <ProfileAvatar
+                src={profile.avatar_url}
+                nickname={profile.nickname}
+                seed={profile.id}
+                size={56}
+                sizeClassName="h-14 w-14"
+                textClassName="text-lg font-bold"
+              />
+              <span className="text-sm text-text-secondary">
+                {profile.avatar_url
+                  ? '등록된 프로필 이미지가 표시됩니다.'
+                  : '기본 프로필(닉네임 첫 글자)이 적용되어 있습니다.'}
+              </span>
+            </div>
           )}
         </div>
 
@@ -257,6 +347,7 @@ export default function SettingsTab({ profile }: SettingsTabProps) {
         />
       </div>
 
+      {/* 이하 회원탈퇴 / 확인 다이얼로그 영역 동일 */}
       <div className="flex flex-col gap-3 p-6 bg-bg-surface rounded-2xl shadow-sm">
         <div className="flex items-center gap-2">
           <span className="text-danger" aria-hidden="true">
