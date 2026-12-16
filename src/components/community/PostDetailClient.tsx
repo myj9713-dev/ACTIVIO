@@ -62,12 +62,21 @@ export default function PostDetailClient({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const isSubmittingRef = useRef(false);
 
+  const detailContainerRef = useRef<HTMLDivElement | null>(null);
   const reportTriggerRef = useRef<HTMLButtonElement | null>(null);
   const deletePostTriggerRef = useRef<HTMLButtonElement | null>(null);
   const deleteCommentTriggerRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
     setComment('');
+  }, [id]);
+
+  useEffect(() => {
+    if (window.location.hash === '#comment-input') return;
+    const raf = window.requestAnimationFrame(() => {
+      detailContainerRef.current?.focus({ preventScroll: true });
+    });
+    return () => window.cancelAnimationFrame(raf);
   }, [id]);
 
   useEffect(() => {
@@ -291,7 +300,11 @@ export default function PostDetailClient({
   };
 
   return (
-    <div className="max-w-2xl mx-auto p-4 space-y-4">
+    <div
+      ref={detailContainerRef}
+      tabIndex={-1}
+      className="max-w-2xl mx-auto p-4 space-y-4 outline-none"
+    >
       <button
         type="button"
         onClick={() => router.push('/community')}
