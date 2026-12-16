@@ -1,7 +1,7 @@
 'use client';
 
 import { useQueryClient } from '@tanstack/react-query';
-import { useState, useTransition } from 'react';
+import { useRef, useState, useTransition } from 'react';
 import { Eye, EyeOff, Trash2, RotateCcw, FileText } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
@@ -40,6 +40,7 @@ export default function AdminPostActions({
   const queryClient = useQueryClient();
   const [isPending, startTransition] = useTransition();
   const [confirmAction, setConfirmAction] = useState<ConfirmAction>(null);
+  const restoreTriggerRef = useRef<HTMLButtonElement | null>(null);
 
   const isDeleted = Boolean(deleted_at);
   const canViewDetail = status !== 'hidden';
@@ -134,7 +135,10 @@ export default function AdminPostActions({
           <button
             type="button"
             aria-label={`${title} 복구`}
-            onClick={() => setConfirmAction('restore')}
+            onClick={(e) => {
+              restoreTriggerRef.current = e.currentTarget;
+              setConfirmAction('restore');
+            }}
             title="복구"
             className={actionButtonClass}
             disabled={isPending}
@@ -161,7 +165,10 @@ export default function AdminPostActions({
             <button
               type="button"
               aria-label={`${title} 숨김 토글`}
-              onClick={() => setConfirmAction('toggleHidden')}
+              onClick={(e) => {
+                restoreTriggerRef.current = e.currentTarget;
+                setConfirmAction('toggleHidden');
+              }}
               title={status === 'hidden' ? '숨김 해제' : '숨김'}
               className={actionButtonClass}
               disabled={isPending}
@@ -172,7 +179,10 @@ export default function AdminPostActions({
             <button
               type="button"
               aria-label={`${title} 삭제`}
-              onClick={() => setConfirmAction('delete')}
+              onClick={(e) => {
+                restoreTriggerRef.current = e.currentTarget;
+                setConfirmAction('delete');
+              }}
               title="삭제"
               className={actionButtonClass}
               disabled={isPending}
@@ -193,6 +203,7 @@ export default function AdminPostActions({
           confirmLabel={confirmModalContent.confirmLabel}
           confirmVariant={confirmModalContent.confirmVariant}
           disabled={isPending}
+          restoreFocusRef={restoreTriggerRef}
         />
       ) : null}
     </>

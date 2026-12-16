@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
 import CompetitionForm, {
   type CompetitionFormValues,
 } from '@/components/competition/CompetitionForm';
@@ -58,9 +59,22 @@ export default function CompetitionFormBase({
 }: CompetitionFormBaseProps) {
   const showForm = tab === undefined || tab === 'write';
   const showPreview = tab === 'preview';
+  const formContainerRef = useRef<HTMLDivElement | null>(null);
+  const cancelTriggerRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    const raf = window.requestAnimationFrame(() => {
+      formContainerRef.current?.focus({ preventScroll: true });
+    });
+    return () => window.cancelAnimationFrame(raf);
+  }, []);
 
   return (
-    <div className="max-w-2xl mx-auto p-6">
+    <div
+      ref={formContainerRef}
+      tabIndex={-1}
+      className="max-w-2xl mx-auto p-6 outline-none"
+    >
       <div className="relative w-full flex items-center justify-center mb-6">
         <h1 className="text-lg font-semibold">{pageTitle}</h1>
       </div>
@@ -96,8 +110,8 @@ export default function CompetitionFormBase({
 
       {showForm && <CompetitionForm values={values} onChange={onChange} />}
 
-      {showPreview && (
-        showEmptyPreview ? (
+      {showPreview &&
+        (showEmptyPreview ? (
           <div
             className="flex flex-col items-center justify-center py-16 mb-6"
             style={{ color: 'var(--color-text-disabled)' }}
@@ -107,10 +121,10 @@ export default function CompetitionFormBase({
           </div>
         ) : (
           <div className="mb-6">{previewContent}</div>
-        )
-      )}
+        ))}
 
       <PostFormActions
+        cancelButtonRef={cancelTriggerRef}
         onCancel={onCancel}
         onSubmit={onSubmit}
         submitLabel={submitLabel}
@@ -123,6 +137,7 @@ export default function CompetitionFormBase({
         onConfirm={onCancelConfirm}
         title={cancelModalTitle}
         description={cancelModalDescription}
+        restoreFocusRef={cancelTriggerRef}
       />
     </div>
   );

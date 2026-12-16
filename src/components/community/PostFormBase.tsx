@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
 import ImageUpload from '@/components/community/ImageUpload';
 import VideoUpload from '@/components/community/VideoUpload';
 import PostFormActions from '@/components/community/PostFormActions';
@@ -83,10 +84,21 @@ export default function PostFormBase({
 }: PostFormBaseProps) {
   const showForm = tab === undefined || tab === 'write';
   const showPreview = tab === 'preview';
+  const formContainerRef = useRef<HTMLDivElement | null>(null);
+  const cancelTriggerRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    const raf = window.requestAnimationFrame(() => {
+      formContainerRef.current?.focus({ preventScroll: true });
+    });
+    return () => window.cancelAnimationFrame(raf);
+  }, []);
 
   return (
     <div
-      className="max-w-5xl mx-auto p-6 min-h-screen"
+      ref={formContainerRef}
+      tabIndex={-1}
+      className="max-w-5xl mx-auto p-6 min-h-screen outline-none"
       style={{ background: 'var(--color-bg-page)' }}
     >
       <div className="w-full flex items-center mb-6">
@@ -197,6 +209,7 @@ export default function PostFormBase({
         ))}
 
       <PostFormActions
+        cancelButtonRef={cancelTriggerRef}
         onCancel={onCancel}
         onSubmit={onSubmit}
         submitLabel={submitLabel}
@@ -209,6 +222,7 @@ export default function PostFormBase({
         onConfirm={onCancelConfirm}
         title={cancelModalTitle}
         description={cancelModalDescription}
+        restoreFocusRef={cancelTriggerRef}
       />
     </div>
   );
