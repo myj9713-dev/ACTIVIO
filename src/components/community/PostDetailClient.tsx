@@ -62,6 +62,10 @@ export default function PostDetailClient({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const isSubmittingRef = useRef(false);
 
+  const reportTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const deletePostTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const deleteCommentTriggerRef = useRef<HTMLButtonElement | null>(null);
+
   useEffect(() => {
     setComment('');
   }, [id]);
@@ -262,6 +266,17 @@ export default function PostDetailClient({
     }
   };
 
+  const isComposingEnter = (
+    e: React.KeyboardEvent<HTMLTextAreaElement>,
+  ): boolean => {
+    return (
+      e.key === 'Enter' &&
+      !e.shiftKey &&
+      !e.nativeEvent.isComposing &&
+      e.keyCode !== 229
+    );
+  };
+
   const postDetailCardData: PostDetailCardData = {
     user_id: initialPost.user_id,
     nickname: initialPost.nickname ?? '알 수 없음',
@@ -334,10 +349,14 @@ export default function PostDetailClient({
                   />
                 </button>
                 <button
+                  ref={deletePostTriggerRef}
                   type="button"
                   title="삭제하기"
                   aria-label="게시글 삭제"
-                  onClick={() => setDeletePostModalOpen(true)}
+                  onClick={(e) => {
+                    deletePostTriggerRef.current = e.currentTarget;
+                    setDeletePostModalOpen(true);
+                  }}
                   className="p-1"
                 >
                   <Trash2
@@ -348,10 +367,14 @@ export default function PostDetailClient({
               </>
             ) : (
               <button
+                ref={reportTriggerRef}
                 type="button"
                 title="신고하기"
                 aria-label="게시글 신고"
-                onClick={() => setReportModalOpen(true)}
+                onClick={(e) => {
+                  reportTriggerRef.current = e.currentTarget;
+                  setReportModalOpen(true);
+                }}
                 className="p-1"
               >
                 <Flag
@@ -424,7 +447,8 @@ export default function PostDetailClient({
               placeholder="댓글을 입력하세요..."
               className="flex-1"
               onKeyDown={(e) => {
-                if (e.key === 'Enter') {
+                if (isComposingEnter(e)) {
+                  e.preventDefault();
                   handleCommentSubmit();
                 }
               }}
@@ -519,7 +543,10 @@ export default function PostDetailClient({
                         rows={1}
                         className="flex-1"
                         onKeyDown={(e) => {
-                          if (e.key === 'Enter') handleEditComment(c.id);
+                          if (isComposingEnter(e)) {
+                            e.preventDefault();
+                            handleEditComment(c.id);
+                          }
                         }}
                       />
                       <button
@@ -587,7 +614,10 @@ export default function PostDetailClient({
                         </button>
                         <button
                           type="button"
-                          onClick={() => setDeleteCommentId(c.id)}
+                          onClick={(e) => {
+                            deleteCommentTriggerRef.current = e.currentTarget;
+                            setDeleteCommentId(c.id);
+                          }}
                           aria-label={`${c.nickname}의 댓글 삭제`}
                           className="flex items-center gap-1 text-xs text-red-400 hover:text-red-300 transition-colors"
                         >
@@ -615,6 +645,7 @@ export default function PostDetailClient({
         isOpen={reportModalOpen}
         onClose={() => setReportModalOpen(false)}
         onSubmit={handleReportSubmit}
+        restoreFocusRef={reportTriggerRef}
       />
       <ConfirmModal
         isOpen={deletePostModalOpen}
@@ -622,6 +653,7 @@ export default function PostDetailClient({
         onConfirm={handleDeletePost}
         title="게시글 삭제"
         description="정말 삭제하시겠습니까? 삭제된 게시글은 복구할 수 없습니다."
+        restoreFocusRef={deletePostTriggerRef}
       />
       <ConfirmModal
         isOpen={deleteCommentId !== null}
@@ -631,6 +663,7 @@ export default function PostDetailClient({
         }}
         title="댓글 삭제"
         description="정말 삭제하시겠습니까? 삭제된 댓글은 복구할 수 없습니다."
+        restoreFocusRef={deleteCommentTriggerRef}
       />
     </div>
   );

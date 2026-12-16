@@ -1,8 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { REPORT_REASONS } from '@/services/reportService';
 import type { ReportReason } from '@/services/reportService';
+import { useModalFocusTrap } from '@/hooks/useModalFocusTrap';
 
 const slideUpStyle = `
   @keyframes slide-up {
@@ -15,15 +16,28 @@ interface ReportModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSubmit: (_reason: ReportReason) => Promise<void>;
+  restoreFocusRef?: React.RefObject<HTMLElement | null>;
 }
 
 export default function ReportModal({
   isOpen,
   onClose,
   onSubmit,
+  restoreFocusRef,
 }: ReportModalProps) {
   const [selected, setSelected] = useState<ReportReason | null>(null);
   const [loading, setLoading] = useState(false);
+
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+
+  useModalFocusTrap({
+    isOpen,
+    onClose,
+    containerRef: dialogRef,
+    initialFocusRef: closeButtonRef,
+    restoreFocusRef,
+  });
 
   if (!isOpen) return null;
 
@@ -32,14 +46,16 @@ export default function ReportModal({
     setLoading(true);
     try {
       await onSubmit(selected);
+      setSelected(null);
     } finally {
       setLoading(false);
-      setSelected(null);
     }
   };
 
   const handleBackdropClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (e.target === e.currentTarget) onClose();
+    if (e.target === e.currentTarget) {
+      onClose();
+    }
   };
 
   return (
@@ -48,9 +64,9 @@ export default function ReportModal({
       <div
         className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-sm"
         onClick={handleBackdropClick}
-        aria-label="신고창 닫기"
       >
         <div
+          ref={dialogRef}
           role="dialog"
           aria-modal="true"
           aria-labelledby="report-modal-title"
@@ -70,6 +86,7 @@ export default function ReportModal({
               </p>
             </div>
             <button
+              ref={closeButtonRef}
               type="button"
               onClick={onClose}
               className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100 transition-colors text-gray-400"

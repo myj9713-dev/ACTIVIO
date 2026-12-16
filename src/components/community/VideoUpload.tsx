@@ -14,7 +14,7 @@ export default function VideoUpload({
   onChange,
   onRemove,
 }: VideoUploadProps) {
-  const inputRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -27,6 +27,16 @@ export default function VideoUpload({
       return;
     }
     onChange(file, URL.createObjectURL(file));
+  };
+
+  const handleRemoveClick = () => {
+    if (inputRef.current) {
+      inputRef.current.value = '';
+    }
+    onRemove?.();
+    window.requestAnimationFrame(() => {
+      inputRef.current?.focus();
+    });
   };
 
   return (
@@ -46,6 +56,16 @@ export default function VideoUpload({
         동영상 (선택)
       </p>
 
+      <input
+        ref={inputRef}
+        type="file"
+        accept="video/*"
+        className="sr-only"
+        aria-label="동영상 업로드"
+        tabIndex={-1}
+        onChange={handleChange}
+      />
+
       {preview ? (
         <div className="relative rounded-lg overflow-hidden">
           <video
@@ -56,9 +76,9 @@ export default function VideoUpload({
           {onRemove && (
             <button
               type="button"
-              onClick={onRemove}
+              onClick={handleRemoveClick}
               aria-label="동영상 삭제"
-              className="absolute top-2 right-2 z-10 w-7 h-7 rounded-full flex items-center justify-center cursor-pointer text-sm leading-none bg-black/70 text-white hover:bg-black/85 transition-colors"
+              className="absolute top-2 right-2 z-10 w-7 h-7 rounded-full flex items-center justify-center cursor-pointer text-sm leading-none bg-black/70 text-white hover:bg-black/85 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               style={{
                 borderWidth: '1px',
                 borderStyle: 'solid',
@@ -70,7 +90,12 @@ export default function VideoUpload({
           )}
         </div>
       ) : (
-        <label className="block cursor-pointer">
+        <button
+          type="button"
+          onClick={() => inputRef.current?.click()}
+          aria-label="동영상 업로드"
+          className="block w-full text-left cursor-pointer rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
+        >
           <div
             className="flex flex-col items-center justify-center h-32 rounded-lg border-2 border-dashed"
             style={{
@@ -94,15 +119,7 @@ export default function VideoUpload({
               MP4, MOV, WEBM (최대 50MB)
             </p>
           </div>
-          <input
-            ref={inputRef}
-            type="file"
-            accept="video/*"
-            className="hidden"
-            aria-label="동영상 업로드"
-            onChange={handleChange}
-          />
-        </label>
+        </button>
       )}
     </div>
   );

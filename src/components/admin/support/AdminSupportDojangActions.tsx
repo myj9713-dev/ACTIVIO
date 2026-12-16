@@ -1,7 +1,7 @@
 'use client';
 
 import { ExternalLink, FileText } from 'lucide-react';
-import { useState, useTransition } from 'react';
+import { useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { updateAdminDojangStatus } from '@/actions/admin/dojang';
@@ -76,6 +76,9 @@ export default function AdminSupportDojangActions({
   const [isPending, startTransition] = useTransition();
   const [confirmAction, setConfirmAction] = useState<ConfirmDojangAction>(null);
 
+  const detailTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const dojangActionTriggerRef = useRef<HTMLButtonElement | null>(null);
+
   const updateDojangStatus = async (
     nextStatus: 'pending' | 'approved' | 'rejected',
     successIcon: string,
@@ -103,7 +106,11 @@ export default function AdminSupportDojangActions({
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogTrigger asChild>
           <button
+            ref={detailTriggerRef}
             type="button"
+            onClick={(e) => {
+              detailTriggerRef.current = e.currentTarget;
+            }}
             aria-label={`${row.dojang_name} 상세보기`}
             title="상세보기"
             className={actionButtonClass}
@@ -114,6 +121,7 @@ export default function AdminSupportDojangActions({
         </DialogTrigger>
 
         <DialogContent
+          restoreFocusRef={detailTriggerRef}
           className="sm:max-w-2xl"
           style={{
             background: 'var(--color-bg-surface)',
@@ -192,7 +200,8 @@ export default function AdminSupportDojangActions({
             >
               <button
                 type="button"
-                onClick={() =>
+                onClick={(e) => {
+                  dojangActionTriggerRef.current = e.currentTarget;
                   setConfirmAction({
                     nextStatus: 'approved',
                     title: '도장 승인 확인',
@@ -200,8 +209,8 @@ export default function AdminSupportDojangActions({
                     confirmLabel: '승인',
                     confirmVariant: 'success',
                     successIcon: '✅',
-                  })
-                }
+                  });
+                }}
                 disabled={isPending}
                 className={`${actionButtonClass} h-9 border border-emerald-500/30 bg-emerald-500/15 px-3 text-emerald-400 hover:bg-emerald-500/25 light:border-green-200 light:bg-green-50 light:text-green-700 light:hover:bg-green-100`}
               >
@@ -209,7 +218,8 @@ export default function AdminSupportDojangActions({
               </button>
               <button
                 type="button"
-                onClick={() =>
+                onClick={(e) => {
+                  dojangActionTriggerRef.current = e.currentTarget;
                   setConfirmAction({
                     nextStatus: 'rejected',
                     title: '도장 거부 확인',
@@ -217,8 +227,8 @@ export default function AdminSupportDojangActions({
                     confirmLabel: '거부',
                     confirmVariant: 'danger',
                     successIcon: '🚫',
-                  })
-                }
+                  });
+                }}
                 disabled={isPending}
                 className={`${actionButtonClass} h-9 border border-red-500/30 bg-red-500/15 px-3 text-red-400 hover:bg-red-500/25 light:border-red-200 light:bg-red-50 light:text-red-600 light:hover:bg-red-100`}
               >
@@ -238,7 +248,8 @@ export default function AdminSupportDojangActions({
             >
               <button
                 type="button"
-                onClick={() =>
+                onClick={(e) => {
+                  dojangActionTriggerRef.current = e.currentTarget;
                   setConfirmAction({
                     nextStatus: 'pending',
                     title: '승인 취소 확인',
@@ -246,8 +257,8 @@ export default function AdminSupportDojangActions({
                     confirmLabel: '승인 취소',
                     confirmVariant: 'warning',
                     successIcon: '↩️',
-                  })
-                }
+                  });
+                }}
                 disabled={isPending}
                 className={`${actionButtonClass} h-9 border border-amber-500/30 bg-amber-500/15 px-3 text-amber-400 hover:bg-amber-500/25 light:border-amber-200 light:bg-amber-50 light:text-amber-700 light:hover:bg-amber-100`}
               >
@@ -255,7 +266,8 @@ export default function AdminSupportDojangActions({
               </button>
               <button
                 type="button"
-                onClick={() =>
+                onClick={(e) => {
+                  dojangActionTriggerRef.current = e.currentTarget;
                   setConfirmAction({
                     nextStatus: 'rejected',
                     title: '도장 거부 확인',
@@ -263,8 +275,8 @@ export default function AdminSupportDojangActions({
                     confirmLabel: '거부',
                     confirmVariant: 'danger',
                     successIcon: '🚫',
-                  })
-                }
+                  });
+                }}
                 disabled={isPending}
                 className={`${actionButtonClass} h-9 border border-red-500/30 bg-red-500/15 px-3 text-red-400 hover:bg-red-500/25 light:border-red-200 light:bg-red-50 light:text-red-600 light:hover:bg-red-100`}
               >
@@ -284,7 +296,8 @@ export default function AdminSupportDojangActions({
             >
               <button
                 type="button"
-                onClick={() =>
+                onClick={(e) => {
+                  dojangActionTriggerRef.current = e.currentTarget;
                   setConfirmAction({
                     nextStatus: 'pending',
                     title: '재검토 확인',
@@ -292,8 +305,8 @@ export default function AdminSupportDojangActions({
                     confirmLabel: '재검토',
                     confirmVariant: 'default',
                     successIcon: '🔄',
-                  })
-                }
+                  });
+                }}
                 disabled={isPending}
                 className={`${actionButtonClass} h-9 border border-blue-500/30 bg-blue-500/15 px-3 text-blue-400 hover:bg-blue-500/25 light:border-blue-200 light:bg-blue-50 light:text-blue-700 light:hover:bg-blue-100`}
               >
@@ -301,7 +314,8 @@ export default function AdminSupportDojangActions({
               </button>
               <button
                 type="button"
-                onClick={() =>
+                onClick={(e) => {
+                  dojangActionTriggerRef.current = e.currentTarget;
                   setConfirmAction({
                     nextStatus: 'approved',
                     title: '도장 승인 확인',
@@ -309,8 +323,8 @@ export default function AdminSupportDojangActions({
                     confirmLabel: '승인',
                     confirmVariant: 'success',
                     successIcon: '✅',
-                  })
-                }
+                  });
+                }}
                 disabled={isPending}
                 className={`${actionButtonClass} h-9 border border-emerald-500/30 bg-emerald-500/15 px-3 text-emerald-400 hover:bg-emerald-500/25 light:border-green-200 light:bg-green-50 light:text-green-700 light:hover:bg-green-100`}
               >
@@ -336,6 +350,7 @@ export default function AdminSupportDojangActions({
           confirmLabel={confirmAction.confirmLabel}
           confirmVariant={confirmAction.confirmVariant}
           disabled={isPending}
+          restoreFocusRef={dojangActionTriggerRef}
         />
       ) : null}
     </div>

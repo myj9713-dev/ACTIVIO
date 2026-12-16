@@ -1,5 +1,7 @@
 'use client';
 
+import { useRef, type RefObject } from 'react';
+import { Calendar } from 'lucide-react';
 import ImageUpload from '@/components/community/ImageUpload';
 import { LimitedInput } from '../common/LimitedInput';
 import { LimitedTextarea } from '../common/LimitedTextarea';
@@ -41,17 +43,38 @@ const inputStyle = {
   color: 'var(--color-text-high)',
 } as const;
 
+function getLocalTodayDateString(): string {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
 export default function CompetitionForm({
   values,
   onChange,
 }: CompetitionFormProps) {
-  const today = new Date().toISOString().split('T')[0];
+  const today = getLocalTodayDateString();
+  const eventDateInputRef = useRef<HTMLInputElement | null>(null);
+  const applyDeadlineInputRef = useRef<HTMLInputElement | null>(null);
 
   const update = (
     key: keyof CompetitionFormValues,
     value: string | File | null,
   ) => {
     onChange({ ...values, [key]: value });
+  };
+
+  const openDatePicker = (ref: RefObject<HTMLInputElement | null>) => {
+    const input = ref.current;
+    if (!input) return;
+    if (typeof input.showPicker === 'function') {
+      input.showPicker();
+    } else {
+      input.focus();
+      input.click();
+    }
   };
 
   return (
@@ -90,68 +113,84 @@ export default function CompetitionForm({
       />
 
       <div className="rounded-xl p-4 mb-4" style={sectionCardStyle}>
-        <label
-          htmlFor="event-date"
-          className="block text-[13px] mb-2"
-          style={labelStyle}
-        >
+        <span className="block text-[13px] mb-2" style={labelStyle}>
           대회 날짜{' '}
           <span aria-hidden="true" className="text-red-400">
             *
           </span>
           <span className="sr-only">(필수)</span>
-        </label>
-        <div className="relative">
+        </span>
+        <div className="relative flex items-center">
           <span
-            className="absolute left-3 top-1/2 -translate-y-1/2"
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 z-10"
             aria-hidden="true"
           >
             📅
           </span>
           <input
+            ref={eventDateInputRef}
             id="event-date"
             type="date"
+            tabIndex={-1}
             value={values.eventDate}
             min={today}
             onChange={(e) => update('eventDate', e.target.value)}
-            onClick={(e) => (e.target as HTMLInputElement).showPicker?.()}
+            onClick={() => openDatePicker(eventDateInputRef)}
+            aria-label="대회 날짜"
             aria-required="true"
-            className="w-full pl-9 pr-3 py-2 rounded-lg text-[13px] outline-none cursor-pointer"
+            className="w-full pl-9 pr-10 py-2 rounded-lg text-[13px] outline-none cursor-pointer [&::-webkit-calendar-picker-indicator]:hidden"
             style={inputStyle}
           />
+          <button
+            type="button"
+            onClick={() => openDatePicker(eventDateInputRef)}
+            aria-label="대회 날짜 달력 선택"
+            className="absolute right-2 top-1/2 -translate-y-1/2 inline-flex h-7 w-7 items-center justify-center rounded-md cursor-pointer transition-colors hover:bg-white/[0.08] light:hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
+            style={{ color: 'var(--color-text-secondary)' }}
+          >
+            <Calendar className="h-4 w-4" aria-hidden="true" />
+          </button>
         </div>
       </div>
 
       <div className="rounded-xl p-4 mb-4" style={sectionCardStyle}>
-        <label
-          htmlFor="apply-deadline"
-          className="block text-[13px] mb-2"
-          style={labelStyle}
-        >
+        <span className="block text-[13px] mb-2" style={labelStyle}>
           신청 마감 날짜{' '}
           <span aria-hidden="true" className="text-red-400">
             *
           </span>
           <span className="sr-only">(필수)</span>
-        </label>
-        <div className="relative">
+        </span>
+        <div className="relative flex items-center">
           <span
-            className="absolute left-3 top-1/2 -translate-y-1/2"
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 z-10"
             aria-hidden="true"
           >
             📅
           </span>
           <input
+            ref={applyDeadlineInputRef}
             id="apply-deadline"
             type="date"
+            tabIndex={-1}
             value={values.applyDeadline}
             min={today}
             onChange={(e) => update('applyDeadline', e.target.value)}
-            onClick={(e) => (e.target as HTMLInputElement).showPicker?.()}
+            onClick={() => openDatePicker(applyDeadlineInputRef)}
+            aria-label="신청 마감 날짜"
             aria-required="true"
-            className="w-full pl-9 pr-3 py-2 rounded-lg text-[13px] outline-none cursor-pointer"
+            className="w-full pl-9 pr-10 py-2 rounded-lg text-[13px] outline-none cursor-pointer [&::-webkit-calendar-picker-indicator]:hidden"
             style={inputStyle}
           />
+          <button
+            type="button"
+            onClick={() => openDatePicker(applyDeadlineInputRef)}
+            aria-label="신청 마감 날짜 달력 선택"
+            className="absolute right-2 top-1/2 -translate-y-1/2 inline-flex h-7 w-7 items-center justify-center rounded-md cursor-pointer transition-colors hover:bg-white/[0.08] light:hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
+            style={{ color: 'var(--color-text-secondary)' }}
+          >
+            <Calendar className="h-4 w-4" aria-hidden="true" />
+          </button>
         </div>
       </div>
 

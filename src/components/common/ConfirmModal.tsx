@@ -19,6 +19,7 @@ interface ConfirmModalProps {
   cancelLabel?: string;
   disabled?: boolean;
   confirmVariant?: 'default' | 'danger' | 'success' | 'warning';
+  restoreFocusRef?: React.RefObject<HTMLElement | null>;
 }
 
 const confirmButtonVariantClassMap: Record<
@@ -41,10 +42,30 @@ export default function ConfirmModal({
   cancelLabel = '취소',
   disabled = false,
   confirmVariant = 'default',
+  restoreFocusRef,
 }: ConfirmModalProps) {
+  const handleOpenChange = (open: boolean) => {
+    if (!open) {
+      onClose();
+    }
+  };
+
+  const handleCloseAutoFocus = (e: Event) => {
+    const target = restoreFocusRef?.current;
+    if (target && target.isConnected) {
+      e.preventDefault();
+      window.requestAnimationFrame(() => {
+        target.focus();
+      });
+    }
+  };
+
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent showCloseButton={false}>
+    <Dialog open={isOpen} onOpenChange={handleOpenChange}>
+      <DialogContent
+        showCloseButton={false}
+        onCloseAutoFocus={handleCloseAutoFocus}
+      >
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
