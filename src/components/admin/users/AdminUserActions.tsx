@@ -2,7 +2,7 @@
 
 import { ExternalLink, FileText, Power, PowerOff } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useState, useTransition } from 'react';
+import { useRef, useState, useTransition } from 'react';
 
 import { toggleAdminUserAccountStatus } from '@/actions/admin/users';
 import AdminBadge from '@/components/admin/AdminBadge';
@@ -106,6 +106,9 @@ export default function AdminUserActions({ user }: AdminUserActionsProps) {
   const [isPending, startTransition] = useTransition();
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
 
+  const detailTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const toggleTriggerRef = useRef<HTMLButtonElement | null>(null);
+
   const isActive = user.account_status === '활성';
   const nextAccountLabel = isActive ? '비활성' : '활성';
   const matchedSport = user.sports ? getSportBySlug(user.sports) : null;
@@ -133,7 +136,11 @@ export default function AdminUserActions({ user }: AdminUserActionsProps) {
       <Dialog>
         <DialogTrigger asChild>
           <button
+            ref={detailTriggerRef}
             type="button"
+            onClick={(e) => {
+              detailTriggerRef.current = e.currentTarget;
+            }}
             aria-label={`${user.nickname} 상세 정보 보기`}
             title="상세보기"
             className={actionButtonClass}
@@ -144,6 +151,7 @@ export default function AdminUserActions({ user }: AdminUserActionsProps) {
         </DialogTrigger>
 
         <DialogContent
+          restoreFocusRef={detailTriggerRef}
           className="sm:max-w-2xl"
           style={{
             background: 'var(--color-bg-surface)',
@@ -285,8 +293,12 @@ export default function AdminUserActions({ user }: AdminUserActionsProps) {
       </Dialog>
 
       <button
+        ref={toggleTriggerRef}
         type="button"
-        onClick={() => setIsConfirmOpen(true)}
+        onClick={(e) => {
+          toggleTriggerRef.current = e.currentTarget;
+          setIsConfirmOpen(true);
+        }}
         aria-label={`${user.nickname} 계정 ${isActive ? '비활성화' : '활성화'}`}
         title={isActive ? '비활성화' : '활성화'}
         className={actionButtonClass}
@@ -308,6 +320,7 @@ export default function AdminUserActions({ user }: AdminUserActionsProps) {
         confirmLabel={nextAccountLabel}
         confirmVariant={isActive ? 'warning' : 'success'}
         disabled={isPending}
+        restoreFocusRef={toggleTriggerRef}
       />
     </div>
   );

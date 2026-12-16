@@ -1,7 +1,7 @@
 'use client';
 
 import { RotateCcw, FileText } from 'lucide-react';
-import { useState, useTransition } from 'react';
+import { useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { restoreAdminCompetition } from '@/actions/admin/competitions';
@@ -27,6 +27,7 @@ export default function AdminCompetitionPostAction({
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+  const restoreButtonRef = useRef<HTMLButtonElement | null>(null);
 
   if (publishStatus === '게시중') {
     return (
@@ -61,8 +62,12 @@ export default function AdminCompetitionPostAction({
   return (
     <>
       <button
+        ref={restoreButtonRef}
         type="button"
-        onClick={() => setIsConfirmOpen(true)}
+        onClick={(e) => {
+          restoreButtonRef.current = e.currentTarget;
+          setIsConfirmOpen(true);
+        }}
         aria-label={`${name} 복구`}
         title="복구"
         className={actionButtonClass}
@@ -80,6 +85,7 @@ export default function AdminCompetitionPostAction({
         confirmLabel="복구"
         confirmVariant="success"
         disabled={isPending}
+        restoreFocusRef={restoreButtonRef}
       />
     </>
   );

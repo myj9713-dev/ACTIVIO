@@ -2,7 +2,7 @@
 
 import { useQueryClient } from '@tanstack/react-query';
 import { FileText, ShieldAlert } from 'lucide-react';
-import { useState, useTransition } from 'react';
+import { useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { processAdminReport } from '@/actions/admin/reports';
@@ -81,6 +81,9 @@ export default function AdminSupportReportActions({
   const [open, setOpen] = useState(false);
   const [isSubmitting, startTransition] = useTransition();
   const [confirmAction, setConfirmAction] = useState<ConfirmReportAction>(null);
+
+  const reportDialogTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const reportActionTriggerRef = useRef<HTMLButtonElement | null>(null);
 
   const isProcessPending =
     row.raw_status === 'pending' || row.raw_status === null;
@@ -174,7 +177,11 @@ export default function AdminSupportReportActions({
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogTrigger asChild>
           <button
+            ref={reportDialogTriggerRef}
             type="button"
+            onClick={(e) => {
+              reportDialogTriggerRef.current = e.currentTarget;
+            }}
             aria-label={`${row.post_title} ${isProcessPending ? '처리하기' : '처리내역'}`}
             title={isProcessPending ? '처리하기' : '처리내역'}
             className={actionButtonClass}
@@ -188,6 +195,7 @@ export default function AdminSupportReportActions({
         </DialogTrigger>
 
         <DialogContent
+          restoreFocusRef={reportDialogTriggerRef}
           className="sm:max-w-2xl"
           style={{
             background: 'var(--color-bg-surface)',
@@ -264,15 +272,16 @@ export default function AdminSupportReportActions({
             >
               <button
                 type="button"
-                onClick={() =>
+                onClick={(e) => {
+                  reportActionTriggerRef.current = e.currentTarget;
                   setConfirmAction({
                     actionType: 'none',
                     title: '문제없음 처리 확인',
                     description: `${row.post_title} 신고를 문제없음으로 처리하시겠습니까?`,
                     confirmLabel: '문제 없음 처리',
                     confirmVariant: 'default',
-                  })
-                }
+                  });
+                }}
                 disabled={isSubmitting}
                 className={`${actionButtonClass} h-9 border border-[var(--color-border-medium)] bg-[var(--color-bg-tint)] px-3 text-[color:var(--color-text-primary)] hover:bg-[var(--color-btn-basic)]`}
               >
@@ -280,15 +289,16 @@ export default function AdminSupportReportActions({
               </button>
               <button
                 type="button"
-                onClick={() =>
+                onClick={(e) => {
+                  reportActionTriggerRef.current = e.currentTarget;
                   setConfirmAction({
                     actionType: 'hide_post',
                     title: '게시글 숨김 처리 확인',
                     description: `${row.post_title} 게시글을 숨김 처리하시겠습니까?`,
                     confirmLabel: '게시글 숨김',
                     confirmVariant: 'warning',
-                  })
-                }
+                  });
+                }}
                 disabled={isSubmitting}
                 className={`${actionButtonClass} h-9 border border-blue-500/30 bg-blue-500/15 px-3 text-blue-400 hover:bg-blue-500/25 light:border-blue-200 light:bg-blue-50 light:text-blue-700 light:hover:bg-blue-100`}
               >
@@ -296,15 +306,16 @@ export default function AdminSupportReportActions({
               </button>
               <button
                 type="button"
-                onClick={() =>
+                onClick={(e) => {
+                  reportActionTriggerRef.current = e.currentTarget;
                   setConfirmAction({
                     actionType: 'delete_post',
                     title: '게시글 삭제 처리 확인',
                     description: `${row.post_title} 게시글을 삭제 처리하시겠습니까?`,
                     confirmLabel: '게시글 삭제',
                     confirmVariant: 'danger',
-                  })
-                }
+                  });
+                }}
                 disabled={isSubmitting}
                 className={`${actionButtonClass} h-9 border border-red-500/30 bg-red-500/15 px-3 text-red-400 hover:bg-red-500/25 light:border-red-200 light:bg-red-50 light:text-red-600 light:hover:bg-red-100`}
               >
@@ -325,6 +336,7 @@ export default function AdminSupportReportActions({
           confirmLabel={confirmAction.confirmLabel}
           confirmVariant={confirmAction.confirmVariant}
           disabled={isSubmitting}
+          restoreFocusRef={reportActionTriggerRef}
         />
       ) : null}
     </div>
