@@ -7,7 +7,7 @@ import { getStatus } from '@/utils/formatDate';
 import { handleShare } from '@/utils/share';
 import type { Competition } from '@/types/competition';
 import CompetitionDetailCard from '@/components/competition/CompetitionDetailCard';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import ConfirmModal from '../common/ConfirmModal';
 import {
   canManageContent,
@@ -33,6 +33,16 @@ export default function CompetitionDetailClient({
 
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [isApplyFocused, setIsApplyFocused] = useState(false);
+
+  const detailContainerRef = useRef<HTMLElement | null>(null);
+  const deleteTriggerRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    const raf = window.requestAnimationFrame(() => {
+      detailContainerRef.current?.focus({ preventScroll: true });
+    });
+    return () => window.cancelAnimationFrame(raf);
+  }, [id]);
 
   const canManageCompetition = canManageContent({
     currentUserId: userId,
@@ -68,7 +78,9 @@ export default function CompetitionDetailClient({
 
   return (
     <section
-      className="max-w-2xl mx-auto p-4 space-y-4"
+      ref={detailContainerRef}
+      tabIndex={-1}
+      className="max-w-2xl mx-auto p-4 space-y-4 outline-none"
       aria-label={`${competition.name} 대회 상세`}
     >
       <Link
@@ -133,10 +145,14 @@ export default function CompetitionDetailClient({
                   />
                 </button>
                 <button
+                  ref={deleteTriggerRef}
                   type="button"
                   title="삭제하기"
                   aria-label="대회 게시글 삭제하기"
-                  onClick={() => setDeleteModalOpen(true)}
+                  onClick={(e) => {
+                    deleteTriggerRef.current = e.currentTarget;
+                    setDeleteModalOpen(true);
+                  }}
                   className="p-1 cursor-pointer"
                 >
                   <Trash2
@@ -208,6 +224,7 @@ export default function CompetitionDetailClient({
         onConfirm={handleDeletePost}
         title="대회 게시글 삭제"
         description="정말 삭제하시겠습니까? 삭제된 게시글은 복구할 수 없습니다."
+        restoreFocusRef={deleteTriggerRef}
       />
     </section>
   );
